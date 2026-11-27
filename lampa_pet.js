@@ -7,69 +7,188 @@
 (function () {
     'use strict';
 
-    var LP_EMBEDDED_CSS = "/* ==========================================================================\n   LAMPA PET v1.1.0 — Pixel-Art Cat Styles, Growth Scaling, Paw Prints,\n   Poster Claw Scratches & 3-Day Vitality States\n   ========================================================================== */\n\n.lp-stage {\n    position: fixed;\n    left: 0;\n    top: 0;\n    width: 100%;\n    height: 100%;\n    pointer-events: none;\n    z-index: 42;\n    overflow: hidden;\n    -webkit-transform: translateZ(0);\n    transform: translateZ(0);\n}\n\n.lp-stage.lp-hidden {\n    display: none !important;\n}\n\n.lp-stage.lp-paused * {\n    -webkit-animation-play-state: paused !important;\n    animation-play-state: paused !important;\n}\n\n/* Pet Container — base max size matches reference photo (~154x135px), scaled smoothly by growth stage */\n.lp-pet {\n    position: absolute;\n    left: 0;\n    top: 0;\n    width: 154px;\n    height: 135px;\n    pointer-events: auto;\n    cursor: pointer;\n    user-select: none;\n    -webkit-user-select: none;\n    will-change: transform;\n    -webkit-transition: opacity 0.35s ease, filter 0.4s ease;\n    transition: opacity 0.35s ease, filter 0.4s ease;\n    -webkit-tap-highlight-color: transparent;\n}\n\n.lp-pet-inner {\n    position: relative;\n    width: 100%;\n    height: 100%;\n    -webkit-transform-origin: 50% 92%;\n    transform-origin: 50% 92%;\n    -webkit-transition: -webkit-transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);\n    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);\n}\n\n/* Reference standing cat faces LEFT by default; flip horizontally when walking RIGHT */\n.lp-pet.lp-dir-right .lp-pet-flip {\n    -webkit-transform: scaleX(-1);\n    transform: scaleX(-1);\n}\n\n.lp-pet-flip {\n    width: 100%;\n    height: 100%;\n    -webkit-transition: -webkit-transform 0.22s ease;\n    transition: transform 0.22s ease;\n}\n\n.lp-pet-svg {\n    width: 100%;\n    height: 100%;\n    display: block;\n    overflow: visible;\n    image-rendering: pixelated;\n    image-rendering: crisp-edges;\n    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.58));\n}\n\n/* Health / Vitality Visual Filters (3-day inactivity mechanic) */\n.lp-pet.lp-health-lonely .lp-pet-svg {\n    filter: saturate(0.75) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));\n}\n\n.lp-pet.lp-health-dying .lp-pet-svg {\n    filter: saturate(0.35) brightness(0.88) drop-shadow(0 0 12px rgba(255, 71, 87, 0.55));\n    -webkit-animation: lp-shiver 0.5s ease-in-out infinite;\n    animation: lp-shiver 0.5s ease-in-out infinite;\n}\n\n.lp-pet.lp-health-dead .lp-pet-svg {\n    opacity: 0.62;\n    filter: grayscale(0.9) brightness(1.12) drop-shadow(0 0 14px rgba(130, 220, 255, 0.5));\n}\n\n@-webkit-keyframes lp-shiver {\n    0%, 100% { -webkit-transform: translateX(0); }\n    25% { -webkit-transform: translateX(-1.5px); }\n    75% { -webkit-transform: translateX(1.5px); }\n}\n@keyframes lp-shiver {\n    0%, 100% { transform: translateX(0); }\n    25% { transform: translateX(-1.5px); }\n    75% { transform: translateX(1.5px); }\n}\n\n/* Hover / Focus Halo */\n.lp-pet:hover .lp-pet-svg,\n.lp-pet.lp-focused .lp-pet-svg {\n    filter: drop-shadow(0 0 12px rgba(255, 168, 76, 0.72)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.58));\n}\n\n/* Pixel Paw Prints left on screen while walking (matches photo!) */\n.lp-pawprint {\n    position: fixed;\n    width: 22px;\n    height: 19px;\n    pointer-events: none;\n    z-index: 41;\n    opacity: 0.85;\n    -webkit-animation: lp-paw-fade 3.6s ease-out forwards;\n    animation: lp-paw-fade 3.6s ease-out forwards;\n}\n\n.lp-pawprint svg {\n    width: 100%;\n    height: 100%;\n    display: block;\n}\n\n@-webkit-keyframes lp-paw-fade {\n    0% { opacity: 0.85; -webkit-transform: scale(0.95); }\n    70% { opacity: 0.55; }\n    100% { opacity: 0; -webkit-transform: scale(0.85); }\n}\n@keyframes lp-paw-fade {\n    0% { opacity: 0.85; transform: scale(0.95); }\n    70% { opacity: 0.55; }\n    100% { opacity: 0; transform: scale(0.85); }\n}\n\n/* Poster Claw Scratch Marks Overlay */\n.lp-scratch-fx {\n    position: fixed;\n    width: 78px;\n    height: 78px;\n    pointer-events: none;\n    z-index: 43;\n    -webkit-animation: lp-scratch-pop 4.4s ease-out forwards;\n    animation: lp-scratch-pop 4.4s ease-out forwards;\n}\n\n.lp-scratch-fx svg {\n    width: 100%;\n    height: 100%;\n    display: block;\n    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));\n}\n\n@-webkit-keyframes lp-scratch-pop {\n    0% { opacity: 0; -webkit-transform: scale(0.45) rotate(-8deg); }\n    10% { opacity: 1; -webkit-transform: scale(1.08) rotate(0deg); }\n    20% { opacity: 1; -webkit-transform: scale(1) rotate(0deg); }\n    80% { opacity: 0.85; }\n    100% { opacity: 0; -webkit-transform: scale(0.96); }\n}\n@keyframes lp-scratch-pop {\n    0% { opacity: 0; transform: scale(0.45) rotate(-8deg); }\n    10% { opacity: 1; transform: scale(1.08) rotate(0deg); }\n    20% { opacity: 1; transform: scale(1) rotate(0deg); }\n    80% { opacity: 0.85; }\n    100% { opacity: 0; transform: scale(0.96); }\n}\n\n/* Thought / Reaction Bubble */\n.lp-bubble {\n    position: absolute;\n    left: 50%;\n    bottom: 98%;\n    -webkit-transform: translateX(-50%) translateY(8px) scale(0.85);\n    transform: translateX(-50%) translateY(8px) scale(0.85);\n    background: rgba(18, 21, 29, 0.94);\n    border: 1px solid rgba(255, 180, 96, 0.42);\n    color: #f6f7fb;\n    font-size: 12px;\n    font-weight: 600;\n    line-height: 1.3;\n    padding: 5px 10px;\n    border-radius: 10px;\n    white-space: nowrap;\n    max-width: 220px;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    opacity: 0;\n    pointer-events: none;\n    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);\n    -webkit-transition: opacity 0.25s ease, -webkit-transform 0.25s ease;\n    transition: opacity 0.25s ease, transform 0.25s ease;\n}\n\n.lp-bubble:after {\n    content: '';\n    position: absolute;\n    left: 50%;\n    top: 100%;\n    margin-left: -5px;\n    border-width: 5px 5px 0 5px;\n    border-style: solid;\n    border-color: rgba(18, 21, 29, 0.94) transparent transparent transparent;\n}\n\n.lp-bubble.lp-bubble-show {\n    opacity: 1;\n    -webkit-transform: translateX(-50%) translateY(0) scale(1);\n    transform: translateX(-50%) translateY(0) scale(1);\n}\n\n/* Floating Pixel Particles (Z Z Z, Hearts, Notes, Claw sparks) */\n.lp-fx-layer {\n    position: absolute;\n    left: 0;\n    top: 0;\n    width: 100%;\n    height: 100%;\n    pointer-events: none;\n}\n\n.lp-fx-item {\n    position: absolute;\n    left: 62%;\n    top: 6%;\n    font-family: monospace, sans-serif;\n    font-size: 15px;\n    font-weight: 900;\n    color: #ffffff;\n    text-shadow: 2px 2px 0 #11131b, -1px -1px 0 #11131b;\n    opacity: 0;\n    -webkit-animation: lp-fx-float 1.85s ease-out forwards;\n    animation: lp-fx-float 1.85s ease-out forwards;\n}\n\n@-webkit-keyframes lp-fx-float {\n    0% { opacity: 0; -webkit-transform: translate(-50%, 6px) scale(0.75); }\n    20% { opacity: 1; }\n    100% { opacity: 0; -webkit-transform: translate(-30%, -36px) scale(1.2); }\n}\n@keyframes lp-fx-float {\n    0% { opacity: 0; transform: translate(-50%, 6px) scale(0.75); }\n    20% { opacity: 1; }\n    100% { opacity: 0; transform: translate(-30%, -36px) scale(1.2); }\n}\n\n/* ==========================================================================\n   SVG Part Keyframe Animations by State\n   ========================================================================== */\n\n.lp-pet-svg .lp-body-group,\n.lp-pet-svg .lp-sleep-group {\n    -webkit-transform-origin: 64px 90px;\n    transform-origin: 64px 90px;\n    -webkit-animation: lp-breathe 3.2s ease-in-out infinite;\n    animation: lp-breathe 3.2s ease-in-out infinite;\n}\n\n.lp-pet-svg .lp-head-group {\n    -webkit-transform-origin: 37px 62px;\n    transform-origin: 37px 62px;\n    -webkit-transition: -webkit-transform 0.3s ease;\n    transition: transform 0.3s ease;\n}\n\n.lp-pet-svg .lp-tail {\n    -webkit-transform-origin: 96px 72px;\n    transform-origin: 96px 72px;\n    -webkit-animation: lp-tail-sway 2.6s ease-in-out infinite;\n    animation: lp-tail-sway 2.6s ease-in-out infinite;\n}\n\n.lp-pet-svg .lp-hanging-tail {\n    -webkit-transform-origin: 24px 60px;\n    transform-origin: 24px 60px;\n    -webkit-animation: lp-hang-sway 3.6s ease-in-out infinite;\n    animation: lp-hang-sway 3.6s ease-in-out infinite;\n}\n\n.lp-pet-svg .lp-eyes-open {\n    -webkit-transform-origin: 36px 60px;\n    transform-origin: 36px 60px;\n    -webkit-animation: lp-blink 4.6s ease-in-out infinite;\n    animation: lp-blink 4.6s ease-in-out infinite;\n}\n\n.lp-pet-svg .lp-eyes-closed,\n.lp-pet-svg .lp-eyes-happy,\n.lp-pet-svg .lp-prop-popcorn,\n.lp-pet-svg .lp-prop-clapper {\n    opacity: 0;\n    -webkit-transition: opacity 0.2s ease;\n    transition: opacity 0.2s ease;\n}\n\n@-webkit-keyframes lp-breathe {\n    0%, 100% { -webkit-transform: translateY(0) scaleY(1); }\n    50% { -webkit-transform: translateY(-1.5px) scaleY(1.018); }\n}\n@keyframes lp-breathe {\n    0%, 100% { transform: translateY(0) scaleY(1); }\n    50% { transform: translateY(-1.5px) scaleY(1.018); }\n}\n\n@-webkit-keyframes lp-tail-sway {\n    0%, 100% { -webkit-transform: rotate(-5deg); }\n    50% { -webkit-transform: rotate(8deg); }\n}\n@keyframes lp-tail-sway {\n    0%, 100% { transform: rotate(-5deg); }\n    50% { transform: rotate(8deg); }\n}\n\n@-webkit-keyframes lp-hang-sway {\n    0%, 100% { -webkit-transform: rotate(-4deg); }\n    50% { -webkit-transform: rotate(5deg); }\n}\n@keyframes lp-hang-sway {\n    0%, 100% { transform: rotate(-4deg); }\n    50% { transform: rotate(5deg); }\n}\n\n@-webkit-keyframes lp-blink {\n    0%, 93%, 100% { -webkit-transform: scaleY(1); }\n    96% { -webkit-transform: scaleY(0.1); }\n}\n@keyframes lp-blink {\n    0%, 93%, 100% { transform: scaleY(1); }\n    96% { transform: scaleY(0.1); }\n}\n\n/* State: WALK */\n.lp-pet.lp-state-walk .lp-body-group {\n    -webkit-animation: lp-walk-bob 0.42s ease-in-out infinite;\n    animation: lp-walk-bob 0.42s ease-in-out infinite;\n}\n.lp-pet.lp-state-walk .lp-paw-left {\n    -webkit-animation: lp-paw-walk-a 0.42s ease-in-out infinite;\n    animation: lp-paw-walk-a 0.42s ease-in-out infinite;\n}\n.lp-pet.lp-state-walk .lp-paw-right {\n    -webkit-animation: lp-paw-walk-b 0.42s ease-in-out infinite;\n    animation: lp-paw-walk-b 0.42s ease-in-out infinite;\n}\n@-webkit-keyframes lp-walk-bob {\n    0%, 100% { -webkit-transform: translateY(0); }\n    50% { -webkit-transform: translateY(-3px); }\n}\n@keyframes lp-walk-bob {\n    0%, 100% { transform: translateY(0); }\n    50% { transform: translateY(-3px); }\n}\n@-webkit-keyframes lp-paw-walk-a {\n    0%, 100% { -webkit-transform: translateX(0); }\n    50% { -webkit-transform: translateX(-4px) translateY(-2px); }\n}\n@keyframes lp-paw-walk-a {\n    0%, 100% { transform: translateX(0); }\n    50% { transform: translateX(-4px) translateY(-2px); }\n}\n@-webkit-keyframes lp-paw-walk-b {\n    0%, 100% { -webkit-transform: translateX(-4px) translateY(-2px); }\n    50% { -webkit-transform: translateX(0); }\n}\n@keyframes lp-paw-walk-b {\n    0%, 100% { transform: translateX(-4px) translateY(-2px); }\n    50% { transform: translateX(0); }\n}\n\n/* State: SCRATCH POSTER */\n.lp-pet.lp-state-scratch_poster .lp-body-group {\n    -webkit-animation: lp-scratch-swipe 0.34s ease-in-out infinite;\n    animation: lp-scratch-swipe 0.34s ease-in-out infinite;\n}\n.lp-pet.lp-state-scratch_poster .lp-paw-right {\n    -webkit-animation: lp-paw-swipe 0.34s ease-in-out infinite;\n    animation: lp-paw-swipe 0.34s ease-in-out infinite;\n}\n@-webkit-keyframes lp-scratch-swipe {\n    0%, 100% { -webkit-transform: translateY(0) rotate(0deg); }\n    50% { -webkit-transform: translateY(-6px) rotate(6deg); }\n}\n@keyframes lp-scratch-swipe {\n    0%, 100% { transform: translateY(0) rotate(0deg); }\n    50% { transform: translateY(-6px) rotate(6deg); }\n}\n@-webkit-keyframes lp-paw-swipe {\n    0%, 100% { -webkit-transform: translateY(0); }\n    50% { -webkit-transform: translateY(-14px) translateX(-6px); }\n}\n@keyframes lp-paw-swipe {\n    0%, 100% { transform: translateY(0); }\n    50% { transform: translateY(-14px) translateX(-6px); }\n}\n\n/* State: LOOK AROUND */\n.lp-pet.lp-state-look_around .lp-head-group {\n    -webkit-animation: lp-look-head 3s ease-in-out infinite;\n    animation: lp-look-head 3s ease-in-out infinite;\n}\n@-webkit-keyframes lp-look-head {\n    0%, 100% { -webkit-transform: rotate(0deg); }\n    25% { -webkit-transform: rotate(-6deg); }\n    75% { -webkit-transform: rotate(6deg); }\n}\n@keyframes lp-look-head {\n    0%, 100% { transform: rotate(0deg); }\n    25% { transform: rotate(-6deg); }\n    75% { transform: rotate(6deg); }\n}\n\n/* State: SIT */\n.lp-pet.lp-state-sit .lp-body-group {\n    -webkit-transform: translateY(4px) scaleY(0.95);\n    transform: translateY(4px) scaleY(0.95);\n}\n\n/* State: SLEEP & SLEEP ON CARD */\n.lp-pet.lp-state-sleep .lp-eyes-open,\n.lp-pet.lp-state-sleep_on_card .lp-eyes-open { opacity: 0; -webkit-animation: none; animation: none; }\n.lp-pet.lp-state-sleep .lp-eyes-closed,\n.lp-pet.lp-state-sleep_on_card .lp-eyes-closed { opacity: 1; }\n.lp-pet.lp-state-sleep .lp-body-group {\n    -webkit-animation: lp-sleep-breathe 4s ease-in-out infinite;\n    animation: lp-sleep-breathe 4s ease-in-out infinite;\n}\n@-webkit-keyframes lp-sleep-breathe {\n    0%, 100% { -webkit-transform: translateY(7px) scaleY(0.88); }\n    50% { -webkit-transform: translateY(6px) scaleY(0.91); }\n}\n@keyframes lp-sleep-breathe {\n    0%, 100% { transform: translateY(7px) scaleY(0.88); }\n    50% { transform: translateY(6px) scaleY(0.91); }\n}\n\n/* State: JUMP */\n.lp-pet.lp-state-jump .lp-body-group {\n    -webkit-animation: lp-jump 0.8s ease-in-out infinite;\n    animation: lp-jump 0.8s ease-in-out infinite;\n}\n@-webkit-keyframes lp-jump {\n    0%, 100% { -webkit-transform: translateY(0); }\n    45% { -webkit-transform: translateY(-18px); }\n}\n@keyframes lp-jump {\n    0%, 100% { transform: translateY(0); }\n    45% { transform: translateY(-18px); }\n}\n\n/* State: HAPPY & DANCE & WAVE */\n.lp-pet.lp-state-happy .lp-eyes-open,\n.lp-pet.lp-state-dance .lp-eyes-open,\n.lp-pet.lp-state-wave .lp-eyes-open { opacity: 0; }\n.lp-pet.lp-state-happy .lp-eyes-happy,\n.lp-pet.lp-state-dance .lp-eyes-happy,\n.lp-pet.lp-state-wave .lp-eyes-happy { opacity: 1; }\n.lp-pet.lp-state-happy .lp-body-group {\n    -webkit-animation: lp-happy-bounce 0.6s ease-in-out infinite;\n    animation: lp-happy-bounce 0.6s ease-in-out infinite;\n}\n.lp-pet.lp-state-dance .lp-body-group {\n    -webkit-animation: lp-dance 0.68s ease-in-out infinite;\n    animation: lp-dance 0.68s ease-in-out infinite;\n}\n.lp-pet.lp-state-wave .lp-paw-right {\n    -webkit-animation: lp-paw-swipe 0.55s ease-in-out infinite;\n    animation: lp-paw-swipe 0.55s ease-in-out infinite;\n}\n@-webkit-keyframes lp-happy-bounce {\n    0%, 100% { -webkit-transform: translateY(0) rotate(-2deg); }\n    50% { -webkit-transform: translateY(-10px) rotate(2deg); }\n}\n@keyframes lp-happy-bounce {\n    0%, 100% { transform: translateY(0) rotate(-2deg); }\n    50% { transform: translateY(-10px) rotate(2deg); }\n}\n@-webkit-keyframes lp-dance {\n    0%, 100% { -webkit-transform: translateX(-4px) rotate(-6deg); }\n    50% { -webkit-transform: translateX(4px) translateY(-6px) rotate(6deg); }\n}\n@keyframes lp-dance {\n    0%, 100% { transform: translateX(-4px) rotate(-6deg); }\n    50% { transform: translateX(4px) translateY(-6px) rotate(6deg); }\n}\n\n/* State: PLAY PROP (Red Yarn Ball / Clapperboard) */\n.lp-pet.lp-state-play_prop .lp-prop-popcorn { opacity: 1; }\n.lp-pet.lp-state-play_prop.lp-prop-alt .lp-prop-popcorn { opacity: 0; }\n.lp-pet.lp-state-play_prop.lp-prop-alt .lp-prop-clapper { opacity: 1; }\n.lp-pet.lp-state-play_prop .lp-body-group {\n    -webkit-animation: lp-happy-bounce 0.85s ease-in-out infinite;\n    animation: lp-happy-bounce 0.85s ease-in-out infinite;\n}\n\n/* State: CURIOUS / PEEK / WATCH USER */\n.lp-pet.lp-state-curious .lp-head-group { -webkit-transform: rotate(-8deg); transform: rotate(-8deg); }\n.lp-pet.lp-state-peek .lp-head-group { -webkit-transform: rotate(7deg); transform: rotate(7deg); }\n.lp-pet.lp-state-watch_user .lp-head-group { -webkit-transform: scale(1.03); transform: scale(1.03); }\n\n/* State: DYING / DEAD (3+ days without watching) */\n.lp-pet.lp-state-dying .lp-body-group {\n    -webkit-transform: translateY(9px) scaleY(0.86);\n    transform: translateY(9px) scaleY(0.86);\n}\n.lp-pet.lp-state-dead .lp-body-group {\n    -webkit-animation: lp-ghost-float 3.4s ease-in-out infinite;\n    animation: lp-ghost-float 3.4s ease-in-out infinite;\n}\n@-webkit-keyframes lp-ghost-float {\n    0%, 100% { -webkit-transform: translateY(6px); }\n    50% { -webkit-transform: translateY(-4px); }\n}\n@keyframes lp-ghost-float {\n    0%, 100% { transform: translateY(6px); }\n    50% { transform: translateY(-4px); }\n}\n\n/* ==========================================================================\n   Level-Up & Growth Toast Notification\n   ========================================================================== */\n.lp-levelup-toast {\n    position: fixed;\n    right: 28px;\n    top: 76px;\n    z-index: 95;\n    display: flex;\n    align-items: center;\n    gap: 14px;\n    padding: 14px 18px;\n    border-radius: 16px;\n    background: linear-gradient(135deg, rgba(24, 28, 40, 0.96), rgba(44, 24, 28, 0.96));\n    border: 1px solid rgba(255, 179, 71, 0.65);\n    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);\n    color: #ffffff;\n    max-width: 390px;\n    pointer-events: none;\n    opacity: 0;\n    -webkit-transform: translateY(-16px) scale(0.94);\n    transform: translateY(-16px) scale(0.94);\n    -webkit-transition: opacity 0.35s ease, -webkit-transform 0.35s ease;\n    transition: opacity 0.35s ease, transform 0.35s ease;\n}\n\n.lp-levelup-toast.lp-toast-show {\n    opacity: 1;\n    -webkit-transform: translateY(0) scale(1);\n    transform: translateY(0) scale(1);\n}\n\n.lp-toast-badge {\n    width: 44px;\n    height: 44px;\n    border-radius: 12px;\n    background: linear-gradient(135deg, #ff9f43, #ff4757);\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    font-size: 18px;\n    font-weight: 800;\n    color: #ffffff;\n    flex-shrink: 0;\n}\n\n.lp-toast-title { font-size: 15px; font-weight: 700; color: #ffd166; margin-bottom: 2px; }\n.lp-toast-desc { font-size: 13px; color: rgba(255, 255, 255, 0.88); line-height: 1.35; }\n\n/* ==========================================================================\n   Compact Pet Control Panel (TV Remote & Mouse Friendly)\n   ========================================================================== */\n.lp-panel-backdrop {\n    position: fixed;\n    left: 0;\n    top: 0;\n    width: 100%;\n    height: 100%;\n    z-index: 90;\n    background: rgba(5, 7, 12, 0.62);\n    backdrop-filter: blur(6px);\n    -webkit-backdrop-filter: blur(6px);\n    display: flex;\n    align-items: center;\n    justify-content: flex-end;\n    padding: 24px 32px;\n    box-sizing: border-box;\n    opacity: 0;\n    -webkit-transition: opacity 0.24s ease;\n    transition: opacity 0.24s ease;\n}\n\n.lp-panel-backdrop.lp-open { opacity: 1; }\n\n.lp-panel {\n    width: 490px;\n    max-width: 94vw;\n    max-height: 86vh;\n    display: flex;\n    flex-direction: column;\n    background: linear-gradient(165deg, rgba(24, 27, 36, 0.98), rgba(15, 17, 23, 0.98));\n    border: 1px solid rgba(255, 255, 255, 0.12);\n    border-radius: 20px;\n    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);\n    color: #f3f5fa;\n    overflow: hidden;\n    font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif;\n    -webkit-transform: translateX(22px);\n    transform: translateX(22px);\n    -webkit-transition: -webkit-transform 0.26s ease;\n    transition: transform 0.26s ease;\n}\n\n.lp-panel-backdrop.lp-open .lp-panel { -webkit-transform: translateX(0); transform: translateX(0); }\n\n.lp-panel-header {\n    display: flex;\n    align-items: center;\n    gap: 14px;\n    padding: 16px 18px 14px;\n    background: linear-gradient(180deg, rgba(255, 71, 87, 0.12), rgba(255, 71, 87, 0));\n    border-bottom: 1px solid rgba(255, 255, 255, 0.08);\n}\n\n.lp-panel-avatar {\n    width: 72px;\n    height: 72px;\n    border-radius: 16px;\n    background: radial-gradient(circle at 50% 42%, rgba(255, 174, 82, 0.2), rgba(18, 21, 30, 0.92));\n    border: 1px solid rgba(255, 174, 82, 0.32);\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    flex-shrink: 0;\n    padding: 4px;\n    box-sizing: border-box;\n}\n\n.lp-panel-avatar svg { width: 64px; height: 64px; }\n.lp-panel-meta { flex: 1; min-width: 0; }\n.lp-panel-title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; flex-wrap: wrap; }\n.lp-panel-name { font-size: 18px; font-weight: 700; color: #ffffff; }\n.lp-lvl-pill {\n    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;\n    background: linear-gradient(135deg, #ff9f43, #ff4757); color: #ffffff;\n}\n.lp-stage-pill {\n    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;\n    background: rgba(255, 255, 255, 0.1); color: #dfe4ea;\n}\n.lp-panel-status { font-size: 12px; color: rgba(255, 255, 255, 0.72); margin-bottom: 7px; }\n.lp-xp-bar-wrap { width: 100%; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-bottom: 4px; }\n.lp-xp-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ff9f43, #ffd166); }\n.lp-hp-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2ed573, #7bed9f); }\n.lp-hp-bar-fill.lp-hp-warn { background: linear-gradient(90deg, #ffa502, #ffd166); }\n.lp-hp-bar-fill.lp-hp-crit { background: linear-gradient(90deg, #ff4757, #ff6b81); }\n.lp-xp-label { font-size: 11px; color: rgba(255, 255, 255, 0.62); display: flex; justify-content: space-between; margin-bottom: 4px; }\n\n.lp-panel-tabs {\n    display: flex; gap: 6px; padding: 10px 14px;\n    border-bottom: 1px solid rgba(255, 255, 255, 0.08); background: rgba(0, 0, 0, 0.18);\n}\n\n.lp-tab-btn {\n    flex: 1; text-align: center; padding: 8px 6px; font-size: 12px; font-weight: 600;\n    border-radius: 10px; background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.75);\n    cursor: pointer; border: 1px solid transparent;\n}\n.lp-tab-btn.lp-active { background: rgba(255, 159, 67, 0.18); color: #ffd166; border-color: rgba(255, 159, 67, 0.45); }\n\n.lp-focusable.focus,\n.lp-focusable:hover {\n    background: rgba(255, 255, 255, 0.14) !important;\n    border-color: #ff9f43 !important;\n    color: #ffffff !important;\n    box-shadow: 0 0 0 2px rgba(255, 159, 67, 0.35);\n    outline: none;\n}\n\n.lp-panel-body { flex: 1; overflow-y: auto; padding: 14px 16px 18px; }\n.lp-panel-body::-webkit-scrollbar { width: 5px; }\n.lp-panel-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 999px; }\n\n.lp-btn-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }\n.lp-action-btn {\n    flex: 1 1 46%; padding: 10px 12px; border-radius: 12px;\n    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.09);\n    color: #f3f5fa; font-size: 13px; font-weight: 600; cursor: pointer;\n    display: flex; align-items: center; justify-content: space-between; box-sizing: border-box;\n}\n.lp-action-btn.lp-danger { background: rgba(255, 82, 82, 0.12); border-color: rgba(255, 82, 82, 0.28); color: #ff9b9b; }\n.lp-section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: rgba(255, 255, 255, 0.5); margin: 12px 0 8px; font-weight: 700; }\n.lp-cat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }\n.lp-cat-pill {\n    padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;\n    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.08);\n    color: rgba(255, 255, 255, 0.78); cursor: pointer;\n}\n.lp-cat-pill.lp-active { background: rgba(255, 159, 67, 0.22); border-color: rgba(255, 159, 67, 0.55); color: #ffd166; }\n\n.lp-item-list { display: flex; flex-direction: column; gap: 7px; }\n.lp-item-card {\n    display: flex; align-items: center; justify-content: space-between; gap: 10px;\n    padding: 10px 12px; border-radius: 12px;\n    background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); cursor: pointer;\n}\n.lp-item-card.lp-equipped { background: rgba(255, 159, 67, 0.14); border-color: rgba(255, 159, 67, 0.45); }\n.lp-item-card.lp-locked { opacity: 0.55; }\n.lp-item-info { min-width: 0; flex: 1; }\n.lp-item-name { font-size: 13px; font-weight: 600; color: #ffffff; }\n.lp-item-sub { font-size: 11px; color: rgba(255, 255, 255, 0.62); margin-top: 2px; }\n.lp-item-tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); color: #ffd166; flex-shrink: 0; }\n.lp-item-card.lp-locked .lp-item-tag { color: rgba(255, 255, 255, 0.55); }\n\n.lp-stats-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }\n.lp-stat-box { flex: 1 1 45%; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.07); box-sizing: border-box; }\n.lp-stat-val { font-size: 18px; font-weight: 700; color: #ffd166; }\n.lp-stat-lbl { font-size: 11px; color: rgba(255, 255, 255, 0.64); margin-top: 2px; }\n\n.lp-history-row {\n    display: flex; justify-content: space-between; align-items: center;\n    padding: 7px 10px; border-radius: 9px; background: rgba(255, 255, 255, 0.035); margin-bottom: 5px; font-size: 12px;\n}\n.lp-history-xp { color: #7bed9f; font-weight: 700; margin-left: 8px; flex-shrink: 0; }\n\n.lp-setting-row {\n    display: flex; align-items: center; justify-content: space-between;\n    padding: 10px 12px; border-radius: 12px;\n    background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);\n    margin-bottom: 7px; cursor: pointer; font-size: 13px;\n}\n.lp-setting-val { font-size: 12px; font-weight: 700; color: #ffd166; }\n\n.lp-panel-footer {\n    padding: 10px 16px; border-top: 1px solid rgba(255, 255, 255, 0.08);\n    display: flex; justify-content: space-between; align-items: center;\n    font-size: 11px; color: rgba(255, 255, 255, 0.48); background: rgba(0, 0, 0, 0.22);\n}\n\n.lp-head-icon { display: flex; align-items: center; justify-content: center; }\n.lp-head-icon svg { width: 1.45em; height: 1.45em; }\n";
+    var LP_EMBEDDED_CSS = "/* ==========================================================================\n   LAMPA PET 2.0 — Pixel-Art Cat Styles, 15-State Animations & Native Hub UI\n   ========================================================================== */\n\n.lp-stage {\n    position: fixed;\n    left: 0;\n    top: 0;\n    width: 100%;\n    height: 100%;\n    pointer-events: none !important;\n    z-index: 42;\n    overflow: hidden;\n    -webkit-transform: translateZ(0);\n    transform: translateZ(0);\n}\n\n.lp-stage.lp-hidden { display: none !important; }\n.lp-stage.lp-paused * {\n    -webkit-animation-play-state: paused !important;\n    animation-play-state: paused !important;\n}\n\n/* Pet NEVER intercepts clicks or remote navigation */\n.lp-pet {\n    position: absolute;\n    left: 0;\n    top: 0;\n    width: 154px;\n    height: 135px;\n    pointer-events: none !important;\n    user-select: none;\n    -webkit-user-select: none;\n    will-change: transform;\n    -webkit-transition: opacity 0.35s ease;\n    transition: opacity 0.35s ease;\n}\n\n.lp-pet.lp-hiding { opacity: 0.72; }\n\n.lp-pet-inner {\n    position: relative;\n    width: 100%;\n    height: 100%;\n    -webkit-transform-origin: 50% 92%;\n    transform-origin: 50% 92%;\n    -webkit-transition: -webkit-transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);\n    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);\n}\n\n.lp-pet.lp-dir-right .lp-pet-flip {\n    -webkit-transform: scaleX(-1);\n    transform: scaleX(-1);\n}\n\n.lp-pet-flip {\n    width: 100%;\n    height: 100%;\n    -webkit-transition: -webkit-transform 0.2s ease;\n    transition: transform 0.2s ease;\n}\n\n.lp-pet-svg {\n    width: 100%;\n    height: 100%;\n    display: block;\n    overflow: visible;\n    image-rendering: pixelated;\n    image-rendering: crisp-edges;\n    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.58));\n}\n\n/* 3-Day Health States */\n.lp-pet.lp-health-lonely .lp-pet-svg { filter: saturate(0.74) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55)); }\n.lp-pet.lp-health-dying .lp-pet-svg {\n    filter: saturate(0.32) brightness(0.88) drop-shadow(0 0 12px rgba(255, 71, 87, 0.55));\n    -webkit-animation: lp-shiver 0.5s ease-in-out infinite;\n    animation: lp-shiver 0.5s ease-in-out infinite;\n}\n.lp-pet.lp-health-dead .lp-pet-svg {\n    opacity: 0.6;\n    filter: grayscale(0.92) brightness(1.12) drop-shadow(0 0 14px rgba(130, 220, 255, 0.5));\n}\n\n@-webkit-keyframes lp-shiver { 0%, 100% { -webkit-transform: translateX(0); } 25% { -webkit-transform: translateX(-1.5px); } 75% { -webkit-transform: translateX(1.5px); } }\n@keyframes lp-shiver { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1.5px); } 75% { transform: translateX(1.5px); } }\n\n/* Decorative Pixel Butterfly */\n.lp-butterfly {\n    position: fixed;\n    width: 28px;\n    height: 24px;\n    pointer-events: none;\n    z-index: 43;\n    -webkit-animation: lp-flutter 0.35s ease-in-out infinite;\n    animation: lp-flutter 0.35s ease-in-out infinite;\n}\n.lp-butterfly svg { width: 100%; height: 100%; display: block; }\n@-webkit-keyframes lp-flutter { 0%, 100% { -webkit-transform: translateY(0) scaleY(1); } 50% { -webkit-transform: translateY(-4px) scaleY(0.75); } }\n@keyframes lp-flutter { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-4px) scaleY(0.75); } }\n\n/* Pixel Paw Prints */\n.lp-pawprint {\n    position: fixed;\n    width: 20px;\n    height: 17px;\n    pointer-events: none;\n    z-index: 41;\n    -webkit-animation: lp-paw-fade 3.2s ease-out forwards;\n    animation: lp-paw-fade 3.2s ease-out forwards;\n}\n.lp-pawprint svg { width: 100%; height: 100%; display: block; }\n@-webkit-keyframes lp-paw-fade { 0% { opacity: 0.85; } 70% { opacity: 0.5; } 100% { opacity: 0; } }\n@keyframes lp-paw-fade { 0% { opacity: 0.85; } 70% { opacity: 0.5; } 100% { opacity: 0; } }\n\n/* Poster Claw Scratch Marks */\n.lp-scratch-fx {\n    position: fixed;\n    width: 74px;\n    height: 74px;\n    pointer-events: none;\n    z-index: 43;\n    -webkit-animation: lp-scratch-pop 4.2s ease-out forwards;\n    animation: lp-scratch-pop 4.2s ease-out forwards;\n}\n.lp-scratch-fx svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.75)); }\n@-webkit-keyframes lp-scratch-pop {\n    0% { opacity: 0; -webkit-transform: scale(0.45); }\n    12% { opacity: 1; -webkit-transform: scale(1.06); }\n    80% { opacity: 0.85; }\n    100% { opacity: 0; -webkit-transform: scale(0.95); }\n}\n@keyframes lp-scratch-pop {\n    0% { opacity: 0; transform: scale(0.45); }\n    12% { opacity: 1; transform: scale(1.06); }\n    80% { opacity: 0.85; }\n    100% { opacity: 0; transform: scale(0.95); }\n}\n\n/* Thought / Status Bubble */\n.lp-bubble {\n    position: absolute;\n    left: 50%;\n    bottom: 98%;\n    -webkit-transform: translateX(-50%) translateY(8px) scale(0.85);\n    transform: translateX(-50%) translateY(8px) scale(0.85);\n    background: rgba(18, 21, 29, 0.94);\n    border: 1px solid rgba(165, 94, 234, 0.55);\n    color: #f6f7fb;\n    font-size: 12px;\n    font-weight: 600;\n    line-height: 1.3;\n    padding: 5px 10px;\n    border-radius: 10px;\n    white-space: nowrap;\n    max-width: 230px;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    opacity: 0;\n    pointer-events: none;\n    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);\n    -webkit-transition: opacity 0.25s ease, -webkit-transform 0.25s ease;\n    transition: opacity 0.25s ease, transform 0.25s ease;\n}\n.lp-bubble.lp-bubble-show { opacity: 1; -webkit-transform: translateX(-50%) translateY(0) scale(1); transform: translateX(-50%) translateY(0) scale(1); }\n\n/* Floating Pixel Particles */\n.lp-fx-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }\n.lp-fx-item {\n    position: absolute; left: 60%; top: 4%;\n    font-family: monospace, sans-serif; font-size: 15px; font-weight: 900; color: #ffffff;\n    text-shadow: 2px 2px 0 #11131b, -1px -1px 0 #11131b;\n    opacity: 0;\n    -webkit-animation: lp-fx-float 1.85s ease-out forwards;\n    animation: lp-fx-float 1.85s ease-out forwards;\n}\n@-webkit-keyframes lp-fx-float { 0% { opacity: 0; -webkit-transform: translate(-50%, 6px) scale(0.75); } 20% { opacity: 1; } 100% { opacity: 0; -webkit-transform: translate(-30%, -36px) scale(1.2); } }\n@keyframes lp-fx-float { 0% { opacity: 0; transform: translate(-50%, 6px) scale(0.75); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-30%, -36px) scale(1.2); } }\n\n/* ==========================================================================\n   SVG Part Keyframes for All 15 FSM States & Sub-Animations\n   ========================================================================== */\n.lp-pet-svg .lp-body-group,\n.lp-pet-svg .lp-sleep-group {\n    -webkit-transform-origin: 64px 92px;\n    transform-origin: 64px 92px;\n    -webkit-animation: lp-breathe 3.2s ease-in-out infinite;\n    animation: lp-breathe 3.2s ease-in-out infinite;\n}\n.lp-pet-svg .lp-head-group { -webkit-transform-origin: 37px 62px; transform-origin: 37px 62px; }\n.lp-pet-svg .lp-tail { -webkit-transform-origin: 96px 72px; transform-origin: 96px 72px; -webkit-animation: lp-tail-sway 2.6s ease-in-out infinite; animation: lp-tail-sway 2.6s ease-in-out infinite; }\n.lp-pet-svg .lp-hanging-tail { -webkit-transform-origin: 24px 60px; transform-origin: 24px 60px; -webkit-animation: lp-hang-sway 3.6s ease-in-out infinite; animation: lp-hang-sway 3.6s ease-in-out infinite; }\n.lp-pet-svg .lp-eyes-open { -webkit-transform-origin: 36px 60px; transform-origin: 36px 60px; -webkit-animation: lp-blink 4.6s ease-in-out infinite; animation: lp-blink 4.6s ease-in-out infinite; }\n.lp-pet-svg .lp-eyes-closed,\n.lp-pet-svg .lp-eyes-happy,\n.lp-pet-svg .lp-eyes-wide { opacity: 0; }\n\n@-webkit-keyframes lp-breathe { 0%, 100% { -webkit-transform: translateY(0) scaleY(1); } 50% { -webkit-transform: translateY(-1.5px) scaleY(1.018); } }\n@keyframes lp-breathe { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-1.5px) scaleY(1.018); } }\n@-webkit-keyframes lp-tail-sway { 0%, 100% { -webkit-transform: rotate(-5deg); } 50% { -webkit-transform: rotate(8deg); } }\n@keyframes lp-tail-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(8deg); } }\n@-webkit-keyframes lp-hang-sway { 0%, 100% { -webkit-transform: rotate(-4deg); } 50% { -webkit-transform: rotate(5deg); } }\n@keyframes lp-hang-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }\n@-webkit-keyframes lp-blink { 0%, 93%, 100% { -webkit-transform: scaleY(1); } 96% { -webkit-transform: scaleY(0.1); } }\n@keyframes lp-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }\n\n/* Walking & Running */\n.lp-pet.lp-state-walking .lp-body-group,\n.lp-pet.lp-state-exploring .lp-body-group { -webkit-animation: lp-walk-bob 0.42s ease-in-out infinite; animation: lp-walk-bob 0.42s ease-in-out infinite; }\n.lp-pet.lp-state-walking .lp-paw-left,\n.lp-pet.lp-state-exploring .lp-paw-left { -webkit-animation: lp-paw-a 0.42s ease-in-out infinite; animation: lp-paw-a 0.42s ease-in-out infinite; }\n.lp-pet.lp-state-walking .lp-paw-right,\n.lp-pet.lp-state-exploring .lp-paw-right { -webkit-animation: lp-paw-b 0.42s ease-in-out infinite; animation: lp-paw-b 0.42s ease-in-out infinite; }\n\n.lp-pet.lp-state-running .lp-body-group { -webkit-animation: lp-run-bob 0.24s ease-in-out infinite; animation: lp-run-bob 0.24s ease-in-out infinite; }\n.lp-pet.lp-state-running .lp-paw-left { -webkit-animation: lp-paw-a 0.24s ease-in-out infinite; animation: lp-paw-a 0.24s ease-in-out infinite; }\n.lp-pet.lp-state-running .lp-paw-right { -webkit-animation: lp-paw-b 0.24s ease-in-out infinite; animation: lp-paw-b 0.24s ease-in-out infinite; }\n\n@-webkit-keyframes lp-walk-bob { 0%, 100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-3px); } }\n@keyframes lp-walk-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }\n@-webkit-keyframes lp-run-bob { 0%, 100% { -webkit-transform: translateY(0) rotate(-3deg); } 50% { -webkit-transform: translateY(-6px) rotate(3deg); } }\n@keyframes lp-run-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }\n@-webkit-keyframes lp-paw-a { 0%, 100% { -webkit-transform: translateX(0); } 50% { -webkit-transform: translateX(-5px) translateY(-2px); } }\n@keyframes lp-paw-a { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-5px) translateY(-2px); } }\n@-webkit-keyframes lp-paw-b { 0%, 100% { -webkit-transform: translateX(-5px) translateY(-2px); } 50% { -webkit-transform: translateX(0); } }\n@keyframes lp-paw-b { 0%, 100% { transform: translateX(-5px) translateY(-2px); } 50% { transform: translateX(0); } }\n\n/* Jumping & Climbing */\n.lp-pet.lp-state-jumping .lp-body-group,\n.lp-pet.lp-state-climbing .lp-body-group { -webkit-animation: lp-jump 0.65s ease-in-out infinite; animation: lp-jump 0.65s ease-in-out infinite; }\n@-webkit-keyframes lp-jump { 0%, 100% { -webkit-transform: translateY(0); } 45% { -webkit-transform: translateY(-22px) rotate(-4deg); } }\n@keyframes lp-jump { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-22px) rotate(-4deg); } }\n\n/* Playing (yarn ball / chase tail) */\n.lp-pet.lp-state-playing .lp-paw-right { -webkit-animation: lp-paw-swipe 0.36s ease-in-out infinite; animation: lp-paw-swipe 0.36s ease-in-out infinite; }\n.lp-pet.lp-state-playing .lp-yarn-ball { -webkit-animation: lp-yarn-roll 0.72s ease-in-out infinite; animation: lp-yarn-roll 0.72s ease-in-out infinite; }\n.lp-pet.lp-sub-chase_tail .lp-body-group { -webkit-animation: lp-spin-chase 0.55s ease-in-out infinite; animation: lp-spin-chase 0.55s ease-in-out infinite; }\n@-webkit-keyframes lp-paw-swipe { 0%, 100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-10px) translateX(-5px); } }\n@keyframes lp-paw-swipe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px) translateX(-5px); } }\n@-webkit-keyframes lp-yarn-roll { 0%, 100% { -webkit-transform: translateX(0); } 50% { -webkit-transform: translateX(-7px); } }\n@keyframes lp-yarn-roll { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-7px); } }\n@-webkit-keyframes lp-spin-chase { 0%, 100% { -webkit-transform: scaleX(1) translateY(0); } 50% { -webkit-transform: scaleX(-1) translateY(-6px); } }\n@keyframes lp-spin-chase { 0%, 100% { transform: scaleX(1) translateY(0); } 50% { transform: scaleX(-1) translateY(-6px); } }\n\n/* Grooming (washing face) & Sneeze & Scratch */\n.lp-pet.lp-sub-groom .lp-paw-right { -webkit-animation: lp-groom-paw 0.7s ease-in-out infinite; animation: lp-groom-paw 0.7s ease-in-out infinite; }\n.lp-pet.lp-sub-groom .lp-eyes-open { opacity: 0; }\n.lp-pet.lp-sub-groom .lp-eyes-closed { opacity: 1; }\n@-webkit-keyframes lp-groom-paw { 0%, 100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-18px) translateX(-2px); } }\n@keyframes lp-groom-paw { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-18px) translateX(-2px); } }\n\n.lp-pet.lp-sub-scratch .lp-body-group { -webkit-animation: lp-scratch-swipe 0.3s ease-in-out infinite; animation: lp-scratch-swipe 0.3s ease-in-out infinite; }\n.lp-pet.lp-sub-scratch .lp-paw-right { -webkit-animation: lp-paw-swipe 0.3s ease-in-out infinite; animation: lp-paw-swipe 0.3s ease-in-out infinite; }\n@-webkit-keyframes lp-scratch-swipe { 0%, 100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-6px) rotate(6deg); } }\n@keyframes lp-scratch-swipe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px) rotate(6deg); } }\n\n/* Scared (startle hop + wide eyes) */\n.lp-pet.lp-state-scared .lp-eyes-open { opacity: 0; }\n.lp-pet.lp-state-scared .lp-eyes-wide { opacity: 1; }\n.lp-pet.lp-state-scared .lp-body-group { -webkit-animation: lp-scared-hop 0.45s ease-out infinite; animation: lp-scared-hop 0.45s ease-out infinite; }\n@-webkit-keyframes lp-scared-hop { 0%, 100% { -webkit-transform: translateY(0) scaleY(1); } 30% { -webkit-transform: translateY(-16px) scaleY(1.08); } 60% { -webkit-transform: translateX(-4px); } }\n@keyframes lp-scared-hop { 0%, 100% { transform: translateY(0) scaleY(1); } 30% { transform: translateY(-16px) scaleY(1.08); } 60% { transform: translateX(-4px); } }\n\n/* Celebrating / Happy / Wave */\n.lp-pet.lp-state-celebrating .lp-eyes-open,\n.lp-pet.lp-sub-wave .lp-eyes-open { opacity: 0; }\n.lp-pet.lp-state-celebrating .lp-eyes-happy,\n.lp-pet.lp-sub-wave .lp-eyes-happy { opacity: 1; }\n.lp-pet.lp-state-celebrating .lp-body-group { -webkit-animation: lp-happy-bounce 0.55s ease-in-out infinite; animation: lp-happy-bounce 0.55s ease-in-out infinite; }\n.lp-pet.lp-sub-wave .lp-paw-right { -webkit-animation: lp-paw-swipe 0.5s ease-in-out infinite; animation: lp-paw-swipe 0.5s ease-in-out infinite; }\n@-webkit-keyframes lp-happy-bounce { 0%, 100% { -webkit-transform: translateY(0) rotate(-3deg); } 50% { -webkit-transform: translateY(-12px) rotate(3deg); } }\n@keyframes lp-happy-bounce { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-12px) rotate(3deg); } }\n\n/* Curious / Watching / Reacting */\n.lp-pet.lp-state-curious .lp-head-group,\n.lp-pet.lp-state-reacting .lp-head-group { -webkit-transform: rotate(-8deg); transform: rotate(-8deg); }\n\n/* Sleeping */\n.lp-pet.lp-state-sleeping .lp-eyes-open { opacity: 0; -webkit-animation: none; animation: none; }\n.lp-pet.lp-state-sleeping .lp-eyes-closed { opacity: 1; }\n\n/* Level-Up & Growth Toast */\n.lp-levelup-toast {\n    position: fixed; right: 28px; top: 76px; z-index: 95;\n    display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 16px;\n    background: linear-gradient(135deg, rgba(24, 22, 42, 0.96), rgba(44, 24, 54, 0.96));\n    border: 1px solid rgba(165, 94, 234, 0.65); box-shadow: 0 18px 42px rgba(0,0,0,0.68);\n    color: #fff; max-width: 390px; pointer-events: none; opacity: 0;\n    -webkit-transform: translateY(-16px) scale(0.94); transform: translateY(-16px) scale(0.94);\n    -webkit-transition: opacity 0.35s ease, -webkit-transform 0.35s ease; transition: opacity 0.35s ease, transform 0.35s ease;\n}\n.lp-levelup-toast.lp-toast-show { opacity: 1; -webkit-transform: translateY(0) scale(1); transform: translateY(0) scale(1); }\n.lp-toast-badge {\n    width: 44px; height: 44px; border-radius: 12px;\n    background: linear-gradient(135deg, #a55eea, #ff4757);\n    display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: #fff; flex-shrink: 0;\n}\n.lp-toast-title { font-size: 15px; font-weight: 700; color: #ffd166; margin-bottom: 2px; }\n.lp-toast-desc { font-size: 13px; color: rgba(255,255,255,0.88); line-height: 1.35; }\n\n/* ==========================================================================\n   Native Lampa Menu Component Hub (LAMPA PET — 6 Full Sections, D-Pad Ready)\n   ========================================================================== */\n.lp-hub {\n    width: 100%;\n    min-height: 100%;\n    padding: 18px 28px 48px;\n    box-sizing: border-box;\n    color: #f3f5fa;\n    font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif;\n}\n\n.lp-hub-top {\n    display: flex;\n    align-items: center;\n    gap: 20px;\n    padding: 18px 22px;\n    border-radius: 18px;\n    background: linear-gradient(135deg, rgba(36, 28, 56, 0.92), rgba(18, 20, 30, 0.96));\n    border: 1px solid rgba(165, 94, 234, 0.35);\n    margin-bottom: 18px;\n    flex-wrap: wrap;\n}\n\n.lp-hub-avatar {\n    width: 112px;\n    height: 100px;\n    border-radius: 16px;\n    background: radial-gradient(circle at 50% 45%, rgba(165, 94, 234, 0.25), rgba(14, 16, 24, 0.95));\n    border: 1px solid rgba(165, 94, 234, 0.42);\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    flex-shrink: 0;\n}\n.lp-hub-avatar svg { width: 96px; height: 86px; }\n\n.lp-hub-info { flex: 1; min-width: 220px; }\n.lp-hub-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }\n.lp-hub-name { font-size: 24px; font-weight: 800; color: #ffffff; }\n.lp-lvl-pill {\n    font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px;\n    background: linear-gradient(135deg, #a55eea, #ff4757); color: #ffffff;\n}\n.lp-stage-pill {\n    font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;\n    background: rgba(255, 255, 255, 0.1); color: #ffd166;\n}\n.lp-hub-sub { font-size: 13px; color: rgba(255, 255, 255, 0.72); margin-bottom: 10px; }\n\n.lp-bar-row { display: flex; gap: 16px; flex-wrap: wrap; }\n.lp-bar-col { flex: 1; min-width: 180px; }\n.lp-xp-bar-wrap { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; margin-bottom: 4px; }\n.lp-xp-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #a55eea, #70e4ff); }\n.lp-hp-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2ed573, #7bed9f); }\n.lp-hp-bar-fill.lp-hp-warn { background: linear-gradient(90deg, #ffa502, #ffd166); }\n.lp-hp-bar-fill.lp-hp-crit { background: linear-gradient(90deg, #ff4757, #ff6b81); }\n.lp-xp-label { font-size: 12px; color: rgba(255,255,255,0.68); display: flex; justify-content: space-between; }\n\n/* 6 Section Tabs */\n.lp-hub-tabs {\n    display: flex;\n    gap: 8px;\n    margin-bottom: 18px;\n    flex-wrap: wrap;\n}\n.lp-tab-btn {\n    padding: 10px 16px;\n    font-size: 14px;\n    font-weight: 700;\n    border-radius: 12px;\n    background: rgba(255, 255, 255, 0.06);\n    color: rgba(255, 255, 255, 0.78);\n    cursor: pointer;\n    border: 2px solid transparent;\n}\n.lp-tab-btn.lp-active {\n    background: rgba(165, 94, 234, 0.24);\n    color: #ffffff;\n    border-color: rgba(165, 94, 234, 0.65);\n}\n\n.lp-focusable.focus,\n.lp-focusable:hover {\n    background: rgba(255, 255, 255, 0.16) !important;\n    border-color: #ffd166 !important;\n    color: #ffffff !important;\n    box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.35);\n    outline: none;\n}\n\n/* Grids & Cards */\n.lp-grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-bottom: 16px; }\n.lp-grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-bottom: 16px; }\n\n.lp-card-btn {\n    padding: 13px 15px;\n    border-radius: 13px;\n    background: rgba(255, 255, 255, 0.055);\n    border: 2px solid rgba(255, 255, 255, 0.08);\n    color: #f3f5fa;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 10px;\n}\n.lp-card-btn.lp-equipped { background: rgba(165, 94, 234, 0.18); border-color: rgba(165, 94, 234, 0.55); }\n.lp-card-btn.lp-locked { opacity: 0.52; }\n.lp-card-btn.lp-danger { background: rgba(255, 71, 87, 0.14); border-color: rgba(255, 71, 87, 0.35); color: #ff9b9b; }\n\n.lp-item-name { font-size: 14px; font-weight: 700; color: #ffffff; }\n.lp-item-sub { font-size: 12px; color: rgba(255, 255, 255, 0.64); margin-top: 3px; }\n.lp-item-tag { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 8px; background: rgba(255,255,255,0.09); color: #ffd166; flex-shrink: 0; }\n\n.lp-cat-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }\n.lp-cat-pill {\n    padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;\n    background: rgba(255, 255, 255, 0.06); border: 2px solid rgba(255, 255, 255, 0.08);\n    color: rgba(255, 255, 255, 0.8); cursor: pointer;\n}\n.lp-cat-pill.lp-active { background: rgba(165, 94, 234, 0.28); border-color: #a55eea; color: #ffffff; }\n\n.lp-section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: rgba(255,255,255,0.52); margin: 14px 0 9px; font-weight: 700; }\n\n.lp-stat-box {\n    padding: 13px 15px; border-radius: 13px;\n    background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);\n}\n.lp-stat-val { font-size: 20px; font-weight: 800; color: #ffd166; }\n.lp-stat-lbl { font-size: 12px; color: rgba(255, 255, 255, 0.65); margin-top: 3px; }\n\n.lp-history-row {\n    display: flex; justify-content: space-between; align-items: center;\n    padding: 9px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); margin-bottom: 6px; font-size: 13px;\n}\n.lp-history-xp { color: #7bed9f; font-weight: 700; margin-left: 10px; }\n\n/* Evolution Collection Grid (15 Levels) */\n.lp-evo-card {\n    padding: 12px; border-radius: 13px; text-align: center;\n    background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.09);\n}\n.lp-evo-card.lp-unlocked { border-color: rgba(165, 94, 234, 0.55); background: rgba(165, 94, 234, 0.14); }\n.lp-evo-card.lp-locked { opacity: 0.45; }\n.lp-evo-lvl { font-size: 11px; font-weight: 800; color: #ffd166; margin-bottom: 3px; }\n.lp-evo-title { font-size: 14px; font-weight: 700; color: #ffffff; margin-bottom: 3px; }\n.lp-evo-desc { font-size: 11px; color: rgba(255, 255, 255, 0.65); }\n";
 
     /* ==================== wardrobe.js ==================== */
 
     /* ==========================================================================
-       LAMPA PET — Wardrobe Catalog (Data-Driven, Extensible SVG Items)
-       8 Categories: hat, glasses, scarf, costume, headphones, accessory, festive, rare
+       LAMPA PET 2.0 — 15-Level Evolution Ranks & Pixel-Art Layered Wardrobe
+       9 Categories: collar, bow, hat, glasses, scarf, costume, headphones, festive, rare
+       All items render directly on the pixel-art cat in crispEdges vector layers.
        ========================================================================== */
     
+    var LP_EVOLUTION_RANKS = [
+        { level: 1,  title: 'Котёнок',        desc: 'Только поселился в Lampa' },
+        { level: 2,  title: 'Подросток',      desc: 'Начинает исследовать постеры' },
+        { level: 3,  title: 'Игривый',        desc: 'Обожает клубок и царапать карточки' },
+        { level: 4,  title: 'Активный',       desc: 'Ловит бабочек и прыгает по краям' },
+        { level: 5,  title: 'Любопытный',     desc: 'Заглядывает в настройки и поиск' },
+        { level: 6,  title: 'Уютный',         desc: 'Открыт красный уютный шарф' },
+        { level: 7,  title: 'Стильный',       desc: 'Открыты гогглы и золотой медальон' },
+        { level: 8,  title: 'Путешественник', desc: 'Открыт рюкзак кинопутешественника' },
+        { level: 9,  title: 'Геймер',         desc: 'Открыты фиолетовые наушники и худи' },
+        { level: 10, title: 'Зимний',         desc: 'Открыта зимняя шапка с помпоном' },
+        { level: 11, title: 'Городской',      desc: 'Открыта фиолетовая кепка назад' },
+        { level: 12, title: 'Исследователь',  desc: 'Открыта жилетка исследователя' },
+        { level: 13, title: 'Элитный',        desc: 'Открыт чёрно-золотой элитный плащ' },
+        { level: 14, title: 'Легендарный',    desc: 'Открыт звёздный капюшон и плащ мага' },
+        { level: 15, title: 'Максимальный',   desc: 'Корона и королевская мантия кинолегенды' }
+    ];
+    
     var LP_WARDROBE_CATEGORIES = [
+        { id: 'collar',     title: 'Ошейники' },
+        { id: 'bow',        title: 'Бантики' },
         { id: 'hat',        title: 'Шапки' },
         { id: 'glasses',    title: 'Очки' },
         { id: 'scarf',      title: 'Шарфы' },
         { id: 'costume',    title: 'Костюмы' },
         { id: 'headphones', title: 'Наушники' },
-        { id: 'accessory',  title: 'Аксессуары' },
-        { id: 'festive',    title: 'Праздничная' },
+        { id: 'festive',    title: 'Праздничные' },
         { id: 'rare',       title: 'Редкие' }
     ];
     
+    /* Pixel-art SVG items aligned to cat neck/body (neck ~x:42-58,y:64) and head (anchor group at x:14..60,y:36..76) */
     var LP_WARDROBE_CATALOG = [
-        /* --- ШАПКИ (hat) --- */
+        /* --- ОШЕЙНИКИ (collar) --- */
         {
-            id: 'hat_director_cap',
-            category: 'hat',
-            name: 'Кепка режиссёра',
+            id: 'collar_red',
+            category: 'collar',
+            name: 'Классический красный ошейник',
             rarity: 'Обычный',
-            unlockLevel: 2,
-            unlockText: 'Достигните 2 уровня',
-            svg: '<g class="lp-item-hat">' +
-                 '<path d="M40 31 C42 19, 78 19, 80 31 Z" fill="#232836" stroke="#3c445c" stroke-width="1.5"/>' +
-                 '<path d="M38 30 C52 27, 74 27, 89 32 C84 35, 62 34, 38 32 Z" fill="#171a24"/>' +
-                 '<circle cx="60" cy="21" r="2.2" fill="#ff9f43"/>' +
-                 '<rect x="52" y="25" width="16" height="3.2" rx="1.5" fill="#ff9f43"/>' +
+            unlockLevel: 1,
+            unlockText: 'Открыто с самого начала',
+            svg: '<g class="lp-w-collar">' +
+                 '<rect x="42" y="64" width="16" height="6" fill="#11131b"/>' +
+                 '<rect x="44" y="65" width="12" height="4" fill="#d63031"/>' +
                  '</g>'
         },
         {
-            id: 'hat_beret',
-            category: 'hat',
-            name: 'Кино-берет',
+            id: 'collar_gold_medal',
+            category: 'collar',
+            name: 'Ошейник с золотым медальоном',
             rarity: 'Необычный',
-            unlockLevel: 4,
-            unlockText: 'Достигните 4 уровня',
-            svg: '<g class="lp-item-hat">' +
-                 '<ellipse cx="58" cy="27" rx="22" ry="9" transform="rotate(-8 58 27)" fill="#b8324b" stroke="#851f33" stroke-width="1.4"/>' +
-                 '<path d="M57 18 C59 13, 62 13, 61 18" stroke="#851f33" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+            unlockLevel: 7,
+            unlockText: 'Достигните 7 уровня (Стильный)',
+            svg: '<g class="lp-w-collar">' +
+                 '<rect x="42" y="64" width="16" height="6" fill="#11131b"/>' +
+                 '<rect x="44" y="65" width="12" height="4" fill="#3c2a4d"/>' +
+                 '<rect x="43" y="69" width="6" height="6" fill="#11131b"/>' +
+                 '<rect x="44" y="70" width="4" height="4" fill="#ffd166"/>' +
                  '</g>'
         },
         {
-            id: 'hat_noir_fedora',
-            category: 'hat',
-            name: 'Шляпа нуар-детектива',
+            id: 'collar_neon',
+            category: 'collar',
+            name: 'Неоновый ошейник',
             rarity: 'Редкий',
-            unlockLevel: 7,
-            unlockText: 'Достигните 7 уровня',
-            svg: '<g class="lp-item-hat">' +
-                 '<ellipse cx="60" cy="31" rx="27" ry="5.5" fill="#2b2e3a" stroke="#181a22" stroke-width="1.2"/>' +
-                 '<path d="M44 30 L48 16 C54 19, 66 19, 72 16 L76 30 Z" fill="#353947"/>' +
-                 '<path d="M45 27 L75 27 L76 30 L44 30 Z" fill="#d9822b"/>' +
+            unlockLevel: 9,
+            unlockText: 'Достигните 9 уровня (Геймер)',
+            svg: '<g class="lp-w-collar">' +
+                 '<rect x="42" y="64" width="16" height="6" fill="#11131b"/>' +
+                 '<rect x="44" y="65" width="12" height="4" fill="#00d2d3"/>' +
+                 '<rect x="48" y="66" width="4" height="2" fill="#ffffff"/>' +
                  '</g>'
         },
     
-        /* --- ОЧКИ (glasses) --- */
+        /* --- БАНТИКИ (bow) --- */
+        {
+            id: 'bow_red',
+            category: 'bow',
+            name: 'Красный бантик',
+            rarity: 'Обычный',
+            unlockLevel: 1,
+            unlockText: 'Открыто с самого начала',
+            svg: '<g class="lp-w-bow">' +
+                 '<rect x="54" y="52" width="16" height="16" fill="#11131b"/>' +
+                 '<rect x="56" y="54" width="5" height="6" fill="#ff4757"/>' +
+                 '<rect x="63" y="54" width="5" height="6" fill="#d63031"/>' +
+                 '<rect x="60" y="56" width="4" height="4" fill="#a4161a"/>' +
+                 '<rect x="57" y="61" width="4" height="6" fill="#d63031"/>' +
+                 '<rect x="63" y="61" width="4" height="7" fill="#ff4757"/>' +
+                 '</g>'
+        },
+        {
+            id: 'bow_purple',
+            category: 'bow',
+            name: 'Фиолетовый бантик Lampa',
+            rarity: 'Необычный',
+            unlockLevel: 3,
+            unlockText: 'Достигните 3 уровня (Игривый)',
+            svg: '<g class="lp-w-bow">' +
+                 '<rect x="54" y="52" width="16" height="16" fill="#11131b"/>' +
+                 '<rect x="56" y="54" width="5" height="6" fill="#a55eea"/>' +
+                 '<rect x="63" y="54" width="5" height="6" fill="#8854d0"/>' +
+                 '<rect x="60" y="56" width="4" height="4" fill="#ffd166"/>' +
+                 '<rect x="57" y="61" width="4" height="6" fill="#8854d0"/>' +
+                 '<rect x="63" y="61" width="4" height="7" fill="#a55eea"/>' +
+                 '</g>'
+        },
+        {
+            id: 'bow_gold',
+            category: 'bow',
+            name: 'Золотой бант премьеры',
+            rarity: 'Редкий',
+            unlockLevel: 11,
+            unlockText: 'Достигните 11 уровня (Городской)',
+            svg: '<g class="lp-w-bow">' +
+                 '<rect x="54" y="52" width="16" height="16" fill="#11131b"/>' +
+                 '<rect x="56" y="54" width="5" height="6" fill="#ffd166"/>' +
+                 '<rect x="63" y="54" width="5" height="6" fill="#f6b93b"/>' +
+                 '<rect x="60" y="56" width="4" height="4" fill="#e58e26"/>' +
+                 '<rect x="57" y="61" width="4" height="6" fill="#f6b93b"/>' +
+                 '<rect x="63" y="61" width="4" height="7" fill="#ffd166"/>' +
+                 '</g>'
+        },
+    
+        /* --- ШАПКИ (hat, drawn in head coordinates x:14..60, y:24..48) --- */
+        {
+            id: 'hat_winter_beanie',
+            category: 'hat',
+            name: 'Зимняя шапка с помпоном',
+            rarity: 'Необычный',
+            unlockLevel: 10,
+            unlockText: 'Достигните 10 уровня (Зимний)',
+            svg: '<g class="lp-w-hat">' +
+                 '<rect x="16" y="34" width="42" height="14" fill="#11131b"/>' +
+                 '<rect x="18" y="36" width="38" height="10" fill="#c0392b"/>' +
+                 '<rect x="22" y="30" width="30" height="8" fill="#11131b"/>' +
+                 '<rect x="24" y="32" width="26" height="6" fill="#e74c3c"/>' +
+                 '<rect x="18" y="42" width="38" height="4" fill="#922b21"/>' +
+                 '<rect x="46" y="24" width="10" height="10" fill="#11131b"/>' +
+                 '<rect x="48" y="26" width="6" height="6" fill="#f5f6fa"/>' +
+                 '</g>'
+        },
+        {
+            id: 'hat_urban_cap',
+            category: 'hat',
+            name: 'Городская кепка назад',
+            rarity: 'Редкий',
+            unlockLevel: 11,
+            unlockText: 'Достигните 11 уровня (Городской)',
+            svg: '<g class="lp-w-hat">' +
+                 '<rect x="16" y="34" width="44" height="12" fill="#11131b"/>' +
+                 '<rect x="18" y="36" width="38" height="8" fill="#5f4b8b"/>' +
+                 '<rect x="48" y="40" width="18" height="6" fill="#11131b"/>' +
+                 '<rect x="50" y="42" width="14" height="3" fill="#46366b"/>' +
+                 '<rect x="28" y="38" width="10" height="3" fill="#a55eea"/>' +
+                 '</g>'
+        },
+        {
+            id: 'hat_mage_hood',
+            category: 'hat',
+            name: 'Капюшон звёздного мага',
+            rarity: 'Эпический',
+            unlockLevel: 14,
+            unlockText: 'Достигните 14 уровня (Легендарный)',
+            svg: '<g class="lp-w-hat">' +
+                 '<rect x="12" y="34" width="50" height="14" fill="#11131b"/>' +
+                 '<rect x="14" y="36" width="46" height="10" fill="#4b2d7f"/>' +
+                 '<rect x="14" y="44" width="46" height="3" fill="#c56cf0"/>' +
+                 '<rect x="34" y="37" width="5" height="5" fill="#ffd166"/>' +
+                 '</g>'
+        },
+    
+        /* --- ОЧКИ (glasses, head coords y:42..64) --- */
         {
             id: 'glasses_3d',
             category: 'glasses',
@@ -77,65 +196,73 @@
             rarity: 'Обычный',
             unlockLevel: 1,
             unlockText: 'Открыто с самого начала',
-            svg: '<g class="lp-item-glasses">' +
-                 '<rect x="41" y="43" width="16" height="11" rx="2.5" fill="rgba(46,213,255,0.65)" stroke="#f5f6fa" stroke-width="2"/>' +
-                 '<rect x="63" y="43" width="16" height="11" rx="2.5" fill="rgba(255,71,87,0.68)" stroke="#f5f6fa" stroke-width="2"/>' +
-                 '<line x1="57" y1="47" x2="63" y2="47" stroke="#f5f6fa" stroke-width="2.2"/>' +
+            svg: '<g class="lp-w-glasses">' +
+                 '<rect x="18" y="54" width="16" height="10" fill="#11131b"/>' +
+                 '<rect x="20" y="56" width="12" height="6" fill="#00d2d3"/>' +
+                 '<rect x="38" y="54" width="16" height="10" fill="#11131b"/>' +
+                 '<rect x="40" y="56" width="12" height="6" fill="#ff4757"/>' +
+                 '<rect x="34" y="56" width="4" height="3" fill="#f5f6fa"/>' +
+                 '</g>'
+        },
+        {
+            id: 'glasses_goggles',
+            category: 'glasses',
+            name: 'Стильные гогглы на лоб',
+            rarity: 'Необычный',
+            unlockLevel: 7,
+            unlockText: 'Достигните 7 уровня (Стильный)',
+            svg: '<g class="lp-w-glasses">' +
+                 '<rect x="16" y="42" width="42" height="10" fill="#11131b"/>' +
+                 '<rect x="20" y="44" width="12" height="6" fill="#5f27cd"/>' +
+                 '<rect x="22" y="45" width="4" height="2" fill="#ffffff"/>' +
+                 '<rect x="40" y="44" width="12" height="6" fill="#5f27cd"/>' +
+                 '<rect x="42" y="45" width="4" height="2" fill="#ffffff"/>' +
+                 '<rect x="32" y="46" width="8" height="3" fill="#ffd166"/>' +
                  '</g>'
         },
         {
             id: 'glasses_cyber',
             category: 'glasses',
             name: 'Кибер-визор',
-            rarity: 'Необычный',
-            unlockLevel: 5,
-            unlockText: 'Достигните 5 уровня',
-            svg: '<g class="lp-item-glasses">' +
-                 '<path d="M39 44 L81 44 L78 54 L63 53 L60 50 L57 53 L42 54 Z" fill="rgba(0, 210, 255, 0.58)" stroke="#70e4ff" stroke-width="1.8"/>' +
-                 '<line x1="44" y1="47" x2="76" y2="47" stroke="#ffffff" stroke-width="1.2" opacity="0.75"/>' +
-                 '</g>'
-        },
-        {
-            id: 'glasses_aviator',
-            category: 'glasses',
-            name: 'Золотые авиаторы',
             rarity: 'Редкий',
-            unlockLevel: 9,
-            unlockText: 'Достигните 9 уровня',
-            svg: '<g class="lp-item-glasses">' +
-                 '<path d="M41 44 C41 42, 57 42, 57 46 C57 53, 52 55, 47 55 C42 55, 41 51, 41 44 Z" fill="rgba(30,34,44,0.82)" stroke="#f6c953" stroke-width="1.8"/>' +
-                 '<path d="M63 46 C63 42, 79 42, 79 44 C79 51, 78 55, 73 55 C68 55, 63 53, 63 46 Z" fill="rgba(30,34,44,0.82)" stroke="#f6c953" stroke-width="1.8"/>' +
-                 '<line x1="56" y1="45" x2="64" y2="45" stroke="#f6c953" stroke-width="1.8"/>' +
-                 '<line x1="44" y1="47" x2="49" y2="45" stroke="#ffffff" stroke-width="1" opacity="0.5"/>' +
+            unlockLevel: 12,
+            unlockText: 'Достигните 12 уровня (Исследователь)',
+            svg: '<g class="lp-w-glasses">' +
+                 '<rect x="16" y="53" width="42" height="10" fill="#11131b"/>' +
+                 '<rect x="18" y="55" width="38" height="6" fill="#00d2d3"/>' +
+                 '<rect x="22" y="56" width="14" height="2" fill="#ffffff"/>' +
                  '</g>'
         },
     
         /* --- ШАРФЫ (scarf) --- */
         {
-            id: 'scarf_cinema_red',
+            id: 'scarf_red',
             category: 'scarf',
-            name: 'Красный киношарф',
+            name: 'Красный уютный шарф',
             rarity: 'Обычный',
-            unlockLevel: 3,
-            unlockText: 'Достигните 3 уровня',
-            svg: '<g class="lp-item-scarf">' +
-                 '<path d="M42 64 C52 70, 68 70, 78 64 C79 69, 76 73, 60 74 C44 73, 41 69, 42 64 Z" fill="#d63031" stroke="#991b1b" stroke-width="1.2"/>' +
-                 '<path d="M64 71 L73 70 L76 86 L67 87 Z" fill="#e14142" stroke="#991b1b" stroke-width="1.1"/>' +
-                 '<line x1="66" y1="81" x2="75" y2="80" stroke="#ffd166" stroke-width="2"/>' +
+            unlockLevel: 6,
+            unlockText: 'Достигните 6 уровня (Уютный)',
+            svg: '<g class="lp-w-scarf">' +
+                 '<rect x="38" y="64" width="24" height="10" fill="#11131b"/>' +
+                 '<rect x="40" y="66" width="20" height="6" fill="#d63031"/>' +
+                 '<rect x="42" y="72" width="10" height="14" fill="#11131b"/>' +
+                 '<rect x="44" y="72" width="6" height="12" fill="#e74c3c"/>' +
+                 '<rect x="44" y="80" width="6" height="2" fill="#ffd166"/>' +
                  '</g>'
         },
         {
-            id: 'scarf_cozy_plaid',
+            id: 'scarf_plaid',
             category: 'scarf',
-            name: 'Уютный шарф в полоску',
+            name: 'Шарф в клетку',
             rarity: 'Необычный',
-            unlockLevel: 6,
-            unlockText: 'Достигните 6 уровня',
-            svg: '<g class="lp-item-scarf">' +
-                 '<path d="M41 64 C52 71, 68 71, 79 64 C80 70, 75 74, 60 75 C45 74, 40 70, 41 64 Z" fill="#2d6a4f" stroke="#1b4332" stroke-width="1.2"/>' +
-                 '<path d="M45 71 L53 72 L50 88 L42 86 Z" fill="#40916c" stroke="#1b4332" stroke-width="1.1"/>' +
-                 '<line x1="44" y1="78" x2="52" y2="79" stroke="#f4a261" stroke-width="2"/>' +
-                 '<line x1="43" y1="83" x2="51" y2="84" stroke="#e9c46a" stroke-width="1.8"/>' +
+            unlockLevel: 8,
+            unlockText: 'Достигните 8 уровня (Путешественник)',
+            svg: '<g class="lp-w-scarf">' +
+                 '<rect x="38" y="64" width="24" height="10" fill="#11131b"/>' +
+                 '<rect x="40" y="66" width="20" height="6" fill="#2d6a4f"/>' +
+                 '<rect x="42" y="72" width="10" height="14" fill="#11131b"/>' +
+                 '<rect x="44" y="72" width="6" height="12" fill="#40916c"/>' +
+                 '<rect x="44" y="76" width="6" height="2" fill="#f4a261"/>' +
                  '</g>'
         },
         {
@@ -144,170 +271,107 @@
             name: 'Неоновый шарф',
             rarity: 'Редкий',
             unlockLevel: 10,
-            unlockText: 'Достигните 10 уровня',
-            svg: '<g class="lp-item-scarf">' +
-                 '<path d="M42 64 C52 71, 68 71, 78 64 C79 70, 75 74, 60 75 C45 74, 41 70, 42 64 Z" fill="#5f27cd" stroke="#00d2d3" stroke-width="1.4"/>' +
-                 '<path d="M65 71 L74 70 L78 86 L69 88 Z" fill="#341f97" stroke="#00d2d3" stroke-width="1.3"/>' +
+            unlockText: 'Достигните 10 уровня (Зимний)',
+            svg: '<g class="lp-w-scarf">' +
+                 '<rect x="38" y="64" width="24" height="10" fill="#11131b"/>' +
+                 '<rect x="40" y="66" width="20" height="6" fill="#5f27cd"/>' +
+                 '<rect x="42" y="72" width="10" height="14" fill="#11131b"/>' +
+                 '<rect x="44" y="72" width="6" height="12" fill="#a55eea"/>' +
+                 '<rect x="44" y="79" width="6" height="2" fill="#00d2d3"/>' +
                  '</g>'
         },
     
         /* --- КОСТЮМЫ (costume) --- */
         {
-            id: 'costume_vest',
+            id: 'costume_backpack',
             category: 'costume',
-            name: 'Жилетка киномеханика',
-            rarity: 'Обычный',
-            unlockLevel: 3,
-            unlockText: 'Достигните 3 уровня',
-            svg: '<g class="lp-item-costume">' +
-                 '<path d="M44 68 L55 72 L53 91 L41 88 Z" fill="#2c3e50" stroke="#1a252f" stroke-width="1.2"/>' +
-                 '<path d="M76 68 L65 72 L67 91 L79 88 Z" fill="#2c3e50" stroke="#1a252f" stroke-width="1.2"/>' +
-                 '<circle cx="51" cy="78" r="1.4" fill="#ffd166"/>' +
-                 '<circle cx="51" cy="84" r="1.4" fill="#ffd166"/>' +
-                 '</g>'
-        },
-        {
-            id: 'costume_tuxedo',
-            category: 'costume',
-            name: 'Смокинг премьеры',
-            rarity: 'Редкий',
+            name: 'Рюкзак путешественника',
+            rarity: 'Необычный',
             unlockLevel: 8,
-            unlockText: 'Достигните 8 уровня',
-            svg: '<g class="lp-item-costume">' +
-                 '<path d="M43 68 L60 78 L77 68 L80 91 L40 91 Z" fill="#181a24" stroke="#32374a" stroke-width="1.2"/>' +
-                 '<path d="M54 70 L60 80 L66 70 Z" fill="#f5f6fa"/>' +
-                 '<path d="M55 69 L60 72 L55 75 Z M65 69 L60 72 L65 75 Z" fill="#ff4757"/>' +
-                 '<circle cx="60" cy="72" r="1.6" fill="#ff6b81"/>' +
+            unlockText: 'Достигните 8 уровня (Путешественник)',
+            svg: '<g class="lp-w-costume">' +
+                 '<rect x="64" y="48" width="24" height="26" fill="#11131b"/>' +
+                 '<rect x="66" y="50" width="20" height="22" fill="#8b5a2b"/>' +
+                 '<rect x="68" y="54" width="16" height="6" fill="#b87d4b"/>' +
+                 '<rect x="74" y="62" width="4" height="4" fill="#ffd166"/>' +
                  '</g>'
         },
         {
-            id: 'costume_scifi',
+            id: 'costume_hoodie',
             category: 'costume',
-            name: 'Скафандр фантаста',
-            rarity: 'Эпический',
+            name: 'Геймерское худи',
+            rarity: 'Необычный',
+            unlockLevel: 9,
+            unlockText: 'Достигните 9 уровня (Геймер)',
+            svg: '<g class="lp-w-costume">' +
+                 '<rect x="46" y="60" width="46" height="24" fill="#11131b"/>' +
+                 '<rect x="48" y="62" width="42" height="20" fill="#3b2f5c"/>' +
+                 '<rect x="52" y="66" width="34" height="4" fill="#7158e2"/>' +
+                 '</g>'
+        },
+        {
+            id: 'costume_explorer',
+            category: 'costume',
+            name: 'Жилетка исследователя',
+            rarity: 'Редкий',
             unlockLevel: 12,
-            unlockText: 'Достигните 12 уровня',
-            svg: '<g class="lp-item-costume">' +
-                 '<path d="M42 68 C50 74, 70 74, 78 68 L81 91 L39 91 Z" fill="#dfe4ea" stroke="#747d8c" stroke-width="1.4"/>' +
-                 '<rect x="52" y="76" width="16" height="9" rx="2.5" fill="#2f3542" stroke="#00d2d3" stroke-width="1.2"/>' +
-                 '<circle cx="56" cy="80.5" r="1.6" fill="#2ed573"/>' +
-                 '<circle cx="61" cy="80.5" r="1.6" fill="#ffa502"/>' +
-                 '<circle cx="65" cy="80.5" r="1.6" fill="#1e90ff"/>' +
+            unlockText: 'Достигните 12 уровня (Исследователь)',
+            svg: '<g class="lp-w-costume">' +
+                 '<rect x="46" y="60" width="46" height="24" fill="#11131b"/>' +
+                 '<rect x="48" y="62" width="42" height="20" fill="#7c5333"/>' +
+                 '<rect x="54" y="66" width="10" height="10" fill="#a67449"/>' +
+                 '<rect x="70" y="66" width="10" height="10" fill="#a67449"/>' +
+                 '<rect x="66" y="68" width="3" height="3" fill="#ffd166"/>' +
                  '</g>'
         },
     
-        /* --- НАУШНИКИ (headphones) --- */
+        /* --- НАУШНИКИ (headphones, head coords) --- */
+        {
+            id: 'headphones_gamer',
+            category: 'headphones',
+            name: 'Фиолетовые наушники геймера',
+            rarity: 'Необычный',
+            unlockLevel: 9,
+            unlockText: 'Достигните 9 уровня (Геймер)',
+            svg: '<g class="lp-w-headphones">' +
+                 '<rect x="14" y="38" width="46" height="5" fill="#11131b"/>' +
+                 '<rect x="16" y="39" width="42" height="3" fill="#8854d0"/>' +
+                 '<rect x="10" y="48" width="8" height="14" fill="#11131b"/>' +
+                 '<rect x="12" y="50" width="4" height="10" fill="#a55eea"/>' +
+                 '<rect x="56" y="48" width="8" height="14" fill="#11131b"/>' +
+                 '<rect x="58" y="50" width="4" height="10" fill="#a55eea"/>' +
+                 '</g>'
+        },
         {
             id: 'headphones_studio',
             category: 'headphones',
             name: 'Студийные наушники',
             rarity: 'Обычный',
-            unlockLevel: 2,
-            unlockText: 'Достигните 2 уровня',
-            svg: '<g class="lp-item-headphones">' +
-                 '<path d="M37 46 C37 22, 83 22, 83 46" fill="none" stroke="#2f3542" stroke-width="4" stroke-linecap="round"/>' +
-                 '<rect x="33" y="42" width="7" height="15" rx="3.5" fill="#1e222d" stroke="#ff9f43" stroke-width="1.5"/>' +
-                 '<rect x="80" y="42" width="7" height="15" rx="3.5" fill="#1e222d" stroke="#ff9f43" stroke-width="1.5"/>' +
-                 '</g>'
-        },
-        {
-            id: 'headphones_neon',
-            category: 'headphones',
-            name: 'Неоновые наушники',
-            rarity: 'Необычный',
-            unlockLevel: 6,
-            unlockText: 'Достигните 6 уровня',
-            svg: '<g class="lp-item-headphones">' +
-                 '<path d="M37 46 C37 21, 83 21, 83 46" fill="none" stroke="#1e272e" stroke-width="4.2" stroke-linecap="round"/>' +
-                 '<path d="M42 29 C50 23, 70 23, 78 29" fill="none" stroke="#00d2d3" stroke-width="1.8" stroke-linecap="round"/>' +
-                 '<rect x="32" y="41" width="8" height="16" rx="4" fill="#2c2c54" stroke="#00d2d3" stroke-width="1.8"/>' +
-                 '<rect x="80" y="41" width="8" height="16" rx="4" fill="#2c2c54" stroke="#00d2d3" stroke-width="1.8"/>' +
-                 '</g>'
-        },
-        {
-            id: 'headphones_gold',
-            category: 'headphones',
-            name: 'Золотые аудиофильские',
-            rarity: 'Редкий',
-            unlockLevel: 11,
-            unlockText: 'Достигните 11 уровня',
-            svg: '<g class="lp-item-headphones">' +
-                 '<path d="M37 46 C37 21, 83 21, 83 46" fill="none" stroke="#d4af37" stroke-width="4" stroke-linecap="round"/>' +
-                 '<rect x="32" y="41" width="8" height="16" rx="4" fill="#2b2114" stroke="#ffd166" stroke-width="1.8"/>' +
-                 '<rect x="80" y="41" width="8" height="16" rx="4" fill="#2b2114" stroke="#ffd166" stroke-width="1.8"/>' +
-                 '</g>'
-        },
-    
-        /* --- АКСЕССУАРЫ (accessory) --- */
-        {
-            id: 'acc_popcorn',
-            category: 'accessory',
-            name: 'Ведёрко попкорна',
-            rarity: 'Обычный',
-            unlockLevel: 1,
-            unlockText: 'Открыто с самого начала',
-            svg: '<g class="lp-item-accessory">' +
-                 '<polygon points="82,80 98,80 95,97 85,97" fill="#ffffff" stroke="#d63031" stroke-width="1.4"/>' +
-                 '<line x1="87" y1="80" x2="88" y2="97" stroke="#d63031" stroke-width="2.2"/>' +
-                 '<line x1="93" y1="80" x2="92" y2="97" stroke="#d63031" stroke-width="2.2"/>' +
-                 '<circle cx="85" cy="78" r="3" fill="#ffeaa7"/>' +
-                 '<circle cx="90" cy="76" r="3.4" fill="#fff3c4"/>' +
-                 '<circle cx="95" cy="78" r="3" fill="#ffeaa7"/>' +
-                 '</g>'
-        },
-        {
-            id: 'acc_clapper',
-            category: 'accessory',
-            name: 'Кинохлопушка',
-            rarity: 'Необычный',
             unlockLevel: 4,
-            unlockText: 'Достигните 4 уровня',
-            svg: '<g class="lp-item-accessory">' +
-                 '<rect x="81" y="81" width="18" height="14" rx="2" fill="#222634" stroke="#dfe4ea" stroke-width="1.2"/>' +
-                 '<path d="M81 81 L99 77 L100 81 L81 84 Z" fill="#f5f6fa"/>' +
-                 '<line x1="85" y1="80" x2="87" y2="83" stroke="#181a24" stroke-width="2"/>' +
-                 '<line x1="92" y1="78.5" x2="94" y2="81.5" stroke="#181a24" stroke-width="2"/>' +
-                 '</g>'
-        },
-        {
-            id: 'acc_oscar',
-            category: 'accessory',
-            name: 'Мини-Оскар',
-            rarity: 'Редкий',
-            unlockAchievement: 'movies_5',
-            unlockText: 'Достижение «Киноман» (5 фильмов)',
-            svg: '<g class="lp-item-accessory">' +
-                 '<rect x="85" y="93" width="11" height="4" rx="1" fill="#1e222d"/>' +
-                 '<path d="M88 93 L89 81 C89 79, 92 79, 92 81 L93 93 Z" fill="#ffd166" stroke="#c9971c" stroke-width="0.9"/>' +
-                 '<circle cx="90.5" cy="76.5" r="2.8" fill="#ffe082" stroke="#c9971c" stroke-width="0.9"/>' +
+            unlockText: 'Достигните 4 уровня (Активный)',
+            svg: '<g class="lp-w-headphones">' +
+                 '<rect x="14" y="38" width="46" height="5" fill="#11131b"/>' +
+                 '<rect x="16" y="39" width="42" height="3" fill="#ff9f43"/>' +
+                 '<rect x="10" y="48" width="8" height="14" fill="#11131b"/>' +
+                 '<rect x="12" y="50" width="4" height="10" fill="#2f3542"/>' +
+                 '<rect x="56" y="48" width="8" height="14" fill="#11131b"/>' +
+                 '<rect x="58" y="50" width="4" height="10" fill="#2f3542"/>' +
                  '</g>'
         },
     
-        /* --- ПРАЗДНИЧНАЯ ОДЕЖДА (festive) --- */
+        /* --- ПРАЗДНИЧНЫЕ (festive) --- */
         {
             id: 'festive_santa',
             category: 'festive',
             name: 'Новогодний колпак',
             rarity: 'Праздничный',
             unlockAchievement: 'marathon_3',
-            unlockText: 'Достижение «Киномарафон» (3 просмотра)',
-            svg: '<g class="lp-item-festive">' +
-                 '<path d="M40 31 C45 14, 68 12, 82 26 C72 25, 68 29, 77 31 Z" fill="#e63946" stroke="#a4161a" stroke-width="1.2"/>' +
-                 '<rect x="38" y="28" width="43" height="6" rx="3" fill="#ffffff"/>' +
-                 '<circle cx="83" cy="26" r="4.2" fill="#ffffff"/>' +
-                 '</g>'
-        },
-        {
-            id: 'festive_bowtie',
-            category: 'festive',
-            name: 'Праздничная бабочка',
-            rarity: 'Праздничный',
-            unlockLevel: 5,
-            unlockText: 'Достигните 5 уровня',
-            svg: '<g class="lp-item-festive">' +
-                 '<polygon points="49,64 60,69 49,74" fill="#ff4757" stroke="#ffd166" stroke-width="1"/>' +
-                 '<polygon points="71,64 60,69 71,74" fill="#ff4757" stroke="#ffd166" stroke-width="1"/>' +
-                 '<circle cx="60" cy="69" r="3" fill="#ffd166"/>' +
+            unlockText: 'Достижение «Первый скачок роста» (3 просмотра)',
+            svg: '<g class="lp-w-festive">' +
+                 '<rect x="16" y="36" width="42" height="8" fill="#11131b"/>' +
+                 '<rect x="18" y="38" width="38" height="4" fill="#ffffff"/>' +
+                 '<rect x="22" y="26" width="28" height="12" fill="#e63946"/>' +
+                 '<rect x="46" y="24" width="8" height="8" fill="#ffffff"/>' +
                  '</g>'
         },
         {
@@ -317,57 +381,89 @@
             rarity: 'Праздничный',
             unlockAchievement: 'night_owl',
             unlockText: 'Достижение «Ночной зритель» (после 22:00)',
-            svg: '<g class="lp-item-festive">' +
-                 '<ellipse cx="60" cy="31" rx="28" ry="5" fill="#2d1b4e" stroke="#180d2b" stroke-width="1.2"/>' +
-                 '<path d="M45 30 L61 8 L74 30 Z" fill="#3c2369"/>' +
-                 '<path d="M47 26 L73 26 L74 30 L46 30 Z" fill="#ff9f43"/>' +
-                 '<rect x="57" y="25.5" width="6" height="5" rx="1" fill="#ffd166"/>' +
+            svg: '<g class="lp-w-festive">' +
+                 '<rect x="10" y="38" width="54" height="6" fill="#11131b"/>' +
+                 '<rect x="12" y="40" width="50" height="3" fill="#3c2369"/>' +
+                 '<rect x="24" y="22" width="24" height="18" fill="#2d1b4e"/>' +
+                 '<rect x="24" y="35" width="24" height="4" fill="#ff9f43"/>' +
+                 '</g>'
+        },
+        {
+            id: 'festive_bell',
+            category: 'festive',
+            name: 'Праздничный колокольчик',
+            rarity: 'Праздничный',
+            unlockLevel: 5,
+            unlockText: 'Достигните 5 уровня (Любопытный)',
+            svg: '<g class="lp-w-festive">' +
+                 '<rect x="42" y="68" width="10" height="10" fill="#11131b"/>' +
+                 '<rect x="44" y="70" width="6" height="6" fill="#ffd166"/>' +
+                 '<rect x="46" y="74" width="2" height="2" fill="#c98a12"/>' +
                  '</g>'
         },
     
-        /* --- РЕДКИЕ ПРЕДМЕТЫ (rare) --- */
+        /* --- РЕДКИЕ (rare) --- */
         {
-            id: 'rare_crown',
+            id: 'rare_elite_cape',
             category: 'rare',
-            name: 'Корона Кинолегенды',
+            name: 'Элитный чёрно-золотой плащ',
+            rarity: 'Эпический',
+            unlockLevel: 13,
+            unlockText: 'Достигните 13 уровня (Элитный)',
+            svg: '<g class="lp-w-rare">' +
+                 '<rect x="46" y="58" width="48" height="28" fill="#11131b"/>' +
+                 '<rect x="48" y="60" width="44" height="24" fill="#1e2230"/>' +
+                 '<rect x="48" y="80" width="44" height="4" fill="#ffd166"/>' +
+                 '<rect x="52" y="62" width="6" height="6" fill="#ffd166"/>' +
+                 '</g>'
+        },
+        {
+            id: 'rare_mage_cape',
+            category: 'rare',
+            name: 'Легендарный звёздный плащ',
             rarity: 'Легендарный',
-            unlockAchievement: 'season_master',
-            unlockText: 'Завершите сезон сериала или 15 уровень',
+            unlockLevel: 14,
+            unlockText: 'Достигните 14 уровня (Легендарный)',
+            svg: '<g class="lp-w-rare">' +
+                 '<rect x="46" y="58" width="50" height="28" fill="#11131b"/>' +
+                 '<rect x="48" y="60" width="46" height="24" fill="#4b2d7f"/>' +
+                 '<rect x="48" y="80" width="46" height="4" fill="#c56cf0"/>' +
+                 '<rect x="62" y="66" width="4" height="4" fill="#ffd166"/>' +
+                 '<rect x="78" y="70" width="4" height="4" fill="#70e4ff"/>' +
+                 '</g>'
+        },
+        {
+            id: 'rare_royal_mantle',
+            category: 'rare',
+            name: 'Королевская мантия и Корона',
+            rarity: 'Максимальный',
             unlockLevel: 15,
-            svg: '<g class="lp-item-rare">' +
-                 '<polygon points="45,30 47,16 54,23 60,13 66,23 73,16 75,30" fill="#ffd166" stroke="#c98a12" stroke-width="1.4" stroke-linejoin="round"/>' +
-                 '<circle cx="60" cy="24" r="2.2" fill="#ff4757"/>' +
-                 '<circle cx="51" cy="25" r="1.7" fill="#00d2d3"/>' +
-                 '<circle cx="69" cy="25" r="1.7" fill="#00d2d3"/>' +
-                 '</g>'
-        },
-        {
-            id: 'rare_halo',
-            category: 'rare',
-            name: 'Голографический нимб',
-            rarity: 'Легендарный',
-            unlockAchievement: 'watch_10h',
-            unlockText: 'Достижение «10 часов в кино»',
-            svg: '<g class="lp-item-rare">' +
-                 '<ellipse cx="60" cy="14" rx="18" ry="4.5" fill="none" stroke="#70e4ff" stroke-width="2.6" opacity="0.9"/>' +
-                 '<ellipse cx="60" cy="14" rx="18" ry="4.5" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.8"/>' +
-                 '</g>'
-        },
-        {
-            id: 'rare_cape',
-            category: 'rare',
-            name: 'Звёздный плащ',
-            rarity: 'Легендарный',
-            unlockLevel: 20,
-            unlockText: 'Достигните 20 уровня',
-            svg: '<g class="lp-item-rare">' +
-                 '<path d="M42 66 C28 74, 24 88, 30 96 L44 90 Z" fill="#5f27cd" stroke="#ffd166" stroke-width="1.2"/>' +
-                 '<path d="M78 66 C92 74, 96 88, 90 96 L76 90 Z" fill="#5f27cd" stroke="#ffd166" stroke-width="1.2"/>' +
-                 '<circle cx="34" cy="84" r="1.3" fill="#ffd166"/>' +
-                 '<circle cx="86" cy="84" r="1.3" fill="#ffd166"/>' +
+            unlockAchievement: 'season_master',
+            unlockText: '15 уровень (Максимальный) или завершение сезона',
+            svg: '<g class="lp-w-rare">' +
+                 '<rect x="46" y="58" width="52" height="28" fill="#11131b"/>' +
+                 '<rect x="48" y="60" width="48" height="22" fill="#b81d2c"/>' +
+                 '<rect x="48" y="80" width="48" height="5" fill="#f5f6fa"/>' +
+                 '<rect x="54" y="81" width="3" height="3" fill="#11131b"/>' +
+                 '<rect x="70" y="81" width="3" height="3" fill="#11131b"/>' +
+                 '<rect x="86" y="81" width="3" height="3" fill="#11131b"/>' +
+                 '</g>',
+            headSvg: '<g class="lp-w-rare-head">' +
+                 '<rect x="24" y="28" width="26" height="12" fill="#11131b"/>' +
+                 '<rect x="26" y="34" width="22" height="6" fill="#ffd166"/>' +
+                 '<rect x="26" y="30" width="4" height="4" fill="#ffd166"/>' +
+                 '<rect x="35" y="28" width="4" height="6" fill="#ffd166"/>' +
+                 '<rect x="44" y="30" width="4" height="4" fill="#ffd166"/>' +
+                 '<rect x="35" y="35" width="4" height="3" fill="#ff4757"/>' +
                  '</g>'
         }
     ];
+    
+    function lpGetEvolutionRank(level) {
+        var lvl = Math.max(1, parseInt(level, 10) || 1);
+        var idx = Math.min(LP_EVOLUTION_RANKS.length - 1, lvl - 1);
+        return LP_EVOLUTION_RANKS[idx];
+    }
     
     function lpGetWardrobeItem(itemId) {
         for (var i = 0; i < LP_WARDROBE_CATALOG.length; i++) {
@@ -389,94 +485,130 @@
     /* ==================== svg-character.js ==================== */
 
     /* ==========================================================================
-       LAMPA PET v1.1.0 — Pixel-Art Gray Tabby Cat with Red Ribbon Bow
-       Matches reference art: crisp pixel outline, gray tabby stripes, white face,
-       white paws & tail tip, red bow collar, sleeping-on-card pose (tail hanging),
-       walking/standing pose, red yarn ball prop, pixel paw prints & claw scratches.
+       LAMPA PET 2.0 — Multi-Pose Pixel-Art Gray Tabby Cat (5 Poses + Props)
+       Poses: 'stand' (walk/run/jump/scratch/scared), 'sit' (sit/groom/watch),
+              'sleep' (curled on poster edge with hanging tail), 'stretch', 'play'
+       Consistent pixel grid, palette, proportions, and layered equipment.
        ========================================================================== */
     
-    function lpRenderEquippedLayer(equipped, categories) {
+    function lpRenderEquippedBody(equipped) {
         var html = '';
+        var cats = ['costume', 'rare', 'collar', 'scarf', 'bow', 'festive'];
         if (!equipped) return html;
-        for (var i = 0; i < categories.length; i++) {
-            var cat = categories[i];
-            var itemId = equipped[cat];
-            if (itemId) {
-                var item = lpGetWardrobeItem(itemId);
-                if (item && item.svg) html += item.svg;
+        for (var i = 0; i < cats.length; i++) {
+            var id = equipped[cats[i]];
+            if (!id) continue;
+            var item = lpGetWardrobeItem(id);
+            if (!item) continue;
+            if (cats[i] === 'festive' && id !== 'festive_bell') continue;
+            if (item.svg) html += item.svg;
+        }
+        return html;
+    }
+    
+    function lpRenderEquippedHead(equipped) {
+        var html = '';
+        var cats = ['glasses', 'headphones', 'hat', 'festive', 'rare'];
+        if (!equipped) return html;
+        for (var i = 0; i < cats.length; i++) {
+            var id = equipped[cats[i]];
+            if (!id) continue;
+            var item = lpGetWardrobeItem(id);
+            if (!item) continue;
+            if (cats[i] === 'festive' && id === 'festive_bell') continue;
+            if (cats[i] === 'rare') {
+                if (item.headSvg) html += item.headSvg;
+            } else if (item.svg) {
+                html += item.svg;
             }
         }
         return html;
     }
     
-    /* Crisp pixel-art walking/standing cat (32x28 pixel grid, viewBox 0 0 128 112, 1px = 4 units) */
-    function lpBuildStandingCatSVG(equipped, healthState) {
-        var capeSvg = '';
-        var rareHeadSvg = '';
-        if (equipped && equipped.rare) {
-            var rItem = lpGetWardrobeItem(equipped.rare);
-            if (rItem) {
-                if (rItem.id === 'rare_cape') capeSvg = rItem.svg;
-                else rareHeadSvg = rItem.svg;
-            }
-        }
-        var bodyLayers = lpRenderEquippedLayer(equipped, ['costume', 'scarf', 'accessory']);
-        var headLayers = lpRenderEquippedLayer(equipped, ['glasses', 'headphones', 'hat', 'festive']);
-    
+    function lpBuildCatHeadSVG(equipped, healthState) {
         var isDead = (healthState === 'dead');
         var isDying = (healthState === 'dying');
+        var headGear = lpRenderEquippedHead(equipped);
     
-        /* Pixel-art eye variants */
-        var eyesNormal = '' +
-            '<g class="lp-eyes-open">' +
-                '<rect x="24" y="56" width="4" height="8" fill="#141720"/>' +
-                '<rect x="24" y="56" width="2" height="2" fill="#ffffff"/>' +
-                '<rect x="44" y="56" width="4" height="8" fill="#141720"/>' +
-                '<rect x="44" y="56" width="2" height="2" fill="#ffffff"/>' +
-            '</g>';
-    
-        var eyesX = '' +
-            '<g class="lp-eyes-dead">' +
-                '<rect x="22" y="56" width="3" height="3" fill="#141720"/><rect x="27" y="56" width="3" height="3" fill="#141720"/>' +
-                '<rect x="24.5" y="58.5" width="3" height="3" fill="#141720"/>' +
-                '<rect x="22" y="61" width="3" height="3" fill="#141720"/><rect x="27" y="61" width="3" height="3" fill="#141720"/>' +
-                '<rect x="42" y="56" width="3" height="3" fill="#141720"/><rect x="47" y="56" width="3" height="3" fill="#141720"/>' +
-                '<rect x="44.5" y="58.5" width="3" height="3" fill="#141720"/>' +
-                '<rect x="42" y="61" width="3" height="3" fill="#141720"/><rect x="47" y="61" width="3" height="3" fill="#141720"/>' +
-            '</g>';
-    
-        var eyesWeak = '' +
-            '<g class="lp-eyes-weak">' +
-                '<rect x="22" y="58" width="8" height="3" fill="#141720"/>' +
-                '<rect x="42" y="58" width="8" height="3" fill="#141720"/>' +
-                '<rect x="24" y="61" width="3" height="3" fill="#70d6ff"/>' +
-            '</g>';
+        var eyesBlock = isDead
+            ? '<g class="lp-eyes-dead">' +
+                  '<rect x="22" y="56" width="3" height="3" fill="#141720"/><rect x="27" y="56" width="3" height="3" fill="#141720"/>' +
+                  '<rect x="24.5" y="58.5" width="3" height="3" fill="#141720"/>' +
+                  '<rect x="22" y="61" width="3" height="3" fill="#141720"/><rect x="27" y="61" width="3" height="3" fill="#141720"/>' +
+                  '<rect x="42" y="56" width="3" height="3" fill="#141720"/><rect x="47" y="56" width="3" height="3" fill="#141720"/>' +
+                  '<rect x="44.5" y="58.5" width="3" height="3" fill="#141720"/>' +
+                  '<rect x="42" y="61" width="3" height="3" fill="#141720"/><rect x="47" y="61" width="3" height="3" fill="#141720"/>' +
+              '</g>'
+            : (isDying
+                ? '<g class="lp-eyes-weak">' +
+                      '<rect x="22" y="58" width="8" height="3" fill="#141720"/>' +
+                      '<rect x="42" y="58" width="8" height="3" fill="#141720"/>' +
+                      '<rect x="24" y="61" width="3" height="3" fill="#70d6ff"/>' +
+                  '</g>'
+                : '<g class="lp-eyes-open">' +
+                      '<rect x="24" y="56" width="4" height="8" fill="#141720"/>' +
+                      '<rect x="24" y="56" width="2" height="2" fill="#ffffff"/>' +
+                      '<rect x="44" y="56" width="4" height="8" fill="#141720"/>' +
+                      '<rect x="44" y="56" width="2" height="2" fill="#ffffff"/>' +
+                  '</g>');
     
         return '' +
+            '<g class="lp-head-group">' +
+                '<g class="lp-ear-left">' +
+                    '<path d="M18 36 h8 v4 h4 v8 h-16 v-8 h4 z" fill="#11131b"/>' +
+                    '<rect x="20" y="40" width="8" height="8" fill="#8d929f"/>' +
+                    '<rect x="22" y="42" width="4" height="4" fill="#f3a6b2"/>' +
+                '</g>' +
+                '<g class="lp-ear-right">' +
+                    '<path d="M44 36 h8 v4 h4 v8 h-16 v-8 h4 z" fill="#11131b"/>' +
+                    '<rect x="46" y="40" width="8" height="8" fill="#8d929f"/>' +
+                    '<rect x="48" y="42" width="4" height="4" fill="#f3a6b2"/>' +
+                '</g>' +
+                '<rect x="14" y="44" width="46" height="32" fill="#11131b"/>' +
+                '<rect x="18" y="48" width="38" height="24" fill="#8d929f"/>' +
+                '<rect x="30" y="48" width="4" height="7" fill="#5c616e"/>' +
+                '<rect x="38" y="48" width="4" height="7" fill="#5c616e"/>' +
+                '<rect x="18" y="60" width="38" height="12" fill="#f5f6fa"/>' +
+                '<rect x="26" y="56" width="20" height="8" fill="#f5f6fa"/>' +
+                '<rect x="34" y="62" width="4" height="3" fill="#ee8d9d"/>' +
+                '<rect x="32" y="66" width="3" height="2" fill="#3a3f4b"/>' +
+                '<rect x="37" y="66" width="3" height="2" fill="#3a3f4b"/>' +
+                eyesBlock +
+                '<g class="lp-eyes-happy">' +
+                    '<rect x="22" y="58" width="3" height="3" fill="#141720"/><rect x="25" y="56" width="3" height="3" fill="#141720"/><rect x="28" y="58" width="3" height="3" fill="#141720"/>' +
+                    '<rect x="42" y="58" width="3" height="3" fill="#141720"/><rect x="45" y="56" width="3" height="3" fill="#141720"/><rect x="48" y="58" width="3" height="3" fill="#141720"/>' +
+                '</g>' +
+                '<g class="lp-eyes-closed">' +
+                    '<rect x="22" y="59" width="8" height="3" fill="#141720"/>' +
+                    '<rect x="42" y="59" width="8" height="3" fill="#141720"/>' +
+                '</g>' +
+                '<g class="lp-eyes-wide">' +
+                    '<rect x="22" y="54" width="8" height="10" fill="#ffffff"/>' +
+                    '<rect x="25" y="57" width="3" height="5" fill="#141720"/>' +
+                    '<rect x="42" y="54" width="8" height="10" fill="#ffffff"/>' +
+                    '<rect x="45" y="57" width="3" height="5" fill="#141720"/>' +
+                '</g>' +
+                (isDead ? '<ellipse cx="37" cy="28" rx="14" ry="3.5" fill="none" stroke="#9be7ff" stroke-width="2.5"/>' : '') +
+                headGear +
+            '</g>';
+    }
+    
+    /* Pose 1: Standing / Walking / Running / Jumping / Scratching */
+    function lpBuildStandingCatSVG(equipped, healthState) {
+        var bodyLayers = lpRenderEquippedBody(equipped);
+        return '' +
             '<svg class="lp-pet-svg lp-svg-stand" viewBox="0 0 128 112" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">' +
-                /* Subtle pixel shadow */
                 '<rect class="lp-shadow" x="24" y="102" width="72" height="6" rx="3" fill="rgba(0,0,0,0.42)"/>' +
-    
                 '<g class="lp-body-group">' +
-                    capeSvg +
-    
-                    /* Curled-up Pixel Tail with White Tip (right side) */
                     '<g class="lp-tail">' +
-                        /* Black outline */
                         '<path d="M92 64 h8 v-8 h4 v-16 h4 v-12 h12 v16 h-4 v16 h-4 v12 h-8 v8 h-12 z" fill="#11131b"/>' +
-                        /* Gray tail fill */
                         '<rect x="96" y="68" width="8" height="8" fill="#8b909d"/>' +
                         '<rect x="100" y="60" width="8" height="12" fill="#8b909d"/>' +
                         '<rect x="104" y="48" width="8" height="16" fill="#8b909d"/>' +
-                        /* Tabby stripes on tail */
                         '<rect x="104" y="56" width="8" height="4" fill="#5b606d"/>' +
                         '<rect x="100" y="66" width="8" height="4" fill="#5b606d"/>' +
-                        /* White tail tip */
                         '<rect x="108" y="32" width="8" height="16" fill="#f2f4f8"/>' +
-                        '<rect x="112" y="32" width="4" height="12" fill="#dce0ea"/>' +
                     '</g>' +
-    
-                    /* Back Legs */
                     '<g class="lp-paw-left">' +
                         '<rect x="76" y="84" width="16" height="20" fill="#11131b"/>' +
                         '<rect x="80" y="84" width="8" height="12" fill="#777c89"/>' +
@@ -485,18 +617,12 @@
                         '<rect x="68" y="84" width="6" height="12" fill="#8b909d"/>' +
                         '<rect x="68" y="96" width="8" height="4" fill="#f5f6fa"/>' +
                     '</g>' +
-    
-                    /* Cat Torso (Gray Tabby) */
                     '<rect x="44" y="56" width="52" height="32" fill="#11131b"/>' +
                     '<rect x="48" y="60" width="44" height="24" fill="#8d929f"/>' +
-                    /* Dark gray tabby back stripes */
                     '<rect x="56" y="60" width="6" height="12" fill="#5c616e"/>' +
                     '<rect x="68" y="60" width="6" height="14" fill="#5c616e"/>' +
                     '<rect x="80" y="60" width="6" height="10" fill="#5c616e"/>' +
-                    /* Lighter gray belly edge */
                     '<rect x="52" y="80" width="32" height="4" fill="#b4b9c5"/>' +
-    
-                    /* Front Legs (White Paws) */
                     '<g class="lp-paw-right">' +
                         '<rect x="34" y="80" width="16" height="24" fill="#11131b"/>' +
                         '<rect x="38" y="80" width="8" height="14" fill="#8d929f"/>' +
@@ -505,169 +631,160 @@
                         '<rect x="52" y="82" width="6" height="12" fill="#777c89"/>' +
                         '<rect x="52" y="94" width="8" height="6" fill="#f5f6fa"/>' +
                     '</g>' +
-    
-                    /* Iconic Red Collar & Red Ribbon Bow (just like the photo!) */
-                    '<g class="lp-red-bow">' +
-                        '<rect x="42" y="64" width="16" height="6" fill="#11131b"/>' +
-                        '<rect x="44" y="65" width="12" height="4" fill="#d63031"/>' +
-                        /* Ribbon Bow Knot & Loops on neck/back */
-                        '<rect x="54" y="52" width="16" height="16" fill="#11131b"/>' +
-                        '<rect x="56" y="54" width="5" height="6" fill="#ff4757"/>' +
-                        '<rect x="63" y="54" width="5" height="6" fill="#d63031"/>' +
-                        '<rect x="60" y="56" width="4" height="4" fill="#a4161a"/>' +
-                        /* Ribbon tails */
-                        '<rect x="57" y="61" width="4" height="6" fill="#d63031"/>' +
-                        '<rect x="63" y="61" width="4" height="7" fill="#ff4757"/>' +
-                    '</g>' +
-    
-                    /* Optional Wardrobe Body Layers */
                     bodyLayers +
-    
-                    /* Cat Head Group (facing left by default like bottom-right cat, flipped smoothly) */
-                    '<g class="lp-head-group">' +
-                        /* Left & Right Pointy Pixel Ears */
-                        '<g class="lp-ear-left">' +
-                            '<path d="M18 36 h8 v4 h4 v8 h-16 v-8 h4 z" fill="#11131b"/>' +
-                            '<rect x="20" y="40" width="8" height="8" fill="#8d929f"/>' +
-                            '<rect x="22" y="42" width="4" height="4" fill="#f3a6b2"/>' +
-                        '</g>' +
-                        '<g class="lp-ear-right">' +
-                            '<path d="M44 36 h8 v4 h4 v8 h-16 v-8 h4 z" fill="#11131b"/>' +
-                            '<rect x="46" y="40" width="8" height="8" fill="#8d929f"/>' +
-                            '<rect x="48" y="42" width="4" height="4" fill="#f3a6b2"/>' +
-                        '</g>' +
-    
-                        /* Head Outline */
-                        '<rect x="14" y="44" width="46" height="32" fill="#11131b"/>' +
-                        /* Gray Upper Head */
-                        '<rect x="18" y="48" width="38" height="24" fill="#8d929f"/>' +
-                        /* Forehead Tabby Stripes */
-                        '<rect x="30" y="48" width="4" height="7" fill="#5c616e"/>' +
-                        '<rect x="38" y="48" width="4" height="7" fill="#5c616e"/>' +
-    
-                        /* White Cheeks, Muzzle & Chin */
-                        '<rect x="18" y="60" width="38" height="12" fill="#f5f6fa"/>' +
-                        '<rect x="26" y="56" width="20" height="8" fill="#f5f6fa"/>' +
-                        /* Cute Pink Nose */
-                        '<rect x="34" y="62" width="4" height="3" fill="#ee8d9d"/>' +
-                        /* Pixel Mouth */
-                        '<rect x="32" y="66" width="3" height="2" fill="#3a3f4b"/>' +
-                        '<rect x="37" y="66" width="3" height="2" fill="#3a3f4b"/>' +
-    
-                        /* Eyes by state */
-                        (isDead ? eyesX : (isDying ? eyesWeak : eyesNormal)) +
-    
-                        /* Happy Arc Eyes */
-                        '<g class="lp-eyes-happy">' +
-                            '<rect x="22" y="58" width="3" height="3" fill="#141720"/><rect x="25" y="56" width="3" height="3" fill="#141720"/><rect x="28" y="58" width="3" height="3" fill="#141720"/>' +
-                            '<rect x="42" y="58" width="3" height="3" fill="#141720"/><rect x="45" y="56" width="3" height="3" fill="#141720"/><rect x="48" y="58" width="3" height="3" fill="#141720"/>' +
-                        '</g>' +
-    
-                        /* Closed Eyes */
-                        '<g class="lp-eyes-closed">' +
-                            '<rect x="22" y="59" width="8" height="3" fill="#141720"/>' +
-                            '<rect x="42" y="59" width="8" height="3" fill="#141720"/>' +
-                        '</g>' +
-    
-                        /* Ghost Halo when dead */
-                        (isDead
-                            ? '<ellipse cx="37" cy="30" rx="14" ry="3.5" fill="none" stroke="#9be7ff" stroke-width="2.5"/>'
-                            : '') +
-    
-                        /* Wardrobe Head Layers shifted cleanly onto cat head */
-                        '<g transform="translate(-23, 12)">' + headLayers + rareHeadSvg + '</g>' +
-                    '</g>' +
-    
-                    /* Play Props: Pixel Red Yarn Ball (from reference photo!) */
-                    '<g class="lp-prop-popcorn">' +
-                        '<rect x="4" y="84" width="20" height="20" rx="10" fill="#11131b"/>' +
-                        '<rect x="6" y="86" width="16" height="16" rx="8" fill="#d63031"/>' +
-                        '<rect x="8" y="89" width="12" height="2" fill="#8f1d1d"/>' +
-                        '<rect x="7" y="94" width="14" height="2" fill="#8f1d1d"/>' +
-                        '<rect x="9" y="87" width="2" height="14" fill="#ff6b6b" opacity="0.6"/>' +
-                        '<path d="M4 102 h-6 v2 h10" fill="#d63031"/>' +
-                    '</g>' +
-    
-                    /* Alt Play Prop: Pixel Clapperboard */
-                    '<g class="lp-prop-clapper">' +
-                        '<rect x="2" y="86" width="22" height="16" fill="#11131b"/>' +
-                        '<rect x="4" y="90" width="18" height="10" fill="#2b3040"/>' +
-                        '<rect x="4" y="86" width="18" height="4" fill="#f5f6fa"/>' +
-                        '<rect x="7" y="86" width="3" height="4" fill="#11131b"/>' +
-                        '<rect x="14" y="86" width="3" height="4" fill="#11131b"/>' +
-                    '</g>' +
+                    lpBuildCatHeadSVG(equipped, healthState) +
                 '</g>' +
             '</svg>';
     }
     
-    /* Crisp pixel-art SLEEPING ON POSTER EDGE cat (curled up + hanging white-tipped tail, exact match to top-left photo!) */
+    /* Pose 2: Sitting Upright / Grooming / Watching (matches evolution chart seated pose!) */
+    function lpBuildSittingCatSVG(equipped, healthState) {
+        var bodyLayers = lpRenderEquippedBody(equipped);
+        return '' +
+            '<svg class="lp-pet-svg lp-svg-sit" viewBox="0 0 128 112" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">' +
+                '<rect class="lp-shadow" x="30" y="102" width="64" height="6" rx="3" fill="rgba(0,0,0,0.42)"/>' +
+                '<g class="lp-body-group">' +
+                    '<g class="lp-tail">' +
+                        '<path d="M84 82 h10 v-12 h4 v-14 h12 v18 h-4 v14 h-8 v8 h-14 z" fill="#11131b"/>' +
+                        '<rect x="88" y="84" width="8" height="6" fill="#8b909d"/>' +
+                        '<rect x="94" y="72" width="8" height="14" fill="#8b909d"/>' +
+                        '<rect x="98" y="58" width="8" height="16" fill="#f2f4f8"/>' +
+                    '</g>' +
+                    /* Seated plump body */
+                    '<rect x="42" y="60" width="44" height="42" fill="#11131b"/>' +
+                    '<rect x="46" y="64" width="36" height="34" fill="#8d929f"/>' +
+                    '<rect x="64" y="66" width="6" height="14" fill="#5c616e"/>' +
+                    '<rect x="74" y="70" width="6" height="14" fill="#5c616e"/>' +
+                    /* White chest */
+                    '<rect x="46" y="68" width="14" height="22" fill="#f5f6fa"/>' +
+                    /* Seated white paws */
+                    '<g class="lp-paw-right">' +
+                        '<rect x="38" y="92" width="16" height="10" fill="#11131b"/>' +
+                        '<rect x="40" y="94" width="12" height="6" fill="#f5f6fa"/>' +
+                    '</g>' +
+                    '<rect x="56" y="92" width="16" height="10" fill="#11131b"/>' +
+                    '<rect x="58" y="94" width="12" height="6" fill="#f5f6fa"/>' +
+                    bodyLayers +
+                    '<g transform="translate(8, -4)">' + lpBuildCatHeadSVG(equipped, healthState) + '</g>' +
+                '</g>' +
+            '</svg>';
+    }
+    
+    /* Pose 3: Curled Sleeping on Top Border of Poster Card (tail dangling!) */
     function lpBuildSleepingCatSVG(equipped) {
-        var headLayers = lpRenderEquippedLayer(equipped, ['hat', 'festive']);
+        var headGear = lpRenderEquippedHead(equipped);
         return '' +
             '<svg class="lp-pet-svg lp-svg-sleep" viewBox="0 0 128 112" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">' +
                 '<g class="lp-sleep-group">' +
-                    /* Hanging Tail dangling over top border of movie poster! */
                     '<g class="lp-hanging-tail">' +
                         '<path d="M16 58 h14 v22 h4 v16 h-16 v-12 h-4 v-16 h2 z" fill="#11131b"/>' +
                         '<rect x="20" y="60" width="8" height="14" fill="#8d929f"/>' +
                         '<rect x="20" y="66" width="8" height="4" fill="#5c616e"/>' +
-                        /* White dangling tail tip */
                         '<rect x="22" y="74" width="8" height="18" fill="#f5f6fa"/>' +
-                        '<rect x="26" y="76" width="4" height="14" fill="#dce0ea"/>' +
                     '</g>' +
-    
-                    /* Curled-up Sleeping Body */
                     '<path d="M14 40 h8 v-8 h10 v-6 h30 v6 h8 v28 h-56 z" fill="#11131b"/>' +
                     '<rect x="18" y="36" width="48" height="22" fill="#8d929f"/>' +
                     '<rect x="26" y="30" width="32" height="8" fill="#8d929f"/>' +
-                    /* Tabby stripes on curled back */
                     '<rect x="30" y="30" width="5" height="14" fill="#5c616e"/>' +
                     '<rect x="42" y="30" width="5" height="14" fill="#5c616e"/>' +
-                    '<rect x="54" y="34" width="5" height="12" fill="#5c616e"/>' +
-    
-                    /* Small Red Ribbon accent peeking on neck */
                     '<rect x="62" y="42" width="6" height="8" fill="#d63031"/>' +
-    
-                    /* Resting Head on Paws */
-                    '<g class="lp-ear-left">' +
-                        '<rect x="68" y="24" width="12" height="12" fill="#11131b"/>' +
-                        '<rect x="70" y="26" width="8" height="8" fill="#8d929f"/>' +
-                        '<rect x="72" y="28" width="4" height="4" fill="#f3a6b2"/>' +
-                    '</g>' +
-                    '<g class="lp-ear-right">' +
-                        '<rect x="92" y="24" width="12" height="12" fill="#11131b"/>' +
-                        '<rect x="94" y="26" width="8" height="8" fill="#8d929f"/>' +
-                        '<rect x="96" y="28" width="4" height="4" fill="#f3a6b2"/>' +
-                    '</g>' +
-    
+                    '<rect x="68" y="24" width="12" height="12" fill="#11131b"/>' +
+                    '<rect x="70" y="26" width="8" height="8" fill="#8d929f"/>' +
+                    '<rect x="72" y="28" width="4" height="4" fill="#f3a6b2"/>' +
+                    '<rect x="92" y="24" width="12" height="12" fill="#11131b"/>' +
+                    '<rect x="94" y="26" width="8" height="8" fill="#8d929f"/>' +
+                    '<rect x="96" y="28" width="4" height="4" fill="#f3a6b2"/>' +
                     '<rect x="64" y="34" width="42" height="26" fill="#11131b"/>' +
                     '<rect x="68" y="38" width="34" height="18" fill="#8d929f"/>' +
-                    '<rect x="82" y="38" width="4" height="6" fill="#5c616e"/>' +
-                    /* White muzzle & tucked white paws */
                     '<rect x="68" y="46" width="34" height="10" fill="#f5f6fa"/>' +
                     '<rect x="54" y="54" width="22" height="8" fill="#11131b"/>' +
                     '<rect x="56" y="56" width="18" height="4" fill="#f5f6fa"/>' +
                     '<rect x="92" y="54" width="18" height="8" fill="#11131b"/>' +
                     '<rect x="94" y="56" width="14" height="4" fill="#f5f6fa"/>' +
-    
-                    /* Closed peaceful sleeping eyes + pink nose */
                     '<rect x="73" y="46" width="7" height="3" fill="#141720"/>' +
                     '<rect x="90" y="46" width="7" height="3" fill="#141720"/>' +
                     '<rect x="83" y="50" width="4" height="3" fill="#ee8d9d"/>' +
-    
-                    '<g transform="translate(26, 4)">' + headLayers + '</g>' +
+                    '<g transform="translate(50, -8)">' + headGear + '</g>' +
                 '</g>' +
             '</svg>';
     }
     
-    function lpBuildPetSVG(equipped, mode, healthState) {
-        if (mode === 'sleep_card') {
-            return lpBuildSleepingCatSVG(equipped);
-        }
+    /* Pose 4: Cat Stretch Pose ("Потягивается" after waking up!) */
+    function lpBuildStretchCatSVG(equipped, healthState) {
+        return '' +
+            '<svg class="lp-pet-svg lp-svg-stretch" viewBox="0 0 128 112" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">' +
+                '<rect class="lp-shadow" x="16" y="102" width="90" height="6" rx="3" fill="rgba(0,0,0,0.42)"/>' +
+                '<g class="lp-body-group">' +
+                    /* High arched tail */
+                    '<g class="lp-tail">' +
+                        '<path d="M92 54 h8 v-20 h12 v24 h-8 v12 h-12 z" fill="#11131b"/>' +
+                        '<rect x="96" y="52" width="8" height="12" fill="#8b909d"/>' +
+                        '<rect x="100" y="36" width="8" height="16" fill="#f5f6fa"/>' +
+                    '</g>' +
+                    /* Sloped stretching torso (front low, rear high) */
+                    '<path d="M46 74 L96 54 L96 84 L46 92 Z" fill="#11131b"/>' +
+                    '<path d="M50 76 L92 58 L92 80 L50 88 Z" fill="#8d929f"/>' +
+                    '<rect x="68" y="64" width="6" height="12" fill="#5c616e"/>' +
+                    '<rect x="80" y="60" width="6" height="12" fill="#5c616e"/>' +
+                    /* Back legs straight */
+                    '<rect x="82" y="76" width="14" height="26" fill="#11131b"/>' +
+                    '<rect x="86" y="78" width="6" height="16" fill="#8d929f"/>' +
+                    '<rect x="84" y="94" width="10" height="6" fill="#f5f6fa"/>' +
+                    /* Front paws stretched far forward */
+                    '<rect x="10" y="92" width="38" height="10" fill="#11131b"/>' +
+                    '<rect x="14" y="94" width="20" height="6" fill="#f5f6fa"/>' +
+                    '<rect x="34" y="94" width="12" height="6" fill="#8d929f"/>' +
+                    '<g transform="translate(10, 22)">' + lpBuildCatHeadSVG(equipped, healthState) + '</g>' +
+                '</g>' +
+            '</svg>';
+    }
+    
+    /* Pose 5: Playful Crouch with Red Yarn Ball ("Играет") */
+    function lpBuildPlayCatSVG(equipped, healthState) {
+        var bodyLayers = lpRenderEquippedBody(equipped);
+        return '' +
+            '<svg class="lp-pet-svg lp-svg-play" viewBox="0 0 128 112" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">' +
+                '<rect class="lp-shadow" x="18" y="102" width="84" height="6" rx="3" fill="rgba(0,0,0,0.42)"/>' +
+                '<g class="lp-body-group">' +
+                    '<g class="lp-tail">' +
+                        '<path d="M92 64 h10 v-18 h12 v22 h-8 v10 h-14 z" fill="#11131b"/>' +
+                        '<rect x="96" y="64" width="8" height="10" fill="#8b909d"/>' +
+                        '<rect x="102" y="48" width="8" height="16" fill="#f5f6fa"/>' +
+                    '</g>' +
+                    '<rect x="46" y="64" width="48" height="28" fill="#11131b"/>' +
+                    '<rect x="50" y="68" width="40" height="20" fill="#8d929f"/>' +
+                    '<rect x="62" y="68" width="6" height="12" fill="#5c616e"/>' +
+                    '<rect x="76" y="68" width="6" height="12" fill="#5c616e"/>' +
+                    '<rect x="76" y="88" width="14" height="14" fill="#11131b"/>' +
+                    '<rect x="78" y="94" width="10" height="6" fill="#f5f6fa"/>' +
+                    /* Swiping playful paw batting yarn */
+                    '<g class="lp-paw-right">' +
+                        '<rect x="28" y="84" width="18" height="10" fill="#11131b"/>' +
+                        '<rect x="30" y="86" width="14" height="6" fill="#f5f6fa"/>' +
+                    '</g>' +
+                    bodyLayers +
+                    '<g transform="translate(8, 8)">' + lpBuildCatHeadSVG(equipped, healthState) + '</g>' +
+                    /* Pixel Red Yarn Ball */
+                    '<g class="lp-yarn-ball">' +
+                        '<rect x="4" y="84" width="20" height="20" rx="10" fill="#11131b"/>' +
+                        '<rect x="6" y="86" width="16" height="16" rx="8" fill="#d63031"/>' +
+                        '<rect x="8" y="89" width="12" height="2" fill="#8f1d1d"/>' +
+                        '<rect x="7" y="94" width="14" height="2" fill="#8f1d1d"/>' +
+                        '<rect x="10" y="87" width="2" height="14" fill="#ff6b6b" opacity="0.6"/>' +
+                        '<rect x="0" y="102" width="10" height="2" fill="#d63031"/>' +
+                    '</g>' +
+                '</g>' +
+            '</svg>';
+    }
+    
+    function lpBuildPetSVG(equipped, pose, healthState) {
+        if (pose === 'sleep') return lpBuildSleepingCatSVG(equipped);
+        if (pose === 'sit') return lpBuildSittingCatSVG(equipped, healthState);
+        if (pose === 'stretch') return lpBuildStretchCatSVG(equipped, healthState);
+        if (pose === 'play') return lpBuildPlayCatSVG(equipped, healthState);
         return lpBuildStandingCatSVG(equipped, healthState);
     }
     
-    /* Pixel paw print SVG stamp left behind while walking */
     function lpBuildPawPrintSVG() {
         return '' +
             '<svg viewBox="0 0 16 14" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">' +
@@ -678,7 +795,6 @@
             '</svg>';
     }
     
-    /* Pixel claw scratch marks overlay for poster scratching interaction */
     function lpBuildScratchMarksSVG() {
         return '' +
             '<svg viewBox="0 0 64 64" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">' +
@@ -688,6 +804,20 @@
                 '<path d="M24 6 L50 40" stroke="#ffd166" stroke-width="3" stroke-linecap="square"/>' +
                 '<path d="M38 14 L58 46" stroke="#11131b" stroke-width="6" stroke-linecap="square"/>' +
                 '<path d="M38 14 L58 46" stroke="#ffffff" stroke-width="3" stroke-linecap="square"/>' +
+            '</svg>';
+    }
+    
+    /* Decorative pixel butterfly for chasing interaction */
+    function lpBuildButterflySVG() {
+        return '' +
+            '<svg viewBox="0 0 24 20" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">' +
+                '<rect x="2" y="4" width="8" height="8" fill="#a55eea"/>' +
+                '<rect x="4" y="6" width="4" height="4" fill="#ffd166"/>' +
+                '<rect x="14" y="4" width="8" height="8" fill="#a55eea"/>' +
+                '<rect x="16" y="6" width="4" height="4" fill="#ffd166"/>' +
+                '<rect x="10" y="6" width="4" height="10" fill="#11131b"/>' +
+                '<rect x="4" y="12" width="6" height="5" fill="#70e4ff"/>' +
+                '<rect x="14" y="12" width="6" height="5" fill="#70e4ff"/>' +
             '</svg>';
     }
     
@@ -706,14 +836,13 @@
     /* ==================== progression.js ==================== */
 
     /* ==========================================================================
-       LAMPA PET v1.1.0 — Storage, Progression, Growth (Every 3 Watches),
-       3-Day Inactivity Health/Dying System, Levels & Achievements
+       LAMPA PET 2.0 — Storage, Progression, 15 Evolution Ranks,
+       Growth (Every 3 Watches), 3-Day Health & 12 Achievements
        ========================================================================== */
     
     var LP_STORAGE_STATE_KEY = 'lampa_pet_state_v1';
     var LP_STORAGE_SETTINGS_KEY = 'lampa_pet_settings_v1';
     
-    /* Growth stages: starts as small kitten (0.52x), grows every 3 completed watches up to 1.00x max (photo size) */
     var LP_GROWTH_STAGES = [
         { stage: 0, minWatches: 0,  scale: 0.52, label: 'Маленький котёнок' },
         { stage: 1, minWatches: 3,  scale: 0.62, label: 'Подросший котёнок' },
@@ -744,7 +873,6 @@
             title: 'Киноман',
             desc: 'Посмотрите до конца 5 фильмов',
             xpReward: 150,
-            rewardItem: 'acc_oscar',
             check: function (s) { return s.stats.moviesCompleted >= 5; }
         },
         {
@@ -766,7 +894,7 @@
             title: 'Мастер сезонов',
             desc: 'Завершите целый сезон сериала',
             xpReward: 220,
-            rewardItem: 'rare_crown',
+            rewardItem: 'rare_royal_mantle',
             check: function (s) { return s.stats.seasonsCompleted >= 1; }
         },
         {
@@ -789,26 +917,40 @@
             title: '10 часов в кино',
             desc: 'Накопите 10 часов реального просмотра',
             xpReward: 260,
-            rewardItem: 'rare_halo',
             check: function (s) { return s.stats.totalWatchSeconds >= 36000; }
         },
         {
+            id: 'poster_artist',
+            title: 'Острые коготки',
+            desc: 'Кот поцарапал постеры 5 раз',
+            xpReward: 70,
+            check: function (s) { return (s.stats.scratchesMade || 0) >= 5; }
+        },
+        {
             id: 'level_10',
-            title: 'Легенда экрана',
+            title: 'Зимняя легенда',
             desc: 'Достигните 10 уровня питомца',
-            xpReward: 300,
+            xpReward: 250,
             check: function (s) { return s.level >= 10; }
+        },
+        {
+            id: 'level_15',
+            title: 'Король Lampa',
+            desc: 'Достигните 15 уровня эволюции (Максимальный)',
+            xpReward: 400,
+            check: function (s) { return s.level >= 15; }
         }
     ];
     
     function lpGetDefaultSettings() {
         return {
             enabled: true,
-            size: 'auto',            /* 'auto' (growth by watches) | 'small' | 'medium' | 'large' */
+            size: 'auto',            /* 'auto' | 'small' | 'medium' | 'large' */
             speed: 'normal',         /* 'slow' | 'normal' | 'fast' */
             posterInteract: true,
             randomActions: true,
-            healthMode: true,        /* 3-day inactivity weakens/dying mode */
+            healthMode: true,
+            lowPower: false,         /* Reduced activity mode for weak TV boxes */
             tempHidden: false
         };
     }
@@ -816,22 +958,23 @@
     function lpGetDefaultState() {
         var now = Date.now();
         return {
-            version: 2,
+            version: 3,
             name: 'Мурзик',
             level: 1,
             xp: 0,
             totalXp: 0,
             equipped: {
+                collar: 'collar_red',
+                bow: 'bow_red',
                 hat: null,
                 glasses: null,
                 scarf: null,
                 costume: null,
                 headphones: null,
-                accessory: null,
                 festive: null,
                 rare: null
             },
-            unlockedItems: ['glasses_3d', 'acc_popcorn'],
+            unlockedItems: ['collar_red', 'bow_red', 'glasses_3d'],
             achievements: [],
             awardedKeys: {},
             seasonProgress: {},
@@ -845,6 +988,7 @@
                 totalWatchSeconds: 0,
                 nightWatches: 0,
                 scratchesMade: 0,
+                rareEventsSeen: 0,
                 createdAt: now,
                 lastWatchAt: now
             }
@@ -868,56 +1012,26 @@
         };
     }
     
-    /* 3-day inactivity survival model:
-       0-48h: healthy (100%)
-       48-72h: lonely (100% -> 40%)
-       72-96h (3+ days): dying (40% -> 5%)
-       96h+ (4+ days): dead (0%, revives on next movie/episode watch) */
     function lpGetHealthInfo(state, settings, nowTs) {
         if (settings && settings.healthMode === false) {
-            return {
-                status: 'healthy',
-                hp: 100,
-                hoursIdle: 0,
-                label: 'Здоров (режим голодания выкл.)'
-            };
+            return { status: 'healthy', hp: 100, hoursIdle: 0, label: 'Здоров (режим голодания выкл.)' };
         }
         var now = nowTs || Date.now();
         var last = (state && state.stats && state.stats.lastWatchAt) ? state.stats.lastWatchAt : now;
         var hoursIdle = Math.max(0, (now - last) / 3600000);
     
         if (hoursIdle < 48) {
-            return {
-                status: 'healthy',
-                hp: 100,
-                hoursIdle: hoursIdle,
-                label: 'Бодрый и здоровый'
-            };
+            return { status: 'healthy', hp: 100, hoursIdle: hoursIdle, label: 'Бодрый и здоровый' };
         }
         if (hoursIdle < 72) {
             var hpLonely = Math.round(100 - ((hoursIdle - 48) / 24) * 60);
-            return {
-                status: 'lonely',
-                hp: Math.max(40, Math.min(99, hpLonely)),
-                hoursIdle: hoursIdle,
-                label: 'Скучает без фильмов (' + Math.floor(72 - hoursIdle) + ' ч до ослабления)'
-            };
+            return { status: 'lonely', hp: Math.max(40, Math.min(99, hpLonely)), hoursIdle: hoursIdle, label: 'Скучает без фильмов (' + Math.floor(72 - hoursIdle) + ' ч до ослабления)' };
         }
         if (hoursIdle < 96) {
             var hpDying = Math.round(40 - ((hoursIdle - 72) / 24) * 35);
-            return {
-                status: 'dying',
-                hp: Math.max(5, Math.min(39, hpDying)),
-                hoursIdle: hoursIdle,
-                label: 'Начинает умирать! Посмотрите фильм'
-            };
+            return { status: 'dying', hp: Math.max(5, Math.min(39, hpDying)), hoursIdle: hoursIdle, label: 'Начинает умирать! Посмотрите фильм' };
         }
-        return {
-            status: 'dead',
-            hp: 0,
-            hoursIdle: hoursIdle,
-            label: 'Умер от тоски без кино — включите фильм, чтобы оживить'
-        };
+        return { status: 'dead', hp: 0, hoursIdle: hoursIdle, label: 'Умер от тоски без кино — включите фильм, чтобы оживить' };
     }
     
     function lpStorageGet(key, fallback) {
@@ -925,9 +1039,7 @@
             if (window.Lampa && Lampa.Storage && typeof Lampa.Storage.get === 'function') {
                 var val = Lampa.Storage.get(key, '');
                 if (val && typeof val === 'object') return val;
-                if (typeof val === 'string' && val.length > 0) {
-                    return JSON.parse(val);
-                }
+                if (typeof val === 'string' && val.length > 0) return JSON.parse(val);
             }
         } catch (e) {}
         try {
@@ -998,14 +1110,8 @@
     
     function lpAddHistoryEntry(state, label, xp) {
         if (!state.history) state.history = [];
-        state.history.unshift({
-            label: label,
-            xp: xp,
-            ts: Date.now()
-        });
-        if (state.history.length > 40) {
-            state.history = state.history.slice(0, 40);
-        }
+        state.history.unshift({ label: label, xp: xp, ts: Date.now() });
+        if (state.history.length > 40) state.history = state.history.slice(0, 40);
     }
     
     function lpFormatDuration(seconds) {
@@ -1024,13 +1130,8 @@
         if (!state.stats.lastWatchAt) state.stats.lastWatchAt = state.stats.createdAt || Date.now();
         lpSyncUnlockedItems(state);
     
-        function saveState() {
-            lpStorageSet(LP_STORAGE_STATE_KEY, state);
-        }
-    
-        function saveSettings() {
-            lpStorageSet(LP_STORAGE_SETTINGS_KEY, settings);
-        }
+        function saveState() { lpStorageSet(LP_STORAGE_STATE_KEY, state); }
+        function saveSettings() { lpStorageSet(LP_STORAGE_SETTINGS_KEY, settings); }
     
         function recordWatchActivity() {
             var prevHealth = lpGetHealthInfo(state, settings);
@@ -1047,9 +1148,7 @@
             var pts = parseInt(amount, 10) || 0;
             if (pts <= 0) return { awarded: false, reason: 'zero_xp' };
             if (awardKey) {
-                if (state.awardedKeys[awardKey]) {
-                    return { awarded: false, reason: 'duplicate' };
-                }
+                if (state.awardedKeys[awardKey]) return { awarded: false, reason: 'duplicate' };
                 state.awardedKeys[awardKey] = Date.now();
             }
     
@@ -1122,11 +1221,7 @@
             if (!item) return { ok: false, reason: 'not_found' };
             if (!lpIsItemUnlocked(item, state)) return { ok: false, reason: 'locked' };
             var cat = item.category;
-            if (state.equipped[cat] === itemId) {
-                state.equipped[cat] = null;
-            } else {
-                state.equipped[cat] = itemId;
-            }
+            state.equipped[cat] = (state.equipped[cat] === itemId) ? null : itemId;
             saveState();
             if (callbacks && typeof callbacks.onAppearanceChange === 'function') {
                 callbacks.onAppearanceChange(state);
@@ -1146,18 +1241,15 @@
             state = lpGetDefaultState();
             lpSyncUnlockedItems(state);
             saveState();
-            if (callbacks && typeof callbacks.onAppearanceChange === 'function') {
-                callbacks.onAppearanceChange(state);
-            }
-            if (callbacks && typeof callbacks.onReset === 'function') {
-                callbacks.onReset(state);
-            }
+            if (callbacks && typeof callbacks.onAppearanceChange === 'function') callbacks.onAppearanceChange(state);
+            if (callbacks && typeof callbacks.onReset === 'function') callbacks.onReset(state);
         }
     
         return {
             getState: function () { return state; },
             getSettings: function () { return settings; },
             getGrowth: function () { return lpGetGrowthInfo(state); },
+            getRank: function () { return lpGetEvolutionRank(state.level); },
             getHealth: function (nowTs) { return lpGetHealthInfo(state, settings, nowTs); },
             recordWatchActivity: recordWatchActivity,
             saveState: saveState,
@@ -1620,81 +1712,65 @@
     /* ==================== behavior.js ==================== */
 
     /* ==========================================================================
-       LAMPA PET v1.1.0 — Autonomous Pixel Cat Behavior Engine
-       Includes: Poster Scratching, Sleeping on Top Edge of Poster Cards,
-       Pixel Paw Prints while Walking, Red Yarn Ball Play, Growth Scaling,
-       and 3-Day Inactivity Dying/Revival States
+       LAMPA PET 2.0 — 15-State Context-Aware AI Finite State Machine
+       States: idle, walking, running, sitting, sleeping, playing, exploring,
+               watching, climbing, jumping, interacting, reacting, celebrating,
+               scared, curious
+       Context-aware across Main, Movie/Series Card, Seasons, Settings, Search,
+       Favorites, History & Sidebar Menu. Zero input blocking, TV-optimized.
        ========================================================================== */
     
+    var LP_FSM_STATES = [
+        'idle', 'walking', 'running', 'sitting', 'sleeping',
+        'playing', 'exploring', 'watching', 'climbing', 'jumping',
+        'interacting', 'reacting', 'celebrating', 'scared', 'curious'
+    ];
+    
     var LP_STATUS_LABELS = {
-        walk:           'Прогуливается и оставляет следы лапок',
-        look_around:    'Осматривается вокруг',
-        sit:            'Сидит и мурлычет',
-        sleep:          'Сладко спит',
-        sleep_on_card:  'Спит на верхнем краю постера',
-        scratch_poster: 'Точит когти о постер фильма!',
-        jump:           'Игриво подпрыгивает',
-        happy:          'Мурлычет от счастья!',
-        dance:          'Танцует под саундтрек',
-        wave:           'Машет тебе лапкой',
-        watch_user:     'Внимательно смотрит на тебя',
-        curious:        'Изучает выбранный фильм',
-        play_prop:      'Играет с красным клубком ниток',
-        peek:           'Выглядывает из-за постера',
-        dying:          'Слабеет! Давно не было фильмов...',
-        dead:           'Ослаб без кино — включите фильм!'
+        idle:        'Спокойно осматривается',
+        walking:     'Прогуливается со следами лапок',
+        running:     'Носится по экрану!',
+        sitting:     'Сидит и отдыхает',
+        sleeping:    'Сладко спит',
+        playing:     'Играет с клубком или бабочкой',
+        exploring:   'Исследует интерфейс Lampa',
+        watching:    'Внимательно наблюдает за экраном',
+        climbing:    'Забирается на край постера',
+        jumping:     'Игриво прыгает!',
+        interacting: 'Взаимодействует с постером',
+        reacting:    'Реагирует на открытый раздел',
+        celebrating: 'Радуется вместе с тобой!',
+        scared:      'Ой! Слегка испугался!',
+        curious:     'С любопытством изучает детали'
     };
     
-    var LP_IDLE_STATES = [
-        'walk', 'look_around', 'sit', 'sleep', 'jump',
-        'happy', 'dance', 'wave', 'watch_user', 'curious', 'play_prop'
-    ];
-    
-    var LP_THOUGHTS_CARD = [
-        'Мяу! Отличный выбор!',
-        'Посмотрим это вечером?',
-        'Мрр, интересный постер...',
-        'Я уже качу клубок!'
-    ];
-    
-    var LP_THOUGHTS_SCRATCH = [
-        'Царап-царап! Точу когти!',
-        'Отметил этот фильм лапкой!',
-        'Мяу, хороший постер для когтей!'
-    ];
-    
-    var LP_THOUGHTS_IDLE = [
-        'Мур? Что будем смотреть?',
-        'Уютно на этой главной...',
-        'Погладь меня, если скучно'
-    ];
-    
-    var LP_THOUGHTS_DYING = [
-        'Мяу... давно не смотрели кино...',
-        'Мне плохо... включи хоть серию...',
-        'Слабею без фильмов...'
-    ];
-    
-    function lpCreateBehaviorEngine(progression, onOpenPanel) {
+    function lpCreateBehaviorEngine(progression) {
         var stageEl = null;
         var petEl = null;
         var innerEl = null;
         var flipEl = null;
         var bubbleEl = null;
         var fxEl = null;
+        var butterflyEl = null;
     
-        var x = 80;
-        var y = 0;
-        var targetX = 80;
-        var targetY = 0;
+        var x = 120;
+        var y = 500;
+        var targetX = 120;
+        var targetY = 500;
         var direction = 'left';
-        var currentState = 'sit';
-        var currentSvgMode = 'stand';
+    
+        var currentState = 'idle';
+        var currentSub = '';
+        var currentPose = 'stand';
         var lastRenderedHealth = 'healthy';
-        var lastStates = [];
+        var stateHistory = [];
+        var contextHistory = {};
+        var lastContext = 'main';
+    
         var isVisible = false;
         var isPaused = false;
         var isPlayerActive = false;
+        var isHubActive = false;
     
         var rafId = null;
         var stateTimer = null;
@@ -1703,31 +1779,27 @@
         var healthCheckTimer = null;
         var lastFrameTs = 0;
         var lastFocusReactionAt = 0;
+        var lastRareEventAt = 0;
         var pawDistAccum = 0;
+        var activePawCount = 0;
     
         function getEffectiveScale() {
             var set = progression.getSettings();
             if (set.size === 'small') return 0.56;
             if (set.size === 'medium') return 0.78;
             if (set.size === 'large') return 1.00;
-            /* Default 'auto': starts tiny kitten (0.52) and grows every 3 watches up to 1.00 max (photo size) */
             return progression.getGrowth().scale;
         }
     
         function getPetBoxSize() {
             var sc = getEffectiveScale();
-            return {
-                w: Math.round(154 * sc),
-                h: Math.round(135 * sc),
-                scale: sc
-            };
+            return { w: Math.round(154 * sc), h: Math.round(135 * sc), scale: sc };
         }
     
-        function getSpeedPxPerSec() {
+        function getSpeedPxPerSec(isRunning) {
             var sp = progression.getSettings().speed;
-            if (sp === 'slow') return 56;
-            if (sp === 'fast') return 145;
-            return 94;
+            var base = sp === 'slow' ? 62 : (sp === 'fast' ? 148 : 98);
+            return isRunning ? Math.round(base * 1.95) : base;
         }
     
         function getSafeBounds() {
@@ -1749,8 +1821,7 @@
                 viewportH: h,
                 headH: headH,
                 boxW: box.w,
-                boxH: box.h,
-                scale: box.scale
+                boxH: box.h
             };
         }
     
@@ -1771,20 +1842,17 @@
                 innerEl.style.webkitTransform = 'scale(' + sc.toFixed(3) + ')';
                 innerEl.style.transform = 'scale(' + sc.toFixed(3) + ')';
             }
-            if (direction === 'right') {
-                petEl.classList.add('lp-dir-right');
-            } else {
-                petEl.classList.remove('lp-dir-right');
-            }
+            if (direction === 'right') petEl.classList.add('lp-dir-right');
+            else petEl.classList.remove('lp-dir-right');
         }
     
-        function renderCharacterSvg(modeOverride) {
+        function renderCharacterSvg(poseOverride) {
             if (!flipEl) return;
             var health = progression.getHealth();
-            var mode = modeOverride || (currentState === 'sleep_on_card' ? 'sleep_card' : 'stand');
-            currentSvgMode = mode;
+            var pose = poseOverride || currentPose || 'stand';
+            currentPose = pose;
             lastRenderedHealth = health.status;
-            flipEl.innerHTML = lpBuildPetSVG(progression.getState().equipped, mode, health.status);
+            flipEl.innerHTML = lpBuildPetSVG(progression.getState().equipped, pose, health.status);
     
             if (petEl) {
                 petEl.classList.remove('lp-health-healthy', 'lp-health-lonely', 'lp-health-dying', 'lp-health-dead');
@@ -1804,6 +1872,7 @@
     
         function spawnParticle(symbol) {
             if (!fxEl || isPaused || !isVisible) return;
+            if (fxEl.children && fxEl.children.length >= 4) return;
             var node = document.createElement('div');
             node.className = 'lp-fx-item';
             node.textContent = symbol;
@@ -1816,18 +1885,20 @@
     
         function spawnPawPrint() {
             if (!stageEl || isPaused || !isVisible) return;
+            var maxPaws = progression.getSettings().lowPower ? 2 : 6;
+            if (activePawCount >= maxPaws) return;
             var box = getPetBoxSize();
             var paw = document.createElement('div');
             paw.className = 'lp-pawprint';
             paw.innerHTML = lpBuildPawPrintSVG();
-            var px = Math.round(x + box.w * 0.45);
-            var py = Math.round(y + box.h - 14);
-            paw.style.left = px + 'px';
-            paw.style.top = py + 'px';
+            paw.style.left = Math.round(x + box.w * 0.45) + 'px';
+            paw.style.top = Math.round(y + box.h - 14) + 'px';
             stageEl.appendChild(paw);
+            activePawCount++;
             setTimeout(function () {
                 if (paw.parentNode) paw.parentNode.removeChild(paw);
-            }, 3650);
+                activePawCount = Math.max(0, activePawCount - 1);
+            }, 3250);
         }
     
         function spawnPosterScratchMarks(cardRect) {
@@ -1835,251 +1906,122 @@
             var fx = document.createElement('div');
             fx.className = 'lp-scratch-fx';
             fx.innerHTML = lpBuildScratchMarksSVG();
-            var sx = Math.round(cardRect.right - 88);
-            var sy = Math.round(cardRect.bottom - 94);
-            fx.style.left = Math.max(12, sx) + 'px';
-            fx.style.top = Math.max(60, sy) + 'px';
+            fx.style.left = Math.max(12, Math.round(cardRect.right - 84)) + 'px';
+            fx.style.top = Math.max(60, Math.round(cardRect.bottom - 90)) + 'px';
             stageEl.appendChild(fx);
             setTimeout(function () {
                 if (fx.parentNode) fx.parentNode.removeChild(fx);
-            }, 4450);
+            }, 4250);
         }
     
-        function setState(nextState, durationMs, options) {
+        function removeButterfly() {
+            if (butterflyEl && butterflyEl.parentNode) {
+                butterflyEl.parentNode.removeChild(butterflyEl);
+            }
+            butterflyEl = null;
+        }
+    
+        function spawnButterflyNear(tx, ty) {
+            if (!stageEl || progression.getSettings().lowPower) return;
+            removeButterfly();
+            butterflyEl = document.createElement('div');
+            butterflyEl.className = 'lp-butterfly';
+            butterflyEl.innerHTML = lpBuildButterflySVG();
+            butterflyEl.style.left = Math.round(tx) + 'px';
+            butterflyEl.style.top = Math.max(64, Math.round(ty - 24)) + 'px';
+            stageEl.appendChild(butterflyEl);
+            setTimeout(removeButterfly, 4200);
+        }
+    
+        function clearStateClasses() {
             if (!petEl) return;
-            var opts = options || {};
-            if (currentState) {
-                petEl.classList.remove('lp-state-' + currentState);
+            for (var i = 0; i < LP_FSM_STATES.length; i++) {
+                petEl.classList.remove('lp-state-' + LP_FSM_STATES[i]);
             }
-            petEl.classList.remove('lp-prop-alt');
+            petEl.classList.remove('lp-sub-groom', 'lp-sub-scratch', 'lp-sub-wave', 'lp-sub-chase_tail', 'lp-hiding');
+        }
     
-            currentState = nextState;
-            petEl.classList.add('lp-state-' + currentState);
-    
-            var neededMode = (currentState === 'sleep_on_card') ? 'sleep_card' : 'stand';
-            if (neededMode !== currentSvgMode) {
-                renderCharacterSvg(neededMode);
-            }
-    
-            if (currentState === 'play_prop' && Math.random() > 0.72) {
-                petEl.classList.add('lp-prop-alt');
-            }
-    
-            lastStates.push(nextState);
-            if (lastStates.length > 3) lastStates.shift();
-    
+        function transition(nextState, durationMs, opts) {
+            if (!petEl) return;
+            var o = opts || {};
+            clearStateClasses();
             clearInterval(fxTimer);
             fxTimer = null;
     
-            if (currentState === 'sleep' || currentState === 'sleep_on_card') {
+            currentState = nextState;
+            currentSub = o.sub || '';
+            petEl.classList.add('lp-state-' + currentState);
+            if (currentSub) petEl.classList.add('lp-sub-' + currentSub);
+            if (o.hiding) petEl.classList.add('lp-hiding');
+    
+            var targetPose = o.pose || (
+                currentState === 'sleeping' ? 'sleep' :
+                (currentState === 'sitting' || currentState === 'watching' ? 'sit' :
+                (currentState === 'playing' && currentSub === 'yarn' ? 'play' : 'stand'))
+            );
+            if (targetPose !== currentPose) {
+                renderCharacterSvg(targetPose);
+            }
+    
+            stateHistory.push(currentState + (currentSub ? ':' + currentSub : ''));
+            if (stateHistory.length > 5) stateHistory.shift();
+    
+            if (currentState === 'sleeping') {
                 spawnParticle('z');
-                fxTimer = setInterval(function () { spawnParticle(Math.random() > 0.5 ? 'Z' : 'z'); }, 1200);
-            } else if (currentState === 'happy') {
+                fxTimer = setInterval(function () { spawnParticle(Math.random() > 0.5 ? 'Z' : 'z'); }, 1300);
+            } else if (currentState === 'celebrating') {
                 spawnParticle('♥');
-                fxTimer = setInterval(function () { spawnParticle(Math.random() > 0.5 ? '♥' : '★'); }, 900);
-            } else if (currentState === 'dance') {
-                spawnParticle('♪');
-                fxTimer = setInterval(function () { spawnParticle(Math.random() > 0.5 ? '♪' : '♫'); }, 850);
+                fxTimer = setInterval(function () { spawnParticle(Math.random() > 0.5 ? '♥' : '★'); }, 850);
             } else if (currentState === 'curious') {
                 spawnParticle('?');
-            } else if (currentState === 'dying') {
-                spawnParticle('💔');
-                fxTimer = setInterval(function () { spawnParticle('!'); }, 2200);
-            } else if (currentState === 'dead') {
-                spawnParticle('✦');
+            } else if (currentState === 'scared') {
+                spawnParticle('!');
+            } else if (o.particle) {
+                spawnParticle(o.particle);
             }
     
-            if (opts.bubble) {
-                showBubble(opts.bubble, opts.bubbleMs || 2800);
-            }
+            if (o.bubble) showBubble(o.bubble, o.bubbleMs || 2800);
     
             if (durationMs && durationMs > 0) {
-                scheduleNextDecision(durationMs);
+                scheduleNextDecision(durationMs, o.after);
             }
         }
     
-        function getVisibleCards() {
-            var b = getSafeBounds();
-            var cards = document.querySelectorAll('.activity--active .card, .activity--active .card--wide, .card');
-            var list = [];
-            for (var i = 0; i < cards.length; i++) {
-                var r = cards[i].getBoundingClientRect();
-                if (r.width > 70 && r.height > 70 && r.top >= b.headH - 10 && r.bottom <= b.viewportH - 8 && r.left >= 0 && r.right <= b.viewportW) {
-                    list.push(cards[i]);
-                }
-            }
-            return list;
-        }
-    
-        /* Special Cat Action 1: Hop onto the TOP edge of a movie poster and sleep with tail dangling! */
-        function sleepOnPoster(specificCard) {
-            var cards = specificCard ? [specificCard] : getVisibleCards();
-            if (cards.length === 0) {
-                setState('sleep', 6000);
-                return false;
-            }
-            var card = cards[Math.floor(Math.random() * cards.length)];
-            var rect = card.getBoundingClientRect();
-            var b = getSafeBounds();
-            var tx = Math.max(b.minX, Math.min(b.maxX, rect.left + rect.width * 0.48 - b.boxW * 0.5));
-            /* Sit right on top border of the poster card so hanging tail drapes cleanly over top edge */
-            var ty = Math.max(b.headH - 18, rect.top - Math.round(b.boxH * 0.56));
-    
-            walkTo(tx, ty, function () {
-                direction = 'left';
-                applyTransform();
-                setState('sleep_on_card', 7500 + Math.random() * 4500);
-            });
-            return true;
-        }
-    
-        /* Special Cat Action 2: Walk to a movie poster and playfully scratch its corner! */
-        function scratchPoster(specificCard) {
-            var cards = specificCard ? [specificCard] : getVisibleCards();
-            if (cards.length === 0) return false;
-            var card = cards[Math.floor(Math.random() * cards.length)];
-            var rect = card.getBoundingClientRect();
-            var b = getSafeBounds();
-            var tx = Math.max(b.minX, Math.min(b.maxX, rect.right - Math.round(b.boxW * 0.72)));
-            var ty = Math.max(b.headH, Math.min(b.maxY, rect.bottom - Math.round(b.boxH * 0.76)));
-    
-            walkTo(tx, ty, function () {
-                direction = 'left';
-                applyTransform();
-                spawnPosterScratchMarks(card.getBoundingClientRect());
-                var st = progression.getState();
-                st.stats.scratchesMade = (st.stats.scratchesMade || 0) + 1;
-                progression.saveState();
-                var phrase = LP_THOUGHTS_SCRATCH[Math.floor(Math.random() * LP_THOUGHTS_SCRATCH.length)];
-                setState('scratch_poster', 2700, { bubble: phrase, bubbleMs: 2800 });
-            });
-            return true;
-        }
-    
-        function evaluateHealthBehavior() {
-            var health = progression.getHealth();
-            if (health.status !== lastRenderedHealth) {
-                renderCharacterSvg();
-            }
-            if (health.status === 'dead') {
-                stopWalkLoop();
-                if (currentState !== 'dead') {
-                    setState('dead', 9000, { bubble: 'Котёнок ослаб без фильмов... Включите фильм!', bubbleMs: 4200 });
-                }
-                return true;
-            }
-            if (health.status === 'dying') {
-                stopWalkLoop();
-                var msg = LP_THOUGHTS_DYING[Math.floor(Math.random() * LP_THOUGHTS_DYING.length)];
-                setState('dying', 6500, { bubble: msg, bubbleMs: 3600 });
-                return true;
-            }
-            return false;
-        }
-    
-        function pickNextAutonomousState() {
-            if (evaluateHealthBehavior()) return;
-    
-            var settings = progression.getSettings();
-            var health = progression.getHealth();
-            if (!settings.randomActions) {
-                setState('sit', 6000);
-                return;
-            }
-    
-            /* Lonely cat (2-3 days idle) is more subdued */
-            if (health.status === 'lonely' && Math.random() < 0.55) {
-                setState(Math.random() < 0.5 ? 'sit' : 'sleep', 5500, {
-                    bubble: Math.random() < 0.5 ? 'Скучаю... посмотрим фильм?' : null
-                });
-                return;
-            }
-    
-            var roll = Math.random();
-            if (settings.posterInteract && currentState !== 'walk') {
-                /* 16% chance: sleep on top edge of a movie poster (exact photo pose!) */
-                if (roll < 0.16 && lastStates.indexOf('sleep_on_card') === -1) {
-                    if (sleepOnPoster(null)) return;
-                }
-                /* 16% chance: scratch a movie poster! */
-                if (roll >= 0.16 && roll < 0.32 && lastStates.indexOf('scratch_poster') === -1) {
-                    if (scratchPoster(null)) return;
-                }
-                /* 18% chance: walk beside a poster and look at it */
-                if (roll >= 0.32 && roll < 0.50) {
-                    var cardSpot = findSafePosterSpot(null);
-                    if (cardSpot) {
-                        walkTo(cardSpot.x, cardSpot.y, function () {
-                            direction = cardSpot.lookDir;
-                            applyTransform();
-                            var msg = (cardSpot.title && Math.random() < 0.5)
-                                ? ('Смотрю «' + cardSpot.title.slice(0, 20) + '»')
-                                : null;
-                            setState(Math.random() < 0.5 ? 'curious' : 'peek', 3600 + Math.random() * 2400, { bubble: msg });
-                        });
-                        return;
-                    }
-                }
-            }
-    
-            /* Patrol bottom safe corridor leaving pixel paw prints */
-            if (roll >= 0.50 && roll < 0.66 && currentState !== 'walk') {
-                var b = getSafeBounds();
-                var nx = b.minX + Math.random() * (b.maxX - b.minX);
-                var ny = b.maxY - Math.random() * Math.min(36, b.maxY - b.headH);
-                walkTo(nx, ny, function () {
-                    setState('look_around', 2600 + Math.random() * 2000);
-                });
-                return;
-            }
-    
-            /* Expressive idle state without back-to-back repetition */
-            var pool = [];
-            for (var i = 0; i < LP_IDLE_STATES.length; i++) {
-                var st = LP_IDLE_STATES[i];
-                if (st === 'walk') continue;
-                if (lastStates.indexOf(st) === -1) pool.push(st);
-            }
-            if (pool.length === 0) pool = ['sit', 'play_prop', 'look_around'];
-            var chosen = pool[Math.floor(Math.random() * pool.length)];
-    
-            var dur = 3200 + Math.random() * 3200;
-            if (chosen === 'sleep') dur = 6000 + Math.random() * 3500;
-            if (chosen === 'play_prop') dur = 4200 + Math.random() * 2400;
-    
-            var bubble = null;
-            if (chosen === 'watch_user' && Math.random() < 0.45) {
-                bubble = LP_THOUGHTS_IDLE[Math.floor(Math.random() * LP_THOUGHTS_IDLE.length)];
-            }
-            setState(chosen, dur, { bubble: bubble });
-        }
-    
-        function scheduleNextDecision(delayMs) {
+        function scheduleNextDecision(delayMs, afterFn) {
             clearTimeout(stateTimer);
+            var mult = progression.getSettings().lowPower ? 1.45 : 1.0;
             stateTimer = setTimeout(function () {
                 if (!isVisible || isPaused) return;
-                pickNextAutonomousState();
-            }, delayMs);
+                if (typeof afterFn === 'function') afterFn();
+                else decideNextBehavior();
+            }, Math.round(delayMs * mult));
         }
     
-        function walkTo(tx, ty, onArrive) {
+        function stopMovement() {
+            if (rafId) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+        }
+    
+        function moveTo(tx, ty, mode, onArrive) {
             var clamped = clampPosition(tx, ty);
             targetX = clamped.x;
             targetY = clamped.y;
-    
             var dx = targetX - x;
-            if (Math.abs(dx) > 4) {
-                direction = dx >= 0 ? 'right' : 'left';
-            }
+            if (Math.abs(dx) > 4) direction = dx >= 0 ? 'right' : 'left';
             applyTransform();
-            setState('walk', 0);
     
-            stopWalkLoop();
+            var isRun = (mode === 'running');
+            var moveState = mode || 'walking';
+            transition(moveState, 0, { pose: 'stand' });
+    
+            stopMovement();
             lastFrameTs = Date.now();
             pawDistAccum = 0;
     
             function step() {
-                if (!isVisible || isPaused || currentState !== 'walk') {
+                if (!isVisible || isPaused || (currentState !== 'walking' && currentState !== 'running' && currentState !== 'exploring' && currentState !== 'climbing')) {
                     rafId = null;
                     return;
                 }
@@ -2090,9 +2032,9 @@
                 var remX = targetX - x;
                 var remY = targetY - y;
                 var dist = Math.sqrt(remX * remX + remY * remY);
-                var stepDist = getSpeedPxPerSec() * dt;
+                var stepDist = getSpeedPxPerSec(isRun) * dt;
     
-                if (dist <= stepDist + 1.5) {
+                if (dist <= stepDist + 2) {
                     x = targetX;
                     y = targetY;
                     applyTransform();
@@ -2104,7 +2046,7 @@
                 x += (remX / dist) * stepDist;
                 y += (remY / dist) * stepDist;
                 pawDistAccum += stepDist;
-                if (pawDistAccum >= 42) {
+                if (pawDistAccum >= (isRun ? 54 : 42)) {
                     pawDistAccum = 0;
                     spawnPawPrint();
                 }
@@ -2115,138 +2057,451 @@
             rafId = requestAnimationFrame(step);
         }
     
-        function stopWalkLoop() {
-            if (rafId) {
-                cancelAnimationFrame(rafId);
-                rafId = null;
-            }
+        /* Detect current active Lampa UI context */
+        function detectUIContext() {
+            if (document.querySelector('.settings') || document.querySelector('.settings__content')) return 'settings';
+            if (document.querySelector('.search') || document.querySelector('.search__input')) return 'search';
+            try {
+                if (window.Lampa && Lampa.Controller && typeof Lampa.Controller.enabled === 'function') {
+                    var ctrl = Lampa.Controller.enabled();
+                    if (ctrl && ctrl.name === 'menu') return 'menu';
+                }
+                if (window.Lampa && Lampa.Activity && typeof Lampa.Activity.active === 'function') {
+                    var act = Lampa.Activity.active();
+                    if (act && act.component) {
+                        if (act.component === 'lampa_pet_hub') return 'hub';
+                        if (act.component === 'full') return 'full';
+                        if (act.component === 'bookmarks' || act.component === 'favorite') return 'favorites';
+                        if (act.component === 'history') return 'history';
+                        if (act.component === 'main') return 'main';
+                        return act.component;
+                    }
+                }
+            } catch (e) {}
+            return 'main';
         }
     
-        function findSafePosterSpot(specificCardEl) {
+        function getVisibleCards() {
             var b = getSafeBounds();
-            var card = specificCardEl;
-            if (!card) {
-                var cards = getVisibleCards();
-                if (cards.length === 0) return null;
-                card = cards[Math.floor(Math.random() * cards.length)];
+            var cards = document.querySelectorAll('.activity--active .card, .activity--active .card--wide, .card');
+            var list = [];
+            for (var i = 0; i < cards.length; i++) {
+                var r = cards[i].getBoundingClientRect();
+                if (r.width > 70 && r.height > 70 && r.top >= b.headH - 12 && r.bottom <= b.viewportH - 8 && r.left >= 0 && r.right <= b.viewportW) {
+                    list.push(cards[i]);
+                }
             }
-            var rect = card.getBoundingClientRect();
-            if (!rect || rect.width < 40 || rect.height < 40) return null;
-    
-            var titleEl = card.querySelector('.card__title');
-            var title = titleEl ? (titleEl.textContent || '').trim() : '';
-    
-            /* Safe bottom edge beside card corner (like bottom-right cat in photo) */
-            var tx = Math.max(b.minX, Math.min(b.maxX, rect.right - Math.round(b.boxW * 0.72)));
-            var ty = Math.max(b.headH, Math.min(b.maxY, rect.bottom - Math.round(b.boxH * 0.78)));
-            return {
-                x: tx,
-                y: ty,
-                lookDir: (rect.left > b.viewportW * 0.5) ? 'left' : 'right',
-                title: title
-            };
+            return list;
         }
     
-        function reactToFocusedElement(el) {
+        /* Contextual Actions */
+        function sleepOnPoster(specificCard) {
+            var cards = specificCard ? [specificCard] : getVisibleCards();
+            if (cards.length === 0) {
+                transition('sleeping', 6500, {
+                    pose: 'sleep',
+                    after: function () { stretchAfterSleep(); }
+                });
+                return false;
+            }
+            var card = cards[Math.floor(Math.random() * cards.length)];
+            var rect = card.getBoundingClientRect();
+            var b = getSafeBounds();
+            var tx = Math.max(b.minX, Math.min(b.maxX, rect.left + rect.width * 0.48 - b.boxW * 0.5));
+            var ty = Math.max(b.headH - 16, rect.top - Math.round(b.boxH * 0.56));
+    
+            moveTo(tx, ty, 'climbing', function () {
+                direction = 'left';
+                applyTransform();
+                transition('sleeping', 7200 + Math.random() * 4200, {
+                    pose: 'sleep',
+                    after: function () { stretchAfterSleep(); }
+                });
+            });
+            return true;
+        }
+    
+        function stretchAfterSleep() {
+            transition('sitting', 2400, {
+                pose: 'stretch',
+                bubble: 'Мррр... хорошо поспал!',
+                bubbleMs: 2200
+            });
+        }
+    
+        function scratchPoster(specificCard) {
+            var cards = specificCard ? [specificCard] : getVisibleCards();
+            if (cards.length === 0) return false;
+            var card = cards[Math.floor(Math.random() * cards.length)];
+            var rect = card.getBoundingClientRect();
+            var b = getSafeBounds();
+            var tx = Math.max(b.minX, Math.min(b.maxX, rect.right - Math.round(b.boxW * 0.72)));
+            var ty = Math.max(b.headH, Math.min(b.maxY, rect.bottom - Math.round(b.boxH * 0.76)));
+    
+            moveTo(tx, ty, 'walking', function () {
+                direction = 'left';
+                applyTransform();
+                spawnPosterScratchMarks(card.getBoundingClientRect());
+                var st = progression.getState();
+                st.stats.scratchesMade = (st.stats.scratchesMade || 0) + 1;
+                progression.checkAchievements();
+                progression.saveState();
+                transition('interacting', 2600, {
+                    sub: 'scratch',
+                    pose: 'stand',
+                    bubble: 'Царап-царап! Точу когти!'
+                });
+            });
+            return true;
+        }
+    
+        function triggerRareEvent() {
+            var now = Date.now();
+            if (now - lastRareEventAt < 42000) return false;
+            lastRareEventAt = now;
+    
+            var st = progression.getState();
+            st.stats.rareEventsSeen = (st.stats.rareEventsSeen || 0) + 1;
+            progression.saveState();
+    
+            var b = getSafeBounds();
+            var level = st.level || 1;
+            var events = ['sneeze', 'chase_tail', 'groom', 'yarn_play', 'wave_user', 'stretch'];
+            if (level >= 3 && !progression.getSettings().lowPower) events.push('chase_butterfly');
+            if (level >= 4) events.push('zoomies');
+    
+            var pick = events[Math.floor(Math.random() * events.length)];
+            if (pick === 'sneeze') {
+                transition('scared', 1900, { pose: 'stand', bubble: 'Апчхи! Будь здоров!', particle: '💨' });
+            } else if (pick === 'chase_tail') {
+                transition('playing', 3200, { sub: 'chase_tail', pose: 'stand', bubble: 'Поймаю свой хвост!' });
+            } else if (pick === 'groom') {
+                transition('sitting', 3600, { sub: 'groom', pose: 'sit', bubble: 'Умываю мордочку...' });
+            } else if (pick === 'yarn_play') {
+                transition('playing', 4200, { sub: 'yarn', pose: 'play', bubble: 'Мой любимый клубок!' });
+            } else if (pick === 'wave_user') {
+                transition('reacting', 2600, { sub: 'wave', pose: 'sit', bubble: 'Мяу! Привет!', particle: '♥' });
+            } else if (pick === 'stretch') {
+                transition('sitting', 2400, { pose: 'stretch', bubble: 'Потягиваюсь...' });
+            } else if (pick === 'chase_butterfly') {
+                var bx = b.minX + Math.random() * (b.maxX - b.minX);
+                var by = Math.max(b.minY + 40, b.maxY - 60);
+                spawnButterflyNear(bx, by);
+                moveTo(bx, by, 'running', function () {
+                    transition('jumping', 1600, { pose: 'stand', bubble: 'Почти поймал бабочку!' });
+                });
+            } else if (pick === 'zoomies') {
+                var zx = x < b.viewportW * 0.5 ? b.maxX - 30 : b.minX + 30;
+                moveTo(zx, b.maxY, 'running', function () {
+                    transition('jumping', 1500, { pose: 'stand', bubble: 'Тыгыдык!' });
+                });
+            }
+            return true;
+        }
+    
+        function pickNonRepeating(contextKey, options) {
+            var prev = contextHistory[contextKey] || '';
+            var filtered = [];
+            for (var i = 0; i < options.length; i++) {
+                if (options[i] !== prev) filtered.push(options[i]);
+            }
+            var pool = filtered.length > 0 ? filtered : options;
+            var chosen = pool[Math.floor(Math.random() * pool.length)];
+            contextHistory[contextKey] = chosen;
+            return chosen;
+        }
+    
+        /* React intelligently to opened Lampa screens (Settings, Movie Card, Search, Menu, Favorites, History) */
+        function reactToContextChange(ctxName) {
             if (!isVisible || isPaused) return;
-            if (!progression.getSettings().posterInteract) return;
             var health = progression.getHealth();
             if (health.status === 'dying' || health.status === 'dead') return;
-            if (!el || !el.closest) return;
     
-            var card = el.classList.contains('card') ? el : el.closest('.card');
-            if (!card) return;
+            lastContext = ctxName;
+            var b = getSafeBounds();
     
-            var now = Date.now();
-            if (now - lastFocusReactionAt < 2800) return;
-            lastFocusReactionAt = now;
-    
-            var spot = findSafePosterSpot(card);
-            if (!spot) return;
-    
-            if (Math.random() < 0.22) {
-                scratchPoster(card);
+            if (ctxName === 'settings') {
+                /* Find Settings panel edge (usually on the right) and sit cleanly beside it without covering text */
+                var setPanel = document.querySelector('.settings__content, .settings');
+                var sx = b.minX + 30;
+                var sy = b.maxY - 24;
+                if (setPanel && setPanel.getBoundingClientRect) {
+                    var sr = setPanel.getBoundingClientRect();
+                    if (sr.left > b.boxW + 24) {
+                        sx = sr.left - b.boxW - 10;
+                        sy = Math.min(b.maxY, Math.max(b.minY + 40, sr.top + sr.height * 0.55));
+                    }
+                }
+                var setAct = pickNonRepeating('settings', ['peek', 'sit_watch', 'curious']);
+                moveTo(sx, sy, 'exploring', function () {
+                    direction = 'right';
+                    applyTransform();
+                    if (setAct === 'peek') {
+                        transition('interacting', 4200, { pose: 'stand', hiding: true, bubble: 'Что там в настройках?' });
+                    } else if (setAct === 'curious') {
+                        transition('curious', 4000, { pose: 'sit', bubble: 'Изучаю меню настроек...' });
+                    } else {
+                        transition('watching', 4600, { pose: 'sit' });
+                    }
+                });
                 return;
             }
     
-            walkTo(spot.x, spot.y, function () {
-                direction = spot.lookDir;
-                applyTransform();
-                var phrase = LP_THOUGHTS_CARD[Math.floor(Math.random() * LP_THOUGHTS_CARD.length)];
-                setState(Math.random() < 0.5 ? 'curious' : 'peek', 3600, {
-                    bubble: Math.random() < 0.45 ? phrase : null
+            if (ctxName === 'search') {
+                var sAct = pickNonRepeating('search', ['watch_input', 'curious']);
+                moveTo(b.maxX - 40, b.minY + 34, 'walking', function () {
+                    direction = 'left';
+                    applyTransform();
+                    transition(sAct === 'curious' ? 'curious' : 'watching', 4600, {
+                        pose: 'sit',
+                        bubble: 'Что будем искать?'
+                    });
                 });
-            });
+                return;
+            }
+    
+            if (ctxName === 'menu') {
+                /* Step neatly beside the left sidebar edge so it never blocks menu text */
+                var menuEl = document.querySelector('.menu');
+                var mx = 260;
+                if (menuEl && menuEl.getBoundingClientRect) {
+                    var mr = menuEl.getBoundingClientRect();
+                    if (mr.right > 60 && mr.right < b.viewportW - b.boxW - 20) mx = mr.right + 10;
+                }
+                var mAct = pickNonRepeating('menu', ['peek_menu', 'step_aside']);
+                moveTo(mx, b.maxY - 28, 'walking', function () {
+                    direction = 'left';
+                    applyTransform();
+                    transition('reacting', 3600, {
+                        pose: mAct === 'peek_menu' ? 'stand' : 'sit',
+                        bubble: mAct === 'peek_menu' ? 'Куда пойдём дальше?' : null
+                    });
+                });
+                return;
+            }
+    
+            if (ctxName === 'full') {
+                /* Movie or Series detail page: inspect poster or sit near description */
+                var poster = document.querySelector('.full-start-new__poster, .full-start__poster, .full-start__img');
+                var px = b.minX + 36;
+                var py = b.maxY - 12;
+                var fAct = pickNonRepeating('full', ['inspect_poster', 'sleep_poster_top', 'sit_details', 'peek_poster']);
+                if (poster && poster.getBoundingClientRect) {
+                    var pr = poster.getBoundingClientRect();
+                    if (pr.width > 50 && pr.height > 50) {
+                        if (fAct === 'sleep_poster_top') {
+                            moveTo(pr.left + pr.width * 0.5 - b.boxW * 0.5, Math.max(b.headH - 12, pr.top - b.boxH * 0.52), 'climbing', function () {
+                                direction = 'left';
+                                applyTransform();
+                                transition('sleeping', 6800, { pose: 'sleep', after: stretchAfterSleep });
+                            });
+                            return;
+                        }
+                        px = Math.min(b.maxX, pr.right + 8);
+                        py = Math.min(b.maxY, pr.bottom - b.boxH * 0.85);
+                    }
+                }
+                moveTo(px, py, 'exploring', function () {
+                    direction = 'left';
+                    applyTransform();
+                    if (fAct === 'peek_poster') {
+                        transition('interacting', 4200, { pose: 'stand', hiding: true, bubble: 'Выглядит интересно!' });
+                    } else if (fAct === 'sit_details') {
+                        transition('watching', 4600, { pose: 'sit', bubble: 'Читаю описание фильма...' });
+                    } else {
+                        transition('curious', 4000, { pose: 'sit', bubble: 'Классный постер!' });
+                    }
+                });
+                return;
+            }
+    
+            if (ctxName === 'favorites' || ctxName === 'history') {
+                moveTo(b.maxX - 48, b.maxY - 14, 'exploring', function () {
+                    transition('curious', 3800, {
+                        pose: 'sit',
+                        bubble: ctxName === 'favorites' ? 'Осматриваю избранное!' : 'Вспоминаю просмотренное...'
+                    });
+                });
+            }
+        }
+    
+        function evaluateHealthBehavior() {
+            var health = progression.getHealth();
+            if (health.status !== lastRenderedHealth) {
+                renderCharacterSvg();
+            }
+            if (health.status === 'dead') {
+                stopMovement();
+                transition('idle', 9000, { pose: 'stand', bubble: 'Котёнок ослаб без фильмов... Включите фильм!', bubbleMs: 4000 });
+                return true;
+            }
+            if (health.status === 'dying') {
+                stopMovement();
+                transition('idle', 6500, { pose: 'sit', bubble: 'Мяу... мне плохо без кино (3+ дня)...', bubbleMs: 3600 });
+                return true;
+            }
+            return false;
+        }
+    
+        /* Core Autonomous AI Decision Loop (Never repeats simple left-right pacing) */
+        function decideNextBehavior() {
+            if (evaluateHealthBehavior()) return;
+    
+            var settings = progression.getSettings();
+            var health = progression.getHealth();
+            if (!settings.randomActions) {
+                transition('sitting', 6000, { pose: 'sit' });
+                return;
+            }
+    
+            if (health.status === 'lonely' && Math.random() < 0.55) {
+                transition(Math.random() < 0.5 ? 'sitting' : 'sleeping', 5500, {
+                    pose: Math.random() < 0.5 ? 'sit' : 'sleep',
+                    bubble: Math.random() < 0.5 ? 'Скучаю... посмотрим фильм?' : null
+                });
+                return;
+            }
+    
+            /* 14% chance of a special rare event */
+            if (Math.random() < 0.14 && triggerRareEvent()) return;
+    
+            var ctx = detectUIContext();
+            var cards = getVisibleCards();
+            var roll = Math.random();
+    
+            /* Poster / Environment interactions (55% weight when cards exist!) */
+            if (settings.posterInteract && cards.length > 0 && roll < 0.58) {
+                var card = cards[Math.floor(Math.random() * cards.length)];
+                var rect = card.getBoundingClientRect();
+                var b = getSafeBounds();
+                var actionRoll = Math.random();
+    
+                if (actionRoll < 0.24) {
+                    sleepOnPoster(card);
+                    return;
+                }
+                if (actionRoll < 0.44) {
+                    scratchPoster(card);
+                    return;
+                }
+                if (actionRoll < 0.64) {
+                    /* Hide / peek behind poster edge */
+                    var hx = Math.max(b.minX, Math.min(b.maxX, rect.left - Math.round(b.boxW * 0.48)));
+                    var hy = Math.max(b.headH, Math.min(b.maxY, rect.bottom - Math.round(b.boxH * 0.85)));
+                    moveTo(hx, hy, 'exploring', function () {
+                        direction = 'right';
+                        applyTransform();
+                        transition('interacting', 3800, { pose: 'stand', hiding: true, bubble: 'Прячусь за постером!' });
+                    });
+                    return;
+                }
+                /* Sit beside poster and watch it */
+                var sx = Math.max(b.minX, Math.min(b.maxX, rect.right - Math.round(b.boxW * 0.65)));
+                var sy = Math.max(b.headH, Math.min(b.maxY, rect.bottom - Math.round(b.boxH * 0.78)));
+                moveTo(sx, sy, 'walking', function () {
+                    direction = 'left';
+                    applyTransform();
+                    transition(Math.random() < 0.5 ? 'watching' : 'curious', 4000, { pose: 'sit' });
+                });
+                return;
+            }
+    
+            /* Rich non-repetitive cat activities (no boring back-and-forth!) */
+            var actPick = pickNonRepeating('idle_mix', ['play_yarn', 'groom', 'stretch', 'sit_watch', 'jump_hop', 'sleep_floor', 'explore_corner']);
+            var bounds = getSafeBounds();
+    
+            if (actPick === 'play_yarn') {
+                transition('playing', 4400, { sub: 'yarn', pose: 'play', bubble: 'Играю с клубком!' });
+            } else if (actPick === 'groom') {
+                transition('sitting', 3800, { sub: 'groom', pose: 'sit' });
+            } else if (actPick === 'stretch') {
+                transition('sitting', 2400, { pose: 'stretch' });
+            } else if (actPick === 'jump_hop') {
+                transition('jumping', 2000, { pose: 'stand' });
+            } else if (actPick === 'sleep_floor') {
+                transition('sleeping', 6200, { pose: 'sleep', after: stretchAfterSleep });
+            } else if (actPick === 'explore_corner') {
+                var nx = bounds.minX + Math.random() * (bounds.maxX - bounds.minX);
+                var ny = bounds.maxY - Math.random() * Math.min(90, bounds.maxY - bounds.minY);
+                moveTo(nx, ny, 'exploring', function () {
+                    transition('idle', 2800, { pose: 'sit' });
+                });
+            } else {
+                transition('watching', 3600, { pose: 'sit' });
+            }
+        }
+    
+        function reactToFocusedElement(el) {
+            if (!isVisible || isPaused || !progression.getSettings().posterInteract) return;
+            var health = progression.getHealth();
+            if (health.status === 'dying' || health.status === 'dead') return;
+            if (!el || !el.getBoundingClientRect) return;
+    
+            var now = Date.now();
+            if (now - lastFocusReactionAt < 2600) return;
+            lastFocusReactionAt = now;
+    
+            var rect = el.getBoundingClientRect();
+            if (!rect || rect.width < 30) return;
+    
+            /* Turn head/body smoothly toward focused element */
+            var center = rect.left + rect.width * 0.5;
+            direction = (center >= x + 40) ? 'right' : 'left';
+            applyTransform();
+    
+            /* Occasional contextual move to focused card */
+            var isCard = el.classList && (el.classList.contains('card') || el.classList.contains('full-episode'));
+            if (isCard && Math.random() < 0.35) {
+                var b = getSafeBounds();
+                var tx = Math.max(b.minX, Math.min(b.maxX, rect.right - Math.round(b.boxW * 0.72)));
+                var ty = Math.max(b.headH, Math.min(b.maxY, rect.bottom - Math.round(b.boxH * 0.78)));
+                moveTo(tx, ty, 'walking', function () {
+                    transition('curious', 3200, { pose: 'sit' });
+                });
+            } else {
+                transition('reacting', 2200, { pose: 'sit' });
+            }
         }
     
         function celebrate(message) {
             if (!isVisible) return;
-            stopWalkLoop();
-            renderCharacterSvg('stand');
-            applyTransform();
-            setState('happy', 4800, {
+            stopMovement();
+            transition('celebrating', 4600, {
+                pose: 'stand',
                 bubble: message || 'Мурр! Отличный просмотр!',
-                bubbleMs: 4200
+                bubbleMs: 4000
             });
         }
     
         function petInteraction() {
             var health = progression.getHealth();
-            if (health.status === 'dead') {
-                showBubble('Включите фильм или серию, чтобы оживить котика!', 3400);
+            if (health.status === 'dead' || health.status === 'dying') {
+                showBubble('Включите фильм или серию, чтобы спасти котика!', 3400);
                 return;
             }
-            if (health.status === 'dying') {
-                showBubble('Мяу... мне нужен хоть один просмотр фильма...', 3400);
-                return;
-            }
-            stopWalkLoop();
-            var states = ['happy', 'jump', 'dance', 'play_prop'];
-            var st = states[Math.floor(Math.random() * states.length)];
-            setState(st, 3400, { bubble: 'Мурр-мяу! ♥' });
-        }
-    
-        function refreshAppearance() {
-            renderCharacterSvg();
-            applyTransform();
-        }
-    
-        function applySettings() {
-            var clamped = clampPosition(x, y);
-            x = clamped.x;
-            y = clamped.y;
-            renderCharacterSvg();
-            applyTransform();
-            evaluateVisibility();
-        }
-    
-        function isMainActivityActive() {
-            try {
-                if (window.Lampa && Lampa.Activity && typeof Lampa.Activity.active === 'function') {
-                    var act = Lampa.Activity.active();
-                    if (!act) return false;
-                    return act.component === 'main';
-                }
-            } catch (e) {}
-            return true;
+            stopMovement();
+            transition('celebrating', 3200, { pose: 'sit', bubble: 'Мурр-мяу! ♥' });
         }
     
         function evaluateVisibility() {
             var s = progression.getSettings();
-            var shouldShow = Boolean(s.enabled && !s.tempHidden && !isPlayerActive && isMainActivityActive());
+            var ctx = detectUIContext();
+            isHubActive = (ctx === 'hub');
+            var shouldShow = Boolean(s.enabled && !s.tempHidden && !isPlayerActive && !isHubActive);
             isVisible = shouldShow;
             if (!stageEl) return;
             if (shouldShow) {
                 stageEl.classList.remove('lp-hidden');
                 if (!document.hidden && !isPaused) {
                     stageEl.classList.remove('lp-paused');
-                    if (!stateTimer && currentState !== 'walk') {
+                    if (!stateTimer && currentState !== 'walking' && currentState !== 'running' && currentState !== 'exploring' && currentState !== 'climbing') {
                         scheduleNextDecision(1800);
                     }
                 }
             } else {
                 stageEl.classList.add('lp-hidden');
-                stopWalkLoop();
+                stopMovement();
+                removeButterfly();
                 clearTimeout(stateTimer);
                 stateTimer = null;
                 clearInterval(fxTimer);
@@ -2259,12 +2514,12 @@
             if (!stageEl) return;
             if (isPaused) {
                 stageEl.classList.add('lp-paused');
-                stopWalkLoop();
+                stopMovement();
                 clearTimeout(stateTimer);
                 stateTimer = null;
             } else if (isVisible) {
                 stageEl.classList.remove('lp-paused');
-                scheduleNextDecision(1600);
+                scheduleNextDecision(1500);
             }
         }
     
@@ -2281,8 +2536,6 @@
     
             petEl = document.createElement('div');
             petEl.className = 'lp-pet';
-            petEl.setAttribute('role', 'button');
-            petEl.setAttribute('aria-label', 'Lampa Pet');
     
             innerEl = document.createElement('div');
             innerEl.className = 'lp-pet-inner';
@@ -2304,16 +2557,10 @@
             document.body.appendChild(stageEl);
     
             renderCharacterSvg('stand');
-    
             var b = getSafeBounds();
-            x = Math.max(b.minX, b.maxX - 36);
+            x = Math.max(b.minX, b.maxX - 42);
             y = b.maxY;
             applyTransform();
-    
-            petEl.addEventListener('click', function (ev) {
-                ev.stopPropagation();
-                if (typeof onOpenPanel === 'function') onOpenPanel();
-            });
     
             window.addEventListener('resize', function () {
                 var clamped = clampPosition(x, y);
@@ -2330,35 +2577,44 @@
                 Lampa.Controller.listener.follow('focus', function (e) {
                     if (e && e.target) reactToFocusedElement(e.target);
                 });
+                Lampa.Controller.listener.follow('toggle', function (e) {
+                    if (e && e.name === 'menu') reactToContextChange('menu');
+                    if (e && e.name === 'settings') reactToContextChange('settings');
+                    if (e && e.name === 'search') reactToContextChange('search');
+                });
             }
     
-            /* Periodically refresh health status (every 5 min) */
             healthCheckTimer = setInterval(function () {
                 if (isVisible && !isPaused) evaluateHealthBehavior();
             }, 300000);
     
             evaluateVisibility();
             if (!evaluateHealthBehavior()) {
-                setState('wave', 2600, { bubble: 'Мяу! Я ' + progression.getState().name });
+                transition('reacting', 2600, { sub: 'wave', pose: 'sit', bubble: 'Мяу! Я ' + progression.getState().name });
             }
         }
     
         return {
             mount: mount,
-            refreshAppearance: refreshAppearance,
-            applySettings: applySettings,
+            refreshAppearance: function () { renderCharacterSvg(); applyTransform(); },
+            applySettings: function () {
+                var clamped = clampPosition(x, y);
+                x = clamped.x; y = clamped.y;
+                renderCharacterSvg(); applyTransform(); evaluateVisibility();
+            },
             evaluateVisibility: evaluateVisibility,
             evaluateHealthBehavior: evaluateHealthBehavior,
+            reactToContextChange: reactToContextChange,
+            detectUIContext: detectUIContext,
             setPaused: setPaused,
             setPlayerActive: setPlayerActive,
             celebrate: celebrate,
             petInteraction: petInteraction,
             scratchPoster: scratchPoster,
             sleepOnPoster: sleepOnPoster,
+            triggerRareEvent: triggerRareEvent,
             showBubble: showBubble,
-            getStatusLabel: function () {
-                return LP_STATUS_LABELS[currentState] || 'На главной странице';
-            },
+            getStatusLabel: function () { return LP_STATUS_LABELS[currentState] || 'Исследует Lampa'; },
             getCurrentState: function () { return currentState; },
             getPosition: function () { return { x: x, y: y }; },
             getEffectiveScale: getEffectiveScale
@@ -2370,8 +2626,14 @@
     /* ==================== ui-panel.js ==================== */
 
     /* ==========================================================================
-       LAMPA PET v1.1.0 — Compact Panel with Growth Stage, 3-Day Health Bar,
-       Cat Interactions (Scratch Poster / Sleep on Card) & TV D-Pad Support
+       LAMPA PET 2.0 — Native Lampa Menu Hub Component (6 Sections + TV D-Pad)
+       Sections:
+         1. Мой питомец
+         2. Гардероб (9 pixel-art categories)
+         3. Коллекция (15-Level Evolution Showcase)
+         4. Достижения (12 achievements)
+         5. Статистика
+         6. Настройки (including Low-Power TV mode)
        ========================================================================== */
     
     function lpEscapeHtml(str) {
@@ -2400,32 +2662,14 @@
         setTimeout(function () { el.classList.add('lp-toast-show'); }, 30);
         setTimeout(function () {
             el.classList.remove('lp-toast-show');
-            setTimeout(function () {
-                if (el.parentNode) el.parentNode.removeChild(el);
-            }, 400);
+            setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 400);
         }, 4600);
     }
     
-    function lpCreateUIPanel(progression, behavior) {
-        var backdropEl = null;
-        var panelEl = null;
-        var isOpen = false;
-        var activeTab = 'overview';
-        var activeWardrobeCat = 'hat';
+    function lpCreateHubComponent(progression, behavior) {
+        var activeTab = 'pet'; /* pet | wardrobe | collection | achievements | stats | settings */
+        var activeCat = 'collar';
         var confirmResetPending = false;
-        var previousController = 'content';
-        var focusIndex = 0;
-        var focusableNodes = [];
-    
-        function getTabList() {
-            return [
-                { id: 'overview',     label: 'Питомец' },
-                { id: 'wardrobe',     label: 'Гардероб' },
-                { id: 'achievements', label: 'Награды' },
-                { id: 'stats',        label: 'Статистика' },
-                { id: 'settings',     label: 'Настройки' }
-            ];
-        }
     
         function sizeLabel(val) {
             if (val === 'small') return 'Маленький';
@@ -2445,364 +2689,265 @@
             return list[(idx + 1) % list.length];
         }
     
-        function renderHeaderHtml() {
+        function renderHubHtml() {
             var st = progression.getState();
+            var set = progression.getSettings();
             var growth = progression.getGrowth();
+            var rank = progression.getRank();
             var health = progression.getHealth();
             var nextXp = lpXpForNextLevel(st.level);
             var pct = Math.min(100, Math.round((st.xp / nextXp) * 100));
             var hpCls = 'lp-hp-bar-fill' + (health.hp <= 35 ? ' lp-hp-crit' : (health.hp < 85 ? ' lp-hp-warn' : ''));
     
+            var tabs = [
+                { id: 'pet',          label: 'Мой питомец' },
+                { id: 'wardrobe',     label: 'Гардероб' },
+                { id: 'collection',   label: 'Коллекция' },
+                { id: 'achievements', label: 'Достижения' },
+                { id: 'stats',        label: 'Статистика' },
+                { id: 'settings',     label: 'Настройки' }
+            ];
+    
+            var tabsHtml = '<div class="lp-hub-tabs">';
+            for (var t = 0; t < tabs.length; t++) {
+                var cls = 'lp-tab-btn lp-focusable' + (activeTab === tabs[t].id ? ' lp-active' : '');
+                tabsHtml += '<div class="' + cls + '" data-lp-action="tab" data-lp-val="' + tabs[t].id + '">' + lpEscapeHtml(tabs[t].label) + '</div>';
+            }
+            tabsHtml += '</div>';
+    
+            var bodyHtml = '';
+    
+            if (activeTab === 'pet') {
+                bodyHtml = '' +
+                    '<div class="lp-grid-2">' +
+                        '<div class="lp-card-btn lp-focusable" data-lp-action="pet"><div><div class="lp-item-name">Погладить питомца</div><div class="lp-item-sub">Поднять настроение котику</div></div><div class="lp-item-tag">♥</div></div>' +
+                        '<div class="lp-card-btn lp-focusable" data-lp-action="tab" data-lp-val="wardrobe"><div><div class="lp-item-name">Открыть гардероб</div><div class="lp-item-sub">Открыто ' + lpCountUnlockedItems(st) + ' из ' + LP_WARDROBE_CATALOG.length + ' предметов</div></div><div class="lp-item-tag">→</div></div>' +
+                        '<div class="lp-card-btn lp-focusable" data-lp-action="tab" data-lp-val="collection"><div><div class="lp-item-name">Эволюция питомца</div><div class="lp-item-sub">Текущий ранг: ' + lpEscapeHtml(rank.title) + ' (Ур. ' + st.level + '/15)</div></div><div class="lp-item-tag">★</div></div>' +
+                        '<div class="lp-card-btn lp-focusable" data-lp-action="toggle_temp_hide"><div><div class="lp-item-name">' + (set.tempHidden ? 'Показать кота на экране' : 'Временно скрыть кота') + '</div><div class="lp-item-sub">Питомец продолжит сохранять прогресс</div></div><div class="lp-item-tag">' + (set.tempHidden ? '👁' : '✕') + '</div></div>' +
+                    '</div>' +
+                    '<div class="lp-section-title">Правила роста и жизни питомца</div>' +
+                    '<div class="lp-history-row"><span>Рост размера котика</span><span class="lp-history-xp">Каждые 3 просмотра (до 15 просм.)</span></div>' +
+                    '<div class="lp-history-row"><span>Просмотр и завершение фильма</span><span class="lp-history-xp">+35 / +85 XP</span></div>' +
+                    '<div class="lp-history-row"><span>Серия и завершение сезона</span><span class="lp-history-xp">+65 / +180 XP</span></div>' +
+                    '<div class="lp-history-row"><span>Без просмотров более 3 дней</span><span class="lp-history-xp" style="color:#ff6b81">Начинает умирать (оживает после фильма)</span></div>';
+            } else if (activeTab === 'wardrobe') {
+                bodyHtml += '<div class="lp-cat-pills">';
+                for (var c = 0; c < LP_WARDROBE_CATEGORIES.length; c++) {
+                    var cat = LP_WARDROBE_CATEGORIES[c];
+                    var aCls = activeCat === cat.id ? ' lp-active' : '';
+                    bodyHtml += '<div class="lp-cat-pill lp-focusable' + aCls + '" data-lp-action="cat" data-lp-val="' + cat.id + '">' + lpEscapeHtml(cat.title) + '</div>';
+                }
+                bodyHtml += '</div><div class="lp-grid-2">';
+                for (var i = 0; i < LP_WARDROBE_CATALOG.length; i++) {
+                    var item = LP_WARDROBE_CATALOG[i];
+                    if (item.category !== activeCat) continue;
+                    var unlocked = lpIsItemUnlocked(item, st);
+                    var eq = st.equipped[item.category] === item.id;
+                    var cardCls = 'lp-card-btn lp-focusable' + (eq ? ' lp-equipped' : '') + (!unlocked ? ' lp-locked' : '');
+                    bodyHtml += '' +
+                        '<div class="' + cardCls + '" data-lp-action="equip" data-lp-val="' + item.id + '">' +
+                            '<div><div class="lp-item-name">' + lpEscapeHtml(item.name) + '</div><div class="lp-item-sub">' + lpEscapeHtml(unlocked ? item.rarity : item.unlockText) + '</div></div>' +
+                            '<div class="lp-item-tag">' + (!unlocked ? 'Закрыто' : (eq ? 'Надето' : 'Надеть')) + '</div>' +
+                        '</div>';
+                }
+                bodyHtml += '</div>';
+            } else if (activeTab === 'collection') {
+                bodyHtml += '<div class="lp-section-title">Эволюция кошки от 1 до 15 уровня</div><div class="lp-grid-3">';
+                for (var e = 0; e < LP_EVOLUTION_RANKS.length; e++) {
+                    var r = LP_EVOLUTION_RANKS[e];
+                    var isUnl = st.level >= r.level;
+                    bodyHtml += '' +
+                        '<div class="lp-evo-card ' + (isUnl ? 'lp-unlocked' : 'lp-locked') + '">' +
+                            '<div class="lp-evo-lvl">Ур. ' + r.level + (isUnl ? ' ✓' : ' 🔒') + '</div>' +
+                            '<div class="lp-evo-title">' + lpEscapeHtml(r.title) + '</div>' +
+                            '<div class="lp-evo-desc">' + lpEscapeHtml(r.desc) + '</div>' +
+                        '</div>';
+                }
+                bodyHtml += '</div>';
+            } else if (activeTab === 'achievements') {
+                bodyHtml += '<div class="lp-grid-2">';
+                for (var a = 0; a < LP_ACHIEVEMENTS.length; a++) {
+                    var ach = LP_ACHIEVEMENTS[a];
+                    var done = st.achievements.indexOf(ach.id) !== -1;
+                    bodyHtml += '' +
+                        '<div class="lp-card-btn lp-focusable ' + (done ? 'lp-equipped' : 'lp-locked') + '" data-lp-action="noop">' +
+                            '<div><div class="lp-item-name">' + lpEscapeHtml(ach.title) + '</div><div class="lp-item-sub">' + lpEscapeHtml(ach.desc) + '</div></div>' +
+                            '<div class="lp-item-tag">' + (done ? 'Получено' : '+' + ach.xpReward + ' XP') + '</div>' +
+                        '</div>';
+                }
+                bodyHtml += '</div>';
+            } else if (activeTab === 'stats') {
+                bodyHtml += '' +
+                    '<div class="lp-grid-3">' +
+                        '<div class="lp-stat-box"><div class="lp-stat-val">' + st.stats.moviesCompleted + '</div><div class="lp-stat-lbl">Фильмов завершено</div></div>' +
+                        '<div class="lp-stat-box"><div class="lp-stat-val">' + st.stats.episodesCompleted + '</div><div class="lp-stat-lbl">Серий завершено</div></div>' +
+                        '<div class="lp-stat-box"><div class="lp-stat-val">' + st.stats.seasonsCompleted + '</div><div class="lp-stat-lbl">Сезонов завершено</div></div>' +
+                        '<div class="lp-stat-box"><div class="lp-stat-val">' + lpEscapeHtml(lpFormatDuration(st.stats.totalWatchSeconds)) + '</div><div class="lp-stat-lbl">Реального просмотра</div></div>' +
+                        '<div class="lp-stat-box"><div class="lp-stat-val">' + growth.stage + ' / ' + growth.maxStage + ' (' + Math.round(growth.scale * 100) + '%)</div><div class="lp-stat-lbl">Стадия роста кота</div></div>' +
+                        '<div class="lp-stat-box"><div class="lp-stat-val">' + (st.stats.scratchesMade || 0) + '</div><div class="lp-stat-lbl">Поцарапано постеров</div></div>' +
+                    '</div>' +
+                    '<div class="lp-section-title">История наград</div>';
+                if (!st.history || st.history.length === 0) {
+                    bodyHtml += '<div class="lp-history-row"><span>Пока нет записей — начните смотреть фильм или сериал!</span></div>';
+                } else {
+                    var lim = Math.min(st.history.length, 12);
+                    for (var h = 0; h < lim; h++) {
+                        bodyHtml += '<div class="lp-history-row"><span>' + lpEscapeHtml(st.history[h].label) + '</span><span class="lp-history-xp">+' + st.history[h].xp + ' XP</span></div>';
+                    }
+                }
+            } else if (activeTab === 'settings') {
+                bodyHtml += '' +
+                    '<div class="lp-grid-2">' +
+                        '<div class="lp-card-btn lp-focusable" data-lp-action="set_enabled"><div class="lp-item-name">Питомец на экране</div><div class="lp-item-tag">' + (set.enabled ? 'Вкл' : 'Выкл') + '</div></div>' +
+                        '<div class="lp-card-btn lp-focusable" data-lp-action="set_size"><div class="lp-item-name">Размер питомца</div><div class="lp-item-tag">' + sizeLabel(set.size) + '</div></div>' +
+                        '<div class="lp-card-btn lp-focusable" data-lp-action="set_speed"><div class="lp-item-name">Скорость кота</div><div class="lp-item-tag">' + speedLabel(set.speed) + '</div></div>' +
+                        '<div class="lp-card-btn lp-focusable" data-lp-action="set_poster"><div class="lp-item-name">Взаимодействие с постерами</div><div class="lp-item-tag">' + (set.posterInteract ? 'Вкл' : 'Выкл') + '</div></div>' +
+                        '<div class="lp-card-btn lp-focusable" data-lp-action="set_random"><div class="lp-item-name">Случайные и редкие события</div><div class="lp-item-tag">' + (set.randomActions ? 'Вкл' : 'Выкл') + '</div></div>' +
+                        '<div class="lp-card-btn lp-focusable" data-lp-action="set_health"><div class="lp-item-name">Ослабление без фильмов (3 дня)</div><div class="lp-item-tag">' + (set.healthMode ? 'Вкл' : 'Выкл') + '</div></div>' +
+                        '<div class="lp-card-btn lp-focusable" data-lp-action="set_lowpower"><div class="lp-item-name">Режим слабых устройств (ТВ)</div><div class="lp-item-tag">' + (set.lowPower ? 'Вкл' : 'Выкл') + '</div></div>' +
+                        '<div class="lp-card-btn lp-danger lp-focusable" data-lp-action="reset_progress"><div class="lp-item-name">' + (confirmResetPending ? 'Подтвердить сброс?' : 'Сбросить прогресс') + '</div><div class="lp-item-tag">' + (confirmResetPending ? 'Да!' : '↺') + '</div></div>' +
+                    '</div>';
+            }
+    
             return '' +
-                '<div class="lp-panel-header">' +
-                    '<div class="lp-panel-avatar">' + lpBuildPetSVG(st.equipped, 'stand', health.status) + '</div>' +
-                    '<div class="lp-panel-meta">' +
-                        '<div class="lp-panel-title-row">' +
-                            '<div class="lp-panel-name">' + lpEscapeHtml(st.name) + '</div>' +
-                            '<div class="lp-lvl-pill">Ур. ' + st.level + '</div>' +
+                '<div class="lp-hub-top">' +
+                    '<div class="lp-hub-avatar">' + lpBuildPetSVG(st.equipped, 'sit', health.status) + '</div>' +
+                    '<div class="lp-hub-info">' +
+                        '<div class="lp-hub-title-row">' +
+                            '<div class="lp-hub-name">' + lpEscapeHtml(st.name) + '</div>' +
+                            '<div class="lp-lvl-pill">Ур. ' + st.level + ' • ' + lpEscapeHtml(rank.title) + '</div>' +
                             '<div class="lp-stage-pill">' + lpEscapeHtml(growth.label) + '</div>' +
                         '</div>' +
-                        '<div class="lp-panel-status">' + lpEscapeHtml(behavior.getStatusLabel()) + '</div>' +
-                        '<div class="lp-xp-bar-wrap"><div class="lp-xp-bar-fill" style="width:' + pct + '%"></div></div>' +
-                        '<div class="lp-xp-label">' +
-                            '<span>Опыт: ' + st.xp + ' / ' + nextXp + ' XP</span>' +
-                            '<span>' + (growth.isMax ? 'Макс. размер!' : ('Рост через ' + growth.nextGrowthIn + ' просм.')) + '</span>' +
-                        '</div>' +
-                        '<div class="lp-xp-bar-wrap"><div class="' + hpCls + '" style="width:' + health.hp + '%"></div></div>' +
-                        '<div class="lp-xp-label">' +
-                            '<span>Здоровье: ' + health.hp + '%</span>' +
-                            '<span>' + lpEscapeHtml(health.label) + '</span>' +
+                        '<div class="lp-hub-sub">' + lpEscapeHtml(behavior.getStatusLabel()) + '</div>' +
+                        '<div class="lp-bar-row">' +
+                            '<div class="lp-bar-col">' +
+                                '<div class="lp-xp-bar-wrap"><div class="lp-xp-bar-fill" style="width:' + pct + '%"></div></div>' +
+                                '<div class="lp-xp-label"><span>Опыт: ' + st.xp + ' / ' + nextXp + ' XP</span><span>' + (growth.isMax ? 'Макс. размер' : 'Рост через ' + growth.nextGrowthIn + ' просм.') + '</span></div>' +
+                            '</div>' +
+                            '<div class="lp-bar-col">' +
+                                '<div class="lp-xp-bar-wrap"><div class="' + hpCls + '" style="width:' + health.hp + '%"></div></div>' +
+                                '<div class="lp-xp-label"><span>Здоровье: ' + health.hp + '%</span><span>' + lpEscapeHtml(health.label) + '</span></div>' +
+                            '</div>' +
                         '</div>' +
                     '</div>' +
-                '</div>';
-        }
-    
-        function renderTabsHtml() {
-            var tabs = getTabList();
-            var html = '<div class="lp-panel-tabs">';
-            for (var i = 0; i < tabs.length; i++) {
-                var t = tabs[i];
-                var cls = 'lp-tab-btn lp-focusable' + (activeTab === t.id ? ' lp-active' : '');
-                html += '<div class="' + cls + '" data-lp-action="tab" data-lp-val="' + t.id + '">' + lpEscapeHtml(t.label) + '</div>';
-            }
-            html += '</div>';
-            return html;
-        }
-    
-        function renderOverviewHtml() {
-            var st = progression.getState();
-            var set = progression.getSettings();
-            var unlockedCount = lpCountUnlockedItems(st);
-            var totalItems = LP_WARDROBE_CATALOG.length;
-    
-            return '' +
-                '<div class="lp-btn-grid">' +
-                    '<div class="lp-action-btn lp-focusable" data-lp-action="pet"><span>Погладить кота</span><span>♥</span></div>' +
-                    '<div class="lp-action-btn lp-focusable" data-lp-action="scratch"><span>Поцарапать постер</span><span>🐾</span></div>' +
-                    '<div class="lp-action-btn lp-focusable" data-lp-action="sleep_card"><span>Поспать на постере</span><span>Zzz</span></div>' +
-                    '<div class="lp-action-btn lp-focusable" data-lp-action="tab" data-lp-val="wardrobe"><span>Гардероб</span><span>' + unlockedCount + '/' + totalItems + '</span></div>' +
-                    '<div class="lp-action-btn lp-focusable" data-lp-action="tab" data-lp-val="achievements"><span>Достижения</span><span>' + st.achievements.length + '/' + LP_ACHIEVEMENTS.length + '</span></div>' +
-                    '<div class="lp-action-btn lp-focusable" data-lp-action="toggle_temp_hide"><span>' + (set.tempHidden ? 'Вернуть питомца' : 'Скрыть временно') + '</span><span>' + (set.tempHidden ? '👁' : '✕') + '</span></div>' +
                 '</div>' +
-                '<div class="lp-section-title">Рост и здоровье котика</div>' +
-                '<div class="lp-history-row"><span>Рост размера</span><span class="lp-history-xp">Каждые 3 просмотра</span></div>' +
-                '<div class="lp-history-row"><span>Макс. размер (как на фото)</span><span class="lp-history-xp">На 15 просмотрах</span></div>' +
-                '<div class="lp-history-row"><span>Без просмотров 3 дня</span><span class="lp-history-xp" style="color:#ff6b81">Начинает умирать</span></div>' +
-                '<div class="lp-history-row"><span>Спасение / оживление</span><span class="lp-history-xp">Посмотрите фильм</span></div>';
+                tabsHtml +
+                '<div class="lp-hub-content">' + bodyHtml + '</div>';
         }
     
-        function renderWardrobeHtml() {
-            var st = progression.getState();
-            var html = '<div class="lp-cat-pills">';
-            for (var c = 0; c < LP_WARDROBE_CATEGORIES.length; c++) {
-                var cat = LP_WARDROBE_CATEGORIES[c];
-                var activeCls = activeWardrobeCat === cat.id ? ' lp-active' : '';
-                html += '<div class="lp-cat-pill lp-focusable' + activeCls + '" data-lp-action="wardrobe_cat" data-lp-val="' + cat.id + '">' + lpEscapeHtml(cat.title) + '</div>';
-            }
-            html += '</div><div class="lp-item-list">';
+        /* Native Lampa Activity Component Constructor */
+        function LampaPetHubComponent() {
+            var rootEl = document.createElement('div');
+            rootEl.className = 'lp-hub';
+            var focusables = [];
+            var focusIdx = 0;
     
-            for (var i = 0; i < LP_WARDROBE_CATALOG.length; i++) {
-                var item = LP_WARDROBE_CATALOG[i];
-                if (item.category !== activeWardrobeCat) continue;
-                var unlocked = lpIsItemUnlocked(item, st);
-                var equipped = st.equipped[item.category] === item.id;
-                var cardCls = 'lp-item-card lp-focusable' + (equipped ? ' lp-equipped' : '') + (!unlocked ? ' lp-locked' : '');
-                var tagText = !unlocked ? 'Закрыто' : (equipped ? 'Надето' : 'Надеть');
-                var subText = unlocked ? item.rarity : item.unlockText;
-    
-                html += '' +
-                    '<div class="' + cardCls + '" data-lp-action="equip" data-lp-val="' + item.id + '">' +
-                        '<div class="lp-item-info">' +
-                            '<div class="lp-item-name">' + lpEscapeHtml(item.name) + '</div>' +
-                            '<div class="lp-item-sub">' + lpEscapeHtml(subText) + '</div>' +
-                        '</div>' +
-                        '<div class="lp-item-tag">' + lpEscapeHtml(tagText) + '</div>' +
-                    '</div>';
-            }
-            html += '</div>';
-            return html;
-        }
-    
-        function renderAchievementsHtml() {
-            var st = progression.getState();
-            var html = '<div class="lp-item-list">';
-            for (var i = 0; i < LP_ACHIEVEMENTS.length; i++) {
-                var ach = LP_ACHIEVEMENTS[i];
-                var done = st.achievements.indexOf(ach.id) !== -1;
-                var cls = 'lp-item-card lp-focusable' + (done ? ' lp-equipped' : ' lp-locked');
-                var rewardText = done ? 'Получено' : ('+' + ach.xpReward + ' XP');
-                html += '' +
-                    '<div class="' + cls + '" data-lp-action="noop">' +
-                        '<div class="lp-item-info">' +
-                            '<div class="lp-item-name">' + lpEscapeHtml(ach.title) + '</div>' +
-                            '<div class="lp-item-sub">' + lpEscapeHtml(ach.desc) + '</div>' +
-                        '</div>' +
-                        '<div class="lp-item-tag">' + lpEscapeHtml(rewardText) + '</div>' +
-                    '</div>';
-            }
-            html += '</div>';
-            return html;
-        }
-    
-        function renderStatsHtml() {
-            var st = progression.getState();
-            var growth = progression.getGrowth();
-            var html = '' +
-                '<div class="lp-stats-grid">' +
-                    '<div class="lp-stat-box"><div class="lp-stat-val">' + st.stats.moviesCompleted + '</div><div class="lp-stat-lbl">Фильмов завершено</div></div>' +
-                    '<div class="lp-stat-box"><div class="lp-stat-val">' + st.stats.episodesCompleted + '</div><div class="lp-stat-lbl">Серий завершено</div></div>' +
-                    '<div class="lp-stat-box"><div class="lp-stat-val">' + growth.stage + ' / ' + growth.maxStage + '</div><div class="lp-stat-lbl">Стадия роста (' + Math.round(growth.scale * 100) + '%)</div></div>' +
-                    '<div class="lp-stat-box"><div class="lp-stat-val">' + lpEscapeHtml(lpFormatDuration(st.stats.totalWatchSeconds)) + '</div><div class="lp-stat-lbl">Реального просмотра</div></div>' +
-                '</div>' +
-                '<div class="lp-section-title">История наград</div>';
-    
-            if (!st.history || st.history.length === 0) {
-                html += '<div class="lp-history-row"><span>Пока нет записей — начните смотреть фильм или сериал!</span></div>';
-            } else {
-                var limit = Math.min(st.history.length, 10);
-                for (var i = 0; i < limit; i++) {
-                    var h = st.history[i];
-                    html += '<div class="lp-history-row"><span>' + lpEscapeHtml(h.label) + '</span><span class="lp-history-xp">+' + h.xp + ' XP</span></div>';
+            function applyFocus(idx) {
+                if (focusables.length === 0) return;
+                focusIdx = Math.max(0, Math.min(focusables.length - 1, idx));
+                for (var i = 0; i < focusables.length; i++) {
+                    if (i === focusIdx) {
+                        focusables[i].classList.add('focus');
+                        try { focusables[i].scrollIntoView({ block: 'nearest' }); } catch (e) {}
+                    } else {
+                        focusables[i].classList.remove('focus');
+                    }
                 }
             }
-            return html;
-        }
     
-        function renderSettingsHtml() {
-            var set = progression.getSettings();
-            return '' +
-                '<div class="lp-setting-row lp-focusable" data-lp-action="set_enabled"><span>Питомец на главной</span><span class="lp-setting-val">' + (set.enabled ? 'Вкл' : 'Выкл') + '</span></div>' +
-                '<div class="lp-setting-row lp-focusable" data-lp-action="set_size"><span>Размер питомца</span><span class="lp-setting-val">' + sizeLabel(set.size) + '</span></div>' +
-                '<div class="lp-setting-row lp-focusable" data-lp-action="set_speed"><span>Скорость передвижения</span><span class="lp-setting-val">' + speedLabel(set.speed) + '</span></div>' +
-                '<div class="lp-setting-row lp-focusable" data-lp-action="set_poster"><span>Взаимодействие с постерами</span><span class="lp-setting-val">' + (set.posterInteract ? 'Вкл' : 'Выкл') + '</span></div>' +
-                '<div class="lp-setting-row lp-focusable" data-lp-action="set_random"><span>Случайные действия</span><span class="lp-setting-val">' + (set.randomActions ? 'Вкл' : 'Выкл') + '</span></div>' +
-                '<div class="lp-setting-row lp-focusable" data-lp-action="set_health"><span>Ослабление без фильмов (3 дня)</span><span class="lp-setting-val">' + (set.healthMode ? 'Вкл' : 'Выкл') + '</span></div>' +
-                '<div class="lp-setting-row lp-focusable" data-lp-action="toggle_temp_hide"><span>Временно скрыть</span><span class="lp-setting-val">' + (set.tempHidden ? 'Скрыт' : 'Показан') + '</span></div>' +
-                '<div class="lp-section-title">Управление данными</div>' +
-                '<div class="lp-action-btn lp-danger lp-focusable" data-lp-action="reset_progress">' +
-                    '<span>' + (confirmResetPending ? 'Нажмите ещё раз для подтверждения сброса' : 'Сбросить прогресс питомца') + '</span>' +
-                    '<span>' + (confirmResetPending ? 'Подтвердить!' : '↺') + '</span>' +
-                '</div>';
-        }
+            function handleAction(node) {
+                if (!node) return;
+                var act = node.getAttribute('data-lp-action');
+                var val = node.getAttribute('data-lp-val');
+                if (act !== 'reset_progress') confirmResetPending = false;
     
-        function renderPanel() {
-            if (!panelEl) return;
-            var bodyHtml = '';
-            if (activeTab === 'wardrobe') bodyHtml = renderWardrobeHtml();
-            else if (activeTab === 'achievements') bodyHtml = renderAchievementsHtml();
-            else if (activeTab === 'stats') bodyHtml = renderStatsHtml();
-            else if (activeTab === 'settings') bodyHtml = renderSettingsHtml();
-            else bodyHtml = renderOverviewHtml();
+                if (act === 'tab' && val) { activeTab = val; focusIdx = 0; redraw(); }
+                else if (act === 'cat' && val) { activeCat = val; redraw(); }
+                else if (act === 'equip' && val) {
+                    var r = progression.toggleEquip(val);
+                    if (!r.ok && r.reason === 'locked' && window.Lampa && Lampa.Noty && Lampa.Noty.show) {
+                        Lampa.Noty.show('Предмет откроется по мере развития питомца!');
+                    }
+                    redraw();
+                }
+                else if (act === 'pet') { behavior.petInteraction(); redraw(); }
+                else if (act === 'toggle_temp_hide') { progression.updateSetting('tempHidden', !progression.getSettings().tempHidden); redraw(); }
+                else if (act === 'set_enabled') { progression.updateSetting('enabled', !progression.getSettings().enabled); redraw(); }
+                else if (act === 'set_size') { progression.updateSetting('size', cycleValue(['auto', 'small', 'medium', 'large'], progression.getSettings().size)); redraw(); }
+                else if (act === 'set_speed') { progression.updateSetting('speed', cycleValue(['slow', 'normal', 'fast'], progression.getSettings().speed)); redraw(); }
+                else if (act === 'set_poster') { progression.updateSetting('posterInteract', !progression.getSettings().posterInteract); redraw(); }
+                else if (act === 'set_random') { progression.updateSetting('randomActions', !progression.getSettings().randomActions); redraw(); }
+                else if (act === 'set_health') { progression.updateSetting('healthMode', !progression.getSettings().healthMode); redraw(); }
+                else if (act === 'set_lowpower') { progression.updateSetting('lowPower', !progression.getSettings().lowPower); redraw(); }
+                else if (act === 'reset_progress') {
+                    if (!confirmResetPending) { confirmResetPending = true; redraw(); }
+                    else {
+                        confirmResetPending = false;
+                        progression.resetProgress();
+                        if (window.Lampa && Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('Прогресс Lampa Pet сброшен');
+                        redraw();
+                    }
+                }
+            }
     
-            panelEl.innerHTML = '' +
-                renderHeaderHtml() +
-                renderTabsHtml() +
-                '<div class="lp-panel-body">' + bodyHtml + '</div>' +
-                '<div class="lp-panel-footer">' +
-                    '<span>LAMPA PET v1.1.0</span>' +
-                    '<span>Назад — закрыть</span>' +
-                '</div>';
+            function redraw() {
+                rootEl.innerHTML = renderHubHtml();
+                focusables = [];
+                var nodes = rootEl.querySelectorAll('.lp-focusable');
+                for (var i = 0; i < nodes.length; i++) {
+                    focusables.push(nodes[i]);
+                    (function (idx, n) {
+                        n.addEventListener('click', function () {
+                            focusIdx = idx;
+                            applyFocus(idx);
+                            handleAction(n);
+                        });
+                    })(i, nodes[i]);
+                }
+                if (focusIdx >= focusables.length) focusIdx = Math.max(0, focusables.length - 1);
+                applyFocus(focusIdx);
+            }
     
-            collectFocusables();
-            applyFocus(focusIndex);
-        }
+            this.create = function () {
+                redraw();
+                return this.render();
+            };
     
-        function collectFocusables() {
-            focusableNodes = [];
-            if (!panelEl) return;
-            var list = panelEl.querySelectorAll('.lp-focusable');
-            for (var i = 0; i < list.length; i++) {
-                focusableNodes.push(list[i]);
-                (function (idx, node) {
-                    node.addEventListener('click', function (ev) {
-                        ev.stopPropagation();
-                        focusIndex = idx;
-                        applyFocus(focusIndex);
-                        triggerNode(node);
+            this.start = function () {
+                if (window.Lampa && Lampa.Controller && typeof Lampa.Controller.add === 'function') {
+                    Lampa.Controller.add('content', {
+                        toggle: function () { applyFocus(focusIdx); },
+                        left: function () {
+                            if (focusIdx === 0 && Lampa.Controller.toggle) Lampa.Controller.toggle('menu');
+                            else applyFocus(focusIdx - 1);
+                        },
+                        right: function () { applyFocus(focusIdx + 1); },
+                        up: function () { applyFocus(focusIdx - 1); },
+                        down: function () { applyFocus(focusIdx + 1); },
+                        enter: function () { handleAction(focusables[focusIdx]); },
+                        back: function () {
+                            if (window.Lampa && Lampa.Activity && typeof Lampa.Activity.backward === 'function') {
+                                Lampa.Activity.backward();
+                            }
+                        }
                     });
-                })(i, list[i]);
-            }
-            if (focusIndex >= focusableNodes.length) {
-                focusIndex = Math.max(0, focusableNodes.length - 1);
-            }
+                    Lampa.Controller.toggle('content');
+                }
+            };
+    
+            this.pause = function () {};
+            this.stop = function () {};
+            this.destroy = function () {
+                rootEl.innerHTML = '';
+                focusables = [];
+            };
+            this.render = function () {
+                if (window.$) return $(rootEl);
+                return rootEl;
+            };
         }
     
-        function applyFocus(idx) {
-            if (focusableNodes.length === 0) return;
-            focusIndex = Math.max(0, Math.min(focusableNodes.length - 1, idx));
-            for (var i = 0; i < focusableNodes.length; i++) {
-                if (i === focusIndex) {
-                    focusableNodes[i].classList.add('focus');
-                    if (typeof focusableNodes[i].scrollIntoView === 'function') {
-                        try { focusableNodes[i].scrollIntoView({ block: 'nearest' }); } catch (e) {}
-                    }
-                } else {
-                    focusableNodes[i].classList.remove('focus');
-                }
-            }
-        }
-    
-        function triggerNode(node) {
-            if (!node) return;
-            var action = node.getAttribute('data-lp-action');
-            var val = node.getAttribute('data-lp-val');
-    
-            if (action !== 'reset_progress') confirmResetPending = false;
-    
-            if (action === 'tab' && val) {
-                activeTab = val;
-                focusIndex = 0;
-                renderPanel();
-            } else if (action === 'wardrobe_cat' && val) {
-                activeWardrobeCat = val;
-                renderPanel();
-            } else if (action === 'equip' && val) {
-                var res = progression.toggleEquip(val);
-                if (!res.ok && res.reason === 'locked') {
-                    if (window.Lampa && Lampa.Noty && Lampa.Noty.show) {
-                        Lampa.Noty.show('Предмет ещё не открыт — продолжайте смотреть фильмы и сериалы!');
-                    }
-                }
-                renderPanel();
-            } else if (action === 'pet') {
-                behavior.petInteraction();
-                renderPanel();
-            } else if (action === 'scratch') {
-                close();
-                behavior.scratchPoster(null);
-            } else if (action === 'sleep_card') {
-                close();
-                behavior.sleepOnPoster(null);
-            } else if (action === 'toggle_temp_hide') {
-                progression.updateSetting('tempHidden', !progression.getSettings().tempHidden);
-                renderPanel();
-            } else if (action === 'set_enabled') {
-                progression.updateSetting('enabled', !progression.getSettings().enabled);
-                renderPanel();
-            } else if (action === 'set_size') {
-                progression.updateSetting('size', cycleValue(['auto', 'small', 'medium', 'large'], progression.getSettings().size));
-                renderPanel();
-            } else if (action === 'set_speed') {
-                progression.updateSetting('speed', cycleValue(['slow', 'normal', 'fast'], progression.getSettings().speed));
-                renderPanel();
-            } else if (action === 'set_poster') {
-                progression.updateSetting('posterInteract', !progression.getSettings().posterInteract);
-                renderPanel();
-            } else if (action === 'set_random') {
-                progression.updateSetting('randomActions', !progression.getSettings().randomActions);
-                renderPanel();
-            } else if (action === 'set_health') {
-                progression.updateSetting('healthMode', !progression.getSettings().healthMode);
-                renderPanel();
-            } else if (action === 'reset_progress') {
-                if (!confirmResetPending) {
-                    confirmResetPending = true;
-                    renderPanel();
-                } else {
-                    confirmResetPending = false;
-                    progression.resetProgress();
-                    if (window.Lampa && Lampa.Noty && Lampa.Noty.show) {
-                        Lampa.Noty.show('Прогресс Lampa Pet сброшен');
-                    }
-                    renderPanel();
-                }
-            }
-        }
-    
-        function open(initialTab) {
-            if (isOpen) return;
-            isOpen = true;
-            confirmResetPending = false;
-            if (initialTab) activeTab = initialTab;
-    
-            try {
-                if (window.Lampa && Lampa.Controller && typeof Lampa.Controller.enabled === 'function') {
-                    var en = Lampa.Controller.enabled();
-                    if (en && en.name && en.name !== 'lampa_pet_panel') {
-                        previousController = en.name;
-                    }
-                }
-            } catch (e) {}
-    
-            backdropEl = document.createElement('div');
-            backdropEl.className = 'lp-panel-backdrop';
-            backdropEl.addEventListener('click', function (ev) {
-                if (ev.target === backdropEl) close();
-            });
-    
-            panelEl = document.createElement('div');
-            panelEl.className = 'lp-panel';
-            backdropEl.appendChild(panelEl);
-            document.body.appendChild(backdropEl);
-    
-            focusIndex = 0;
-            renderPanel();
-            setTimeout(function () {
-                if (backdropEl) backdropEl.classList.add('lp-open');
-            }, 16);
-    
-            if (window.Lampa && Lampa.Controller && typeof Lampa.Controller.add === 'function') {
-                Lampa.Controller.add('lampa_pet_panel', {
-                    toggle: function () { applyFocus(focusIndex); },
-                    up: function () { applyFocus(focusIndex - 1); },
-                    down: function () { applyFocus(focusIndex + 1); },
-                    left: function () { applyFocus(focusIndex - 1); },
-                    right: function () { applyFocus(focusIndex + 1); },
-                    enter: function () { triggerNode(focusableNodes[focusIndex]); },
-                    back: function () { close(); }
-                });
-                Lampa.Controller.toggle('lampa_pet_panel');
-            }
-        }
-    
-        function close() {
-            if (!isOpen) return;
-            isOpen = false;
-            confirmResetPending = false;
-            if (backdropEl) {
-                var toRemove = backdropEl;
-                toRemove.classList.remove('lp-open');
-                setTimeout(function () {
-                    if (toRemove.parentNode) toRemove.parentNode.removeChild(toRemove);
-                }, 220);
-            }
-            backdropEl = null;
-            panelEl = null;
-            focusableNodes = [];
-    
-            try {
-                if (window.Lampa && Lampa.Controller && typeof Lampa.Controller.toggle === 'function') {
-                    Lampa.Controller.toggle(previousController || 'content');
-                }
-            } catch (e) {}
-        }
-    
-        return {
-            open: open,
-            close: close,
-            isOpen: function () { return isOpen; },
-            refresh: function () { if (isOpen) renderPanel(); }
-        };
+        return LampaPetHubComponent;
     }
     
 
@@ -2810,10 +2955,10 @@
     /* ==================== main.js ==================== */
 
     /* ==========================================================================
-       LAMPA PET v1.1.0 — Main Entry Point & Native Lampa Integration
+       LAMPA PET 2.0 — Main Entry Point, Native Lampa Menu Item & Event Wiring
        ========================================================================== */
     
-    var LP_VERSION = '1.1.0';
+    var LP_VERSION = '2.0.0';
     
     function lpInjectStyles(cssText) {
         if (document.getElementById('lampa-pet-styles')) return;
@@ -2824,84 +2969,101 @@
         document.head.appendChild(style);
     }
     
-    function lpRegisterSettingsApi(progression) {
-        if (!window.Lampa || !Lampa.SettingsApi || typeof Lampa.SettingsApi.addComponent !== 'function') {
-            return;
+    function lpOpenHubActivity() {
+        if (window.Lampa && Lampa.Activity && typeof Lampa.Activity.push === 'function') {
+            Lampa.Activity.push({
+                url: '',
+                title: 'Lampa Pet',
+                component: 'lampa_pet_hub',
+                page: 1
+            });
         }
+    }
     
+    /* Register native item "Lampa Pet" in Lampa's main sidebar menu */
+    function lpRegisterMenuItem() {
+        if (document.querySelector('[data-action="lampa_pet"]')) return;
+    
+        /* 1. Native Lampa.Menu.addButton API if available in Lampa 3.x */
+        try {
+            if (window.Lampa && Lampa.Menu && typeof Lampa.Menu.addButton === 'function') {
+                Lampa.Menu.addButton(lpBuildHeadIconSVG(), 'Lampa Pet', function () {
+                    lpOpenHubActivity();
+                });
+                return;
+            }
+        } catch (e) {}
+    
+        /* 2. Canonical Lampa 2.x/3.x sidebar .menu .menu__list injection */
+        try {
+            if (window.$) {
+                var $list = $('.menu .menu__list').eq(0);
+                if ($list && $list.length) {
+                    var $item = $('<li class="menu__item selector" data-action="lampa_pet">' +
+                        '<div class="menu__ico">' + lpBuildHeadIconSVG() + '</div>' +
+                        '<div class="menu__text">Lampa Pet</div>' +
+                    '</li>');
+                    $item.on('hover:enter', function () {
+                        lpOpenHubActivity();
+                    });
+                    $item.on('click', function () {
+                        lpOpenHubActivity();
+                    });
+                    $list.append($item);
+                    return;
+                }
+            }
+        } catch (e2) {}
+    
+        /* 3. Vanilla DOM fallback if jQuery is absent */
+        var listEl = document.querySelector('.menu .menu__list');
+        if (listEl) {
+            var li = document.createElement('li');
+            li.className = 'menu__item selector';
+            li.setAttribute('data-action', 'lampa_pet');
+            li.innerHTML = '<div class="menu__ico">' + lpBuildHeadIconSVG() + '</div><div class="menu__text">Lampa Pet</div>';
+            li.addEventListener('click', lpOpenHubActivity);
+            listEl.appendChild(li);
+        }
+    }
+    
+    function lpRegisterSettingsApi(progression) {
+        if (!window.Lampa || !Lampa.SettingsApi || typeof Lampa.SettingsApi.addComponent !== 'function') return;
         try {
             Lampa.SettingsApi.addComponent({
                 component: 'lampa_pet',
                 name: 'Lampa Pet',
                 icon: lpBuildHeadIconSVG()
             });
-    
             Lampa.SettingsApi.addParam({
                 component: 'lampa_pet',
                 param: { name: 'lp_enabled', type: 'trigger', default: progression.getSettings().enabled },
-                field: { name: 'Включить питомца', description: 'Отображать пиксельного кота на главной странице Lampa' },
+                field: { name: 'Включить питомца', description: 'Пиксельный котик живёт на интерфейсе Lampa' },
                 onChange: function (val) { progression.updateSetting('enabled', Boolean(val)); }
             });
-    
             Lampa.SettingsApi.addParam({
                 component: 'lampa_pet',
                 param: {
                     name: 'lp_size',
                     type: 'select',
-                    values: {
-                        auto: 'Авто (рост каждые 3 просмотра)',
-                        small: 'Маленький',
-                        medium: 'Средний',
-                        large: 'Макс. (как на фото)'
-                    },
+                    values: { auto: 'Авто (рост каждые 3 просмотра)', small: 'Маленький', medium: 'Средний', large: 'Макс. (как на фото)' },
                     default: progression.getSettings().size
                 },
-                field: { name: 'Размер питомца', description: 'По умолчанию котёнок маленький и растёт каждые 3 просмотра до максимума' },
+                field: { name: 'Размер питомца', description: 'По умолчанию котёнок растёт каждые 3 просмотра' },
                 onChange: function (val) { progression.updateSetting('size', val); }
             });
-    
             Lampa.SettingsApi.addParam({
                 component: 'lampa_pet',
-                param: {
-                    name: 'lp_speed',
-                    type: 'select',
-                    values: { slow: 'Спокойная', normal: 'Обычная', fast: 'Бодрая' },
-                    default: progression.getSettings().speed
-                },
-                field: { name: 'Скорость передвижения', description: 'Как быстро котик ходит по главной странице' },
-                onChange: function (val) { progression.updateSetting('speed', val); }
+                param: { name: 'lp_lowpower', type: 'trigger', default: progression.getSettings().lowPower },
+                field: { name: 'Режим слабых устройств', description: 'Уменьшает число эффектов и частоту действий на ТВ-приставках' },
+                onChange: function (val) { progression.updateSetting('lowPower', Boolean(val)); }
             });
-    
-            Lampa.SettingsApi.addParam({
-                component: 'lampa_pet',
-                param: { name: 'lp_poster_interact', type: 'trigger', default: progression.getSettings().posterInteract },
-                field: { name: 'Взаимодействие с постерами', description: 'Царапает постеры, спит на верхнем краю карточек, реагирует на пульт' },
-                onChange: function (val) { progression.updateSetting('posterInteract', Boolean(val)); }
-            });
-    
-            Lampa.SettingsApi.addParam({
-                component: 'lampa_pet',
-                param: { name: 'lp_random_actions', type: 'trigger', default: progression.getSettings().randomActions },
-                field: { name: 'Случайные действия', description: 'Автономные прогулки со следами лапок, игра с клубком, сон' },
-                onChange: function (val) { progression.updateSetting('randomActions', Boolean(val)); }
-            });
-    
             Lampa.SettingsApi.addParam({
                 component: 'lampa_pet',
                 param: { name: 'lp_health_mode', type: 'trigger', default: progression.getSettings().healthMode },
-                field: { name: 'Ослабление без фильмов (3 дня)', description: 'Если не смотреть фильмы более 3 дней, котёнок начинает умирать (оживает после просмотра)' },
+                field: { name: 'Ослабление без фильмов (3 дня)', description: 'Через 3 дня без просмотров котёнок слабеет (оживает после фильма)' },
                 onChange: function (val) { progression.updateSetting('healthMode', Boolean(val)); }
             });
-        } catch (e) {}
-    }
-    
-    function lpRegisterHeadIcon(onOpen) {
-        try {
-            if (window.Lampa && Lampa.Head && typeof Lampa.Head.addIcon === 'function') {
-                Lampa.Head.addIcon(lpBuildHeadIconSVG(), function () {
-                    onOpen();
-                });
-            }
         } catch (e) {}
     }
     
@@ -2917,19 +3079,15 @@
                     type: 'other',
                     version: LP_VERSION,
                     name: 'Lampa Pet',
-                    description: 'Пиксельный кот-компаньон на главной странице Lampa: растёт каждые 3 просмотра, царапает постеры, спит на карточках и скучает без кино.',
-                    component: 'lampa_pet'
+                    description: 'LAMPA PET 2.0 — живой пиксельный кот с 15 состояниями ИИ, эволюцией до 15 уровня и отдельным разделом в меню Lampa.',
+                    component: 'lampa_pet_hub'
                 };
-                if (Array.isArray(Lampa.Manifest.plugins)) {
-                    Lampa.Manifest.plugins.push(manifest);
-                } else if (!Lampa.Manifest.plugins) {
-                    Lampa.Manifest.plugins = manifest;
-                }
+                if (Array.isArray(Lampa.Manifest.plugins)) Lampa.Manifest.plugins.push(manifest);
+                else if (!Lampa.Manifest.plugins) Lampa.Manifest.plugins = manifest;
             }
         } catch (e) {}
     
         var behavior = null;
-        var panel = null;
     
         var progression = lpCreateProgressionManager({
             onProgress: function (res) {
@@ -2938,16 +3096,16 @@
                     lpShowLevelUpToast('Котёнок подрос!', res.growth.label + ' (' + Math.round(res.growth.scale * 100) + '% размера)', '🐾');
                     if (behavior) behavior.celebrate('Я подрос! ' + res.growth.label + '!');
                 } else if (res.leveledUp) {
+                    var rank = lpGetEvolutionRank(res.newLevel);
                     var itemHint = (res.unlockedItems && res.unlockedItems.length > 0)
                         ? ('Открыто: ' + res.unlockedItems[0].name)
-                        : 'Новый уровень компаньона!';
-                    lpShowLevelUpToast('Уровень ' + res.newLevel + '!', itemHint, '★ ' + res.newLevel);
+                        : ('Ранг: ' + rank.title);
+                    lpShowLevelUpToast('Уровень ' + res.newLevel + ' — ' + rank.title + '!', itemHint, '★ ' + res.newLevel);
                     if (behavior) behavior.celebrate('Мурр! Уровень ' + res.newLevel + '!');
                 } else if (res.unlockedAchievements && res.unlockedAchievements.length > 0) {
                     var ach = res.unlockedAchievements[0];
                     lpShowLevelUpToast('Достижение: ' + ach.title, ach.desc, '🏆');
                 }
-                if (panel) panel.refresh();
             },
             onRevive: function () {
                 lpShowLevelUpToast('Котик спасён!', 'Спасибо за просмотр — здоровье восстановлено на 100%!', '♥');
@@ -2955,14 +3113,9 @@
                     behavior.refreshAppearance();
                     behavior.celebrate('Мурр! Я снова полон сил!');
                 }
-                if (panel) panel.refresh();
             },
-            onAppearanceChange: function () {
-                if (behavior) behavior.refreshAppearance();
-            },
-            onSettingsChange: function () {
-                if (behavior) behavior.applySettings();
-            },
+            onAppearanceChange: function () { if (behavior) behavior.refreshAppearance(); },
+            onSettingsChange: function () { if (behavior) behavior.applySettings(); },
             onReset: function () {
                 if (behavior) {
                     behavior.refreshAppearance();
@@ -2971,11 +3124,13 @@
             }
         });
     
-        behavior = lpCreateBehaviorEngine(progression, function () {
-            if (panel) panel.open('overview');
-        });
+        behavior = lpCreateBehaviorEngine(progression);
     
-        panel = lpCreateUIPanel(progression, behavior);
+        /* Register native Lampa Component for the Menu Hub */
+        var HubComponent = lpCreateHubComponent(progression, behavior);
+        if (window.Lampa && Lampa.Component && typeof Lampa.Component.add === 'function') {
+            Lampa.Component.add('lampa_pet_hub', HubComponent);
+        }
     
         var tracker = lpCreateWatchTracker(progression, {
             onPlayerState: function (isPlaying) {
@@ -2985,41 +3140,58 @@
     
         behavior.mount();
         tracker.attachListeners();
+        lpRegisterMenuItem();
         lpRegisterSettingsApi(progression);
-        lpRegisterHeadIcon(function () {
-            panel.open('overview');
-        });
     
+        /* Wire Lampa UI events for contextual cat reactions across all sections */
         if (window.Lampa && Lampa.Listener && typeof Lampa.Listener.follow === 'function') {
             Lampa.Listener.follow('activity', function (e) {
                 if (!e) return;
                 if (e.type === 'start' || e.type === 'active' || e.type === 'backward' || e.type === 'destroy') {
                     setTimeout(function () {
                         behavior.evaluateVisibility();
-                        var act = (Lampa.Activity && typeof Lampa.Activity.active === 'function') ? Lampa.Activity.active() : null;
-                        if (act && act.component === 'main') {
+                        var ctx = behavior.detectUIContext();
+                        if (ctx === 'main') {
                             var cel = tracker.consumePendingCelebration();
-                            if (cel) {
-                                behavior.celebrate('С возвращением! Отличный просмотр!');
-                            } else {
-                                behavior.evaluateHealthBehavior();
-                            }
+                            if (cel) behavior.celebrate('С возвращением! Отличный просмотр!');
+                            else behavior.evaluateHealthBehavior();
+                        } else if (ctx !== 'hub') {
+                            behavior.reactToContextChange(ctx);
                         }
-                    }, 120);
+                    }, 140);
+                }
+            });
+    
+            Lampa.Listener.follow('settings', function (e) {
+                if (e && (e.type === 'open' || e.type === 'show')) {
+                    setTimeout(function () { behavior.reactToContextChange('settings'); }, 150);
+                }
+            });
+    
+            Lampa.Listener.follow('search', function (e) {
+                if (e && (e.type === 'open' || e.type === 'start')) {
+                    setTimeout(function () { behavior.reactToContextChange('search'); }, 150);
+                }
+            });
+    
+            Lampa.Listener.follow('menu', function (e) {
+                if (e && (e.type === 'open' || e.type === 'action')) {
+                    setTimeout(function () { behavior.reactToContextChange('menu'); }, 120);
                 }
             });
         }
     
         window.LampaPet = {
             version: LP_VERSION,
-            openPanel: function (tab) { panel.open(tab); },
-            closePanel: function () { panel.close(); },
+            openHub: lpOpenHubActivity,
             getState: function () { return progression.getState(); },
             getSettings: function () { return progression.getSettings(); },
             getGrowth: function () { return progression.getGrowth(); },
+            getRank: function () { return progression.getRank(); },
             getHealth: function () { return progression.getHealth(); },
             scratchPoster: function () { return behavior.scratchPoster(null); },
             sleepOnPoster: function () { return behavior.sleepOnPoster(null); },
+            triggerRareEvent: function () { return behavior.triggerRareEvent(); },
             registerWardrobeItem: function (item) {
                 if (item && item.id && item.category && item.svg && !lpGetWardrobeItem(item.id)) {
                     LP_WARDROBE_CATALOG.push(item);
@@ -3031,8 +3203,7 @@
             _internal: {
                 progression: progression,
                 tracker: tracker,
-                behavior: behavior,
-                panel: panel
+                behavior: behavior
             }
         };
     }
