@@ -1,2809 +1,11059 @@
-/*!
- * LAMPA PET v1.0.0 — Living Virtual Companion for Lampa
- * Standalone ES5 Plugin (Zero External Dependencies)
- * Compatible with Android TV, Smart TV (Tizen/WebOS), TV Boxes & Browsers
- * Built from modular src/ sources via build.js
- */
+/* Lampa Pet plugin v1.0.0 | https://github.com/<your-account>/lampa-pet */
 (function () {
-    'use strict';
 
-    var LP_EMBEDDED_CSS = "/* ==========================================================================\n   LAMPA PET 3.0 — Enhanced 16-Bit Pixel Styles, Laser Dot, Evolution Mini-Cards\n   ========================================================================== */\n\n.lp-stage {\n    position: fixed; left: 0; top: 0; width: 100%; height: 100%;\n    pointer-events: none !important; z-index: 42; overflow: hidden;\n    -webkit-transform: translateZ(0); transform: translateZ(0);\n}\n.lp-stage.lp-hidden { display: none !important; }\n.lp-stage.lp-paused * { -webkit-animation-play-state: paused !important; animation-play-state: paused !important; }\n\n.lp-pet {\n    position: absolute; left: 0; top: 0; width: 154px; height: 135px;\n    pointer-events: none !important; user-select: none; -webkit-user-select: none;\n    will-change: transform; -webkit-transition: opacity 0.35s ease; transition: opacity 0.35s ease;\n}\n.lp-pet.lp-hiding { opacity: 0.72; }\n.lp-pet-inner {\n    position: relative; width: 100%; height: 100%;\n    -webkit-transform-origin: 50% 92%; transform-origin: 50% 92%;\n    -webkit-transition: -webkit-transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);\n    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);\n}\n.lp-pet.lp-dir-right .lp-pet-flip { -webkit-transform: scaleX(-1); transform: scaleX(-1); }\n.lp-pet-flip { width: 100%; height: 100%; -webkit-transition: -webkit-transform 0.2s ease; transition: transform 0.2s ease; }\n.lp-pet-svg {\n    width: 100%; height: 100%; display: block; overflow: visible;\n    image-rendering: pixelated; image-rendering: crisp-edges;\n    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.58));\n}\n\n.lp-pet.lp-health-lonely .lp-pet-svg { filter: saturate(0.74) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55)); }\n.lp-pet.lp-health-dying .lp-pet-svg {\n    filter: saturate(0.32) brightness(0.88) drop-shadow(0 0 12px rgba(255, 71, 87, 0.55));\n    -webkit-animation: lp-shiver 0.5s ease-in-out infinite; animation: lp-shiver 0.5s ease-in-out infinite;\n}\n.lp-pet.lp-health-dead .lp-pet-svg { opacity: 0.6; filter: grayscale(0.92) brightness(1.12) drop-shadow(0 0 14px rgba(130, 220, 255, 0.5)); }\n@-webkit-keyframes lp-shiver { 0%, 100% { -webkit-transform: translateX(0); } 25% { -webkit-transform: translateX(-1.5px); } 75% { -webkit-transform: translateX(1.5px); } }\n@keyframes lp-shiver { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1.5px); } 75% { transform: translateX(1.5px); } }\n\n/* Laser Dot & Decorative Butterfly */\n.lp-laser-dot {\n    position: fixed; width: 12px; height: 12px; border-radius: 50%;\n    background: #ff2e4c; box-shadow: 0 0 10px 4px rgba(255, 46, 76, 0.85);\n    pointer-events: none; z-index: 43;\n    -webkit-animation: lp-laser-pulse 0.4s ease-in-out infinite; animation: lp-laser-pulse 0.4s ease-in-out infinite;\n}\n@-webkit-keyframes lp-laser-pulse { 0%, 100% { -webkit-transform: scale(1); } 50% { -webkit-transform: scale(1.3); } }\n@keyframes lp-laser-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }\n\n.lp-butterfly {\n    position: fixed; width: 28px; height: 24px; pointer-events: none; z-index: 43;\n    -webkit-animation: lp-flutter 0.35s ease-in-out infinite; animation: lp-flutter 0.35s ease-in-out infinite;\n}\n.lp-butterfly svg { width: 100%; height: 100%; display: block; }\n@-webkit-keyframes lp-flutter { 0%, 100% { -webkit-transform: translateY(0) scaleY(1); } 50% { -webkit-transform: translateY(-4px) scaleY(0.75); } }\n@keyframes lp-flutter { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-4px) scaleY(0.75); } }\n\n.lp-pawprint {\n    position: fixed; width: 20px; height: 17px; pointer-events: none; z-index: 41;\n    -webkit-animation: lp-paw-fade 3.2s ease-out forwards; animation: lp-paw-fade 3.2s ease-out forwards;\n}\n.lp-pawprint svg { width: 100%; height: 100%; display: block; }\n@-webkit-keyframes lp-paw-fade { 0% { opacity: 0.85; } 70% { opacity: 0.5; } 100% { opacity: 0; } }\n@keyframes lp-paw-fade { 0% { opacity: 0.85; } 70% { opacity: 0.5; } 100% { opacity: 0; } }\n\n.lp-scratch-fx {\n    position: fixed; width: 74px; height: 74px; pointer-events: none; z-index: 43;\n    -webkit-animation: lp-scratch-pop 4.2s ease-out forwards; animation: lp-scratch-pop 4.2s ease-out forwards;\n}\n.lp-scratch-fx svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.75)); }\n@-webkit-keyframes lp-scratch-pop { 0% { opacity: 0; -webkit-transform: scale(0.45); } 12% { opacity: 1; -webkit-transform: scale(1.06); } 80% { opacity: 0.85; } 100% { opacity: 0; -webkit-transform: scale(0.95); } }\n@keyframes lp-scratch-pop { 0% { opacity: 0; transform: scale(0.45); } 12% { opacity: 1; transform: scale(1.06); } 80% { opacity: 0.85; } 100% { opacity: 0; transform: scale(0.95); } }\n\n.lp-bubble {\n    position: absolute; left: 50%; bottom: 98%;\n    -webkit-transform: translateX(-50%) translateY(8px) scale(0.85); transform: translateX(-50%) translateY(8px) scale(0.85);\n    background: rgba(16, 18, 28, 0.95); border: 1px solid rgba(165, 94, 234, 0.6); color: #f6f7fb;\n    font-size: 12px; font-weight: 600; line-height: 1.3; padding: 5px 11px; border-radius: 10px;\n    white-space: nowrap; max-width: 245px; overflow: hidden; text-overflow: ellipsis;\n    opacity: 0; pointer-events: none; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);\n    -webkit-transition: opacity 0.25s ease, -webkit-transform 0.25s ease; transition: opacity 0.25s ease, transform 0.25s ease;\n}\n.lp-bubble.lp-bubble-show { opacity: 1; -webkit-transform: translateX(-50%) translateY(0) scale(1); transform: translateX(-50%) translateY(0) scale(1); }\n\n.lp-fx-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }\n.lp-fx-item {\n    position: absolute; left: 60%; top: 4%;\n    font-family: monospace, sans-serif; font-size: 15px; font-weight: 900; color: #ffffff;\n    text-shadow: 2px 2px 0 #10121a, -1px -1px 0 #10121a;\n    opacity: 0; -webkit-animation: lp-fx-float 1.85s ease-out forwards; animation: lp-fx-float 1.85s ease-out forwards;\n}\n@-webkit-keyframes lp-fx-float { 0% { opacity: 0; -webkit-transform: translate(-50%, 6px) scale(0.75); } 20% { opacity: 1; } 100% { opacity: 0; -webkit-transform: translate(-30%, -36px) scale(1.2); } }\n@keyframes lp-fx-float { 0% { opacity: 0; transform: translate(-50%, 6px) scale(0.75); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-30%, -36px) scale(1.2); } }\n\n/* SVG Part Keyframes */\n.lp-pet-svg .lp-body-group,\n.lp-pet-svg .lp-sleep-group { -webkit-transform-origin: 64px 92px; transform-origin: 64px 92px; -webkit-animation: lp-breathe 3.2s ease-in-out infinite; animation: lp-breathe 3.2s ease-in-out infinite; }\n.lp-pet-svg .lp-head-group { -webkit-transform-origin: 37px 62px; transform-origin: 37px 62px; }\n.lp-pet-svg .lp-tail { -webkit-transform-origin: 96px 72px; transform-origin: 96px 72px; -webkit-animation: lp-tail-sway 2.6s ease-in-out infinite; animation: lp-tail-sway 2.6s ease-in-out infinite; }\n.lp-pet-svg .lp-hanging-tail { -webkit-transform-origin: 24px 60px; transform-origin: 24px 60px; -webkit-animation: lp-hang-sway 3.6s ease-in-out infinite; animation: lp-hang-sway 3.6s ease-in-out infinite; }\n.lp-pet-svg .lp-eyes-open { -webkit-transform-origin: 36px 59px; transform-origin: 36px 59px; -webkit-animation: lp-blink 4.6s ease-in-out infinite; animation: lp-blink 4.6s ease-in-out infinite; }\n.lp-pet-svg .lp-eyes-closed, .lp-pet-svg .lp-eyes-happy, .lp-pet-svg .lp-eyes-wide { opacity: 0; }\n\n@-webkit-keyframes lp-breathe { 0%, 100% { -webkit-transform: translateY(0) scaleY(1); } 50% { -webkit-transform: translateY(-1.5px) scaleY(1.018); } }\n@keyframes lp-breathe { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-1.5px) scaleY(1.018); } }\n@-webkit-keyframes lp-tail-sway { 0%, 100% { -webkit-transform: rotate(-5deg); } 50% { -webkit-transform: rotate(8deg); } }\n@keyframes lp-tail-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(8deg); } }\n@-webkit-keyframes lp-hang-sway { 0%, 100% { -webkit-transform: rotate(-4deg); } 50% { -webkit-transform: rotate(5deg); } }\n@keyframes lp-hang-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }\n@-webkit-keyframes lp-blink { 0%, 93%, 100% { -webkit-transform: scaleY(1); } 96% { -webkit-transform: scaleY(0.1); } }\n@keyframes lp-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }\n\n.lp-pet.lp-state-walking .lp-body-group, .lp-pet.lp-state-exploring .lp-body-group { -webkit-animation: lp-walk-bob 0.42s ease-in-out infinite; animation: lp-walk-bob 0.42s ease-in-out infinite; }\n.lp-pet.lp-state-walking .lp-paw-left, .lp-pet.lp-state-exploring .lp-paw-left { -webkit-animation: lp-paw-a 0.42s ease-in-out infinite; animation: lp-paw-a 0.42s ease-in-out infinite; }\n.lp-pet.lp-state-walking .lp-paw-right, .lp-pet.lp-state-exploring .lp-paw-right { -webkit-animation: lp-paw-b 0.42s ease-in-out infinite; animation: lp-paw-b 0.42s ease-in-out infinite; }\n.lp-pet.lp-state-running .lp-body-group { -webkit-animation: lp-run-bob 0.24s ease-in-out infinite; animation: lp-run-bob 0.24s ease-in-out infinite; }\n.lp-pet.lp-state-running .lp-paw-left { -webkit-animation: lp-paw-a 0.24s ease-in-out infinite; animation: lp-paw-a 0.24s ease-in-out infinite; }\n.lp-pet.lp-state-running .lp-paw-right { -webkit-animation: lp-paw-b 0.24s ease-in-out infinite; animation: lp-paw-b 0.24s ease-in-out infinite; }\n@-webkit-keyframes lp-walk-bob { 0%, 100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-3px); } }\n@keyframes lp-walk-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }\n@-webkit-keyframes lp-run-bob { 0%, 100% { -webkit-transform: translateY(0) rotate(-3deg); } 50% { -webkit-transform: translateY(-6px) rotate(3deg); } }\n@keyframes lp-run-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }\n@-webkit-keyframes lp-paw-a { 0%, 100% { -webkit-transform: translateX(0); } 50% { -webkit-transform: translateX(-5px) translateY(-2px); } }\n@keyframes lp-paw-a { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-5px) translateY(-2px); } }\n@-webkit-keyframes lp-paw-b { 0%, 100% { -webkit-transform: translateX(-5px) translateY(-2px); } 50% { -webkit-transform: translateX(0); } }\n@keyframes lp-paw-b { 0%, 100% { transform: translateX(-5px) translateY(-2px); } 50% { transform: translateX(0); } }\n\n.lp-pet.lp-state-jumping .lp-body-group, .lp-pet.lp-state-climbing .lp-body-group { -webkit-animation: lp-jump 0.65s ease-in-out infinite; animation: lp-jump 0.65s ease-in-out infinite; }\n@-webkit-keyframes lp-jump { 0%, 100% { -webkit-transform: translateY(0); } 45% { -webkit-transform: translateY(-22px) rotate(-4deg); } }\n@keyframes lp-jump { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-22px) rotate(-4deg); } }\n\n.lp-pet.lp-state-playing .lp-paw-right { -webkit-animation: lp-paw-swipe 0.36s ease-in-out infinite; animation: lp-paw-swipe 0.36s ease-in-out infinite; }\n.lp-pet.lp-state-playing .lp-yarn-ball { -webkit-animation: lp-yarn-roll 0.72s ease-in-out infinite; animation: lp-yarn-roll 0.72s ease-in-out infinite; }\n.lp-pet.lp-sub-chase_tail .lp-body-group { -webkit-animation: lp-spin-chase 0.55s ease-in-out infinite; animation: lp-spin-chase 0.55s ease-in-out infinite; }\n@-webkit-keyframes lp-paw-swipe { 0%, 100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-10px) translateX(-5px); } }\n@keyframes lp-paw-swipe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px) translateX(-5px); } }\n@-webkit-keyframes lp-yarn-roll { 0%, 100% { -webkit-transform: translateX(0); } 50% { -webkit-transform: translateX(-7px); } }\n@keyframes lp-yarn-roll { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-7px); } }\n@-webkit-keyframes lp-spin-chase { 0%, 100% { -webkit-transform: scaleX(1) translateY(0); } 50% { -webkit-transform: scaleX(-1) translateY(-6px); } }\n@keyframes lp-spin-chase { 0%, 100% { transform: scaleX(1) translateY(0); } 50% { transform: scaleX(-1) translateY(-6px); } }\n\n.lp-pet.lp-sub-groom .lp-paw-right { -webkit-animation: lp-groom-paw 0.7s ease-in-out infinite; animation: lp-groom-paw 0.7s ease-in-out infinite; }\n.lp-pet.lp-sub-groom .lp-eyes-open { opacity: 0; }\n.lp-pet.lp-sub-groom .lp-eyes-closed { opacity: 1; }\n@-webkit-keyframes lp-groom-paw { 0%, 100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-18px) translateX(-2px); } }\n@keyframes lp-groom-paw { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-18px) translateX(-2px); } }\n\n.lp-pet.lp-sub-scratch .lp-body-group { -webkit-animation: lp-scratch-swipe 0.3s ease-in-out infinite; animation: lp-scratch-swipe 0.3s ease-in-out infinite; }\n.lp-pet.lp-sub-scratch .lp-paw-right { -webkit-animation: lp-paw-swipe 0.3s ease-in-out infinite; animation: lp-paw-swipe 0.3s ease-in-out infinite; }\n@-webkit-keyframes lp-scratch-swipe { 0%, 100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-6px) rotate(6deg); } }\n@keyframes lp-scratch-swipe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px) rotate(6deg); } }\n\n.lp-pet.lp-state-scared .lp-eyes-open { opacity: 0; }\n.lp-pet.lp-state-scared .lp-eyes-wide { opacity: 1; }\n.lp-pet.lp-state-scared .lp-body-group { -webkit-animation: lp-scared-hop 0.45s ease-out infinite; animation: lp-scared-hop 0.45s ease-out infinite; }\n@-webkit-keyframes lp-scared-hop { 0%, 100% { -webkit-transform: translateY(0) scaleY(1); } 30% { -webkit-transform: translateY(-16px) scaleY(1.08); } 60% { -webkit-transform: translateX(-4px); } }\n@keyframes lp-scared-hop { 0%, 100% { transform: translateY(0) scaleY(1); } 30% { transform: translateY(-16px) scaleY(1.08); } 60% { transform: translateX(-4px); } }\n\n.lp-pet.lp-state-celebrating .lp-eyes-open, .lp-pet.lp-sub-wave .lp-eyes-open { opacity: 0; }\n.lp-pet.lp-state-celebrating .lp-eyes-happy, .lp-pet.lp-sub-wave .lp-eyes-happy { opacity: 1; }\n.lp-pet.lp-state-celebrating .lp-body-group { -webkit-animation: lp-happy-bounce 0.55s ease-in-out infinite; animation: lp-happy-bounce 0.55s ease-in-out infinite; }\n.lp-pet.lp-sub-wave .lp-paw-right { -webkit-animation: lp-paw-swipe 0.5s ease-in-out infinite; animation: lp-paw-swipe 0.5s ease-in-out infinite; }\n@-webkit-keyframes lp-happy-bounce { 0%, 100% { -webkit-transform: translateY(0) rotate(-3deg); } 50% { -webkit-transform: translateY(-12px) rotate(3deg); } }\n@keyframes lp-happy-bounce { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-12px) rotate(3deg); } }\n\n.lp-pet.lp-state-curious .lp-head-group, .lp-pet.lp-state-reacting .lp-head-group { -webkit-transform: rotate(-8deg); transform: rotate(-8deg); }\n.lp-pet.lp-state-sleeping .lp-eyes-open { opacity: 0; -webkit-animation: none; animation: none; }\n.lp-pet.lp-state-sleeping .lp-eyes-closed { opacity: 1; }\n\n/* Toast */\n.lp-levelup-toast {\n    position: fixed; right: 28px; top: 76px; z-index: 95;\n    display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 16px;\n    background: linear-gradient(135deg, rgba(24, 22, 42, 0.96), rgba(44, 24, 54, 0.96));\n    border: 1px solid rgba(165, 94, 234, 0.65); box-shadow: 0 18px 42px rgba(0,0,0,0.68);\n    color: #fff; max-width: 390px; pointer-events: none; opacity: 0;\n    -webkit-transform: translateY(-16px) scale(0.94); transform: translateY(-16px) scale(0.94);\n    -webkit-transition: opacity 0.35s ease, -webkit-transform 0.35s ease; transition: opacity 0.35s ease, transform 0.35s ease;\n}\n.lp-levelup-toast.lp-toast-show { opacity: 1; -webkit-transform: translateY(0) scale(1); transform: translateY(0) scale(1); }\n.lp-toast-badge {\n    width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #a55eea, #ff4757);\n    display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: #fff; flex-shrink: 0;\n}\n.lp-toast-title { font-size: 15px; font-weight: 700; color: #ffd166; margin-bottom: 2px; }\n.lp-toast-desc { font-size: 13px; color: rgba(255,255,255,0.88); line-height: 1.35; }\n\n/* Native Lampa Menu Component Hub */\n.lp-hub { width: 100%; min-height: 100%; padding: 18px 28px 48px; box-sizing: border-box; color: #f3f5fa; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n.lp-hub-top {\n    display: flex; align-items: center; gap: 20px; padding: 18px 22px; border-radius: 18px;\n    background: linear-gradient(135deg, rgba(38, 28, 64, 0.94), rgba(16, 18, 28, 0.96));\n    border: 1px solid rgba(165, 94, 234, 0.4); margin-bottom: 18px; flex-wrap: wrap;\n}\n.lp-hub-avatar {\n    width: 118px; height: 104px; border-radius: 16px;\n    background: radial-gradient(circle at 50% 45%, rgba(165, 94, 234, 0.28), rgba(14, 16, 24, 0.96));\n    border: 1px solid rgba(165, 94, 234, 0.45); display: flex; align-items: center; justify-content: center; flex-shrink: 0;\n}\n.lp-hub-avatar svg { width: 102px; height: 90px; }\n.lp-hub-info { flex: 1; min-width: 220px; }\n.lp-hub-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }\n.lp-hub-name { font-size: 24px; font-weight: 800; color: #ffffff; }\n.lp-lvl-pill { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: linear-gradient(135deg, #a55eea, #ff4757); color: #ffffff; }\n.lp-stage-pill { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); color: #ffd166; }\n.lp-hub-sub { font-size: 13px; color: rgba(255, 255, 255, 0.72); margin-bottom: 10px; }\n\n.lp-bar-row { display: flex; gap: 16px; flex-wrap: wrap; }\n.lp-bar-col { flex: 1; min-width: 180px; }\n.lp-xp-bar-wrap { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; margin-bottom: 4px; }\n.lp-xp-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #a55eea, #70e4ff); }\n.lp-hp-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2ed573, #7bed9f); }\n.lp-hp-bar-fill.lp-hp-warn { background: linear-gradient(90deg, #ffa502, #ffd166); }\n.lp-hp-bar-fill.lp-hp-crit { background: linear-gradient(90deg, #ff4757, #ff6b81); }\n.lp-xp-label { font-size: 12px; color: rgba(255,255,255,0.68); display: flex; justify-content: space-between; }\n\n.lp-hub-tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }\n.lp-tab-btn { padding: 10px 16px; font-size: 14px; font-weight: 700; border-radius: 12px; background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.78); cursor: pointer; border: 2px solid transparent; }\n.lp-tab-btn.lp-active { background: rgba(165, 94, 234, 0.24); color: #ffffff; border-color: rgba(165, 94, 234, 0.65); }\n\n.lp-focusable.focus, .lp-focusable:hover {\n    background: rgba(255, 255, 255, 0.16) !important; border-color: #ffd166 !important; color: #ffffff !important;\n    box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.35); outline: none;\n}\n\n.lp-grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-bottom: 16px; }\n.lp-grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; margin-bottom: 16px; }\n\n.lp-card-btn {\n    padding: 13px 15px; border-radius: 13px; background: rgba(255, 255, 255, 0.055);\n    border: 2px solid rgba(255, 255, 255, 0.08); color: #f3f5fa; cursor: pointer;\n    display: flex; align-items: center; justify-content: space-between; gap: 10px;\n}\n.lp-card-btn.lp-equipped { background: rgba(165, 94, 234, 0.18); border-color: rgba(165, 94, 234, 0.55); }\n.lp-card-btn.lp-locked { opacity: 0.52; }\n.lp-card-btn.lp-danger { background: rgba(255, 71, 87, 0.14); border-color: rgba(255, 71, 87, 0.35); color: #ff9b9b; }\n\n.lp-item-name { font-size: 14px; font-weight: 700; color: #ffffff; }\n.lp-item-sub { font-size: 12px; color: rgba(255, 255, 255, 0.64); margin-top: 3px; }\n.lp-item-tag { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 8px; background: rgba(255,255,255,0.09); color: #ffd166; flex-shrink: 0; }\n\n.lp-cat-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }\n.lp-cat-pill { padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(255, 255, 255, 0.06); border: 2px solid rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.8); cursor: pointer; }\n.lp-cat-pill.lp-active { background: rgba(165, 94, 234, 0.28); border-color: #a55eea; color: #ffffff; }\n\n.lp-section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px; color: rgba(255,255,255,0.52); margin: 14px 0 9px; font-weight: 700; }\n.lp-stat-box { padding: 13px 15px; border-radius: 13px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); }\n.lp-stat-val { font-size: 20px; font-weight: 800; color: #ffd166; }\n.lp-stat-lbl { font-size: 12px; color: rgba(255, 255, 255, 0.65); margin-top: 3px; }\n.lp-history-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); margin-bottom: 6px; font-size: 13px; }\n.lp-history-xp { color: #7bed9f; font-weight: 700; margin-left: 10px; }\n\n/* Evolution Collection Cards with Live Pixel Mini-Sprite */\n.lp-evo-card {\n    padding: 12px 10px; border-radius: 14px; text-align: center;\n    background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.09);\n}\n.lp-evo-card.lp-unlocked { border-color: rgba(165, 94, 234, 0.58); background: linear-gradient(180deg, rgba(165, 94, 234, 0.16), rgba(20, 22, 34, 0.85)); }\n.lp-evo-card.lp-locked { opacity: 0.44; filter: grayscale(0.6); }\n.lp-evo-sprite { width: 76px; height: 66px; margin: 0 auto 6px; }\n.lp-evo-sprite svg { width: 100%; height: 100%; }\n.lp-evo-lvl { font-size: 11px; font-weight: 800; color: #ffd166; margin-bottom: 2px; }\n.lp-evo-title { font-size: 14px; font-weight: 700; color: #ffffff; margin-bottom: 2px; }\n.lp-evo-desc { font-size: 11px; color: rgba(255, 255, 255, 0.66); }\n";
+  var LAMPA_PET_VERSION = "1.0.0";
 
-    /* ==================== wardrobe.js ==================== */
+  var css = "/* ===== Слой питомца ===== */\n.lpet-layer {\n  position: fixed;\n  left: 0;\n  top: 0;\n  width: 100%;\n  height: 100%;\n  pointer-events: none;\n  z-index: 18; /* над контентом (10) и шапкой (15), под настройками (20), модалками (50), плеером (50) */\n  overflow: hidden;\n}\n.lpet-layer--trailer { z-index: 52; } /* «смотрим трейлер вместе» — над плеером */\n.lpet-fx-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }\n.lpet-actor {\n  position: absolute;\n  left: 0;\n  top: 0;\n  will-change: transform;\n  pointer-events: none;\n}\n.lpet-actor--pointer .lpet-actor__canvas { pointer-events: auto; cursor: pointer; }\n.lpet-actor__inner { transform-origin: 47.9% 100%; -webkit-transform-origin: 47.9% 100%; }\n.lpet-actor__canvas {\n  display: block;\n  image-rendering: pixelated;\n  image-rendering: -moz-crisp-edges;\n  image-rendering: crisp-edges;\n  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.25));\n}\n.lpet-actor--glow .lpet-actor__canvas { animation: lpetGlow 0.35s ease-in-out infinite alternate; -webkit-animation: lpetGlow 0.35s ease-in-out infinite alternate; }\n@keyframes lpetGlow { from { filter: brightness(1) drop-shadow(0 0 2px #fff6b0); } to { filter: brightness(1.6) drop-shadow(0 0 14px #ffe066); } }\n@-webkit-keyframes lpetGlow { from { -webkit-filter: brightness(1); } to { -webkit-filter: brightness(1.6); } }\n\n/* ===== Эффекты ===== */\n.lpet-fx { position: absolute; image-rendering: pixelated; pointer-events: none; }\n.lpet-fx--float { animation: lpetFloat 1.6s ease-out forwards; -webkit-animation: lpetFloat 1.6s ease-out forwards; }\n.lpet-fx--zzz { animation: lpetZzz 2.2s ease-out forwards; -webkit-animation: lpetZzz 2.2s ease-out forwards; }\n.lpet-fx--drop { animation: lpetDrop 0.9s ease-in forwards; -webkit-animation: lpetDrop 0.9s ease-in forwards; }\n.lpet-fx--flash { animation: lpetFlash 0.35s ease-out forwards; -webkit-animation: lpetFlash 0.35s ease-out forwards; }\n.lpet-fx--orbit { animation: lpetOrbit 1.6s linear forwards; -webkit-animation: lpetOrbit 1.6s linear forwards; }\n.lpet-fx--hover { animation: lpetHover 4.2s ease-in-out forwards; -webkit-animation: lpetHover 4.2s ease-in-out forwards; }\n.lpet-fx--prop { animation: lpetPropIn 0.25s ease-out; -webkit-animation: lpetPropIn 0.25s ease-out; }\n.lpet-loot { animation: lpetLoot 2.6s ease-out forwards; -webkit-animation: lpetLoot 2.6s ease-out forwards; }\n.lpet-drop { animation: lpetPropIn 0.3s ease-out, lpetFadeLate 3.5s linear forwards; }\n.lpet-portal { animation: lpetPortal 0.6s linear infinite; -webkit-animation: lpetPortal 0.6s linear infinite; }\n.lpet-laser { animation: lpetBlink 0.3s steps(2) infinite; }\n@keyframes lpetFloat { 0% { transform: translate(0, 0) scale(0.6); opacity: 0; } 15% { opacity: 1; transform: translate(0, -8px) scale(1); } 100% { transform: translate(6px, -70px) scale(1); opacity: 0; } }\n@-webkit-keyframes lpetFloat { 0% { -webkit-transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 100% { -webkit-transform: translate(6px, -70px); opacity: 0; } }\n@keyframes lpetZzz { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(28px, -60px) scale(1.2); opacity: 0; } }\n@-webkit-keyframes lpetZzz { 0% { -webkit-transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; } 100% { -webkit-transform: translate(28px, -60px); opacity: 0; } }\n@keyframes lpetDrop { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(0, 30px); opacity: 0; } }\n@-webkit-keyframes lpetDrop { 0% { -webkit-transform: translate(0, 0); opacity: 1; } 100% { -webkit-transform: translate(0, 30px); opacity: 0; } }\n@keyframes lpetFlash { 0% { transform: scale(0.4); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }\n@-webkit-keyframes lpetFlash { 0% { -webkit-transform: scale(0.4); opacity: 1; } 100% { -webkit-transform: scale(1.6); opacity: 0; } }\n@keyframes lpetOrbit { 0% { transform: rotate(0deg) translate(18px) rotate(0deg); opacity: 1; } 100% { transform: rotate(720deg) translate(18px) rotate(-720deg); opacity: 0; } }\n@-webkit-keyframes lpetOrbit { 0% { -webkit-transform: rotate(0deg) translate(18px); opacity: 1; } 100% { -webkit-transform: rotate(720deg) translate(18px); opacity: 0; } }\n@keyframes lpetHover { 0%, 100% { transform: translate(0, 0); opacity: 0.9; } 50% { transform: translate(6px, -4px); } 95% { opacity: 0.9; } 100% { opacity: 0; } }\n@-webkit-keyframes lpetHover { 0%, 100% { -webkit-transform: translate(0, 0); } 50% { -webkit-transform: translate(6px, -4px); } }\n@keyframes lpetPropIn { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }\n@-webkit-keyframes lpetPropIn { 0% { -webkit-transform: scale(0); } 100% { -webkit-transform: scale(1); } }\n@keyframes lpetLoot { 0% { transform: translate(0, 20px) scale(0); opacity: 0; } 15% { transform: translate(0, 0) scale(1.2); opacity: 1; } 25% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: translate(0, -20px); opacity: 0; } }\n@-webkit-keyframes lpetLoot { 0% { -webkit-transform: scale(0); opacity: 0; } 15% { -webkit-transform: scale(1.2); opacity: 1; } 100% { -webkit-transform: translate(0, -20px); opacity: 0; } }\n@keyframes lpetFadeLate { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }\n@keyframes lpetPortal { 0% { transform: rotate(0deg) scale(1, 1.25); } 100% { transform: rotate(360deg) scale(1, 1.25); } }\n@-webkit-keyframes lpetPortal { 0% { -webkit-transform: rotate(0deg); } 100% { -webkit-transform: rotate(360deg); } }\n@keyframes lpetBlink { 0% { opacity: 1; } 100% { opacity: 0.4; } }\n\n.lpet-bubble {\n  position: absolute;\n  transform: translate(-50%, -100%);\n  -webkit-transform: translate(-50%, -100%);\n  background: #fffdf6;\n  border: 3px solid #1d1a26;\n  padding: 4px 6px;\n  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);\n  animation: lpetPropIn 0.2s ease-out;\n  image-rendering: pixelated;\n  line-height: 0;\n}\n.lpet-bubble:after {\n  content: '';\n  position: absolute;\n  left: 50%;\n  bottom: -9px;\n  margin-left: -4px;\n  border: 4px solid transparent;\n  border-top-color: #1d1a26;\n  border-width: 6px 4px 0 4px;\n}\n.lpet-bubble img { image-rendering: pixelated; }\n.lpet-label {\n  position: absolute;\n  transform: translate(-50%, -100%);\n  -webkit-transform: translate(-50%, -100%);\n  white-space: nowrap;\n  font: bold 1.05em/1.2 sans-serif;\n  color: #fff;\n  background: rgba(29, 26, 38, 0.88);\n  border: 2px solid #ffd23d;\n  border-radius: 0.4em;\n  padding: 0.2em 0.6em;\n  text-shadow: 0 2px 0 #000;\n  animation: lpetLabel 2.6s ease-out forwards;\n  -webkit-animation: lpetLabel 2.6s ease-out forwards;\n}\n.lpet-label--big { font-size: 1.4em; border-color: #ff6fae; }\n.lpet-label--food { border-color: #ff9f43; }\n.lpet-label--loot { font-size: 0.9em; border-color: #4fa3ff; }\n@keyframes lpetLabel { 0% { opacity: 0; margin-top: 10px; } 10% { opacity: 1; margin-top: 0; } 85% { opacity: 1; } 100% { opacity: 0; margin-top: -16px; } }\n@-webkit-keyframes lpetLabel { 0% { opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }\n\n/* Взаимодействие с интерфейсом Lampa — только кратковременные визуальные эффекты */\n.lpet-scratch {\n  position: absolute;\n  z-index: 3;\n  width: 26%;\n  height: auto;\n  pointer-events: none;\n  image-rendering: pixelated;\n  opacity: 0.85;\n  transition: opacity 3s;\n}\n.lpet-scratch--fade { opacity: 0; }\n.lpet-wobble { animation: lpetWobble 0.7s ease-in-out; -webkit-animation: lpetWobble 0.7s ease-in-out; display: inline-block; }\n@keyframes lpetWobble { 0%, 100% { transform: rotate(0deg); } 20% { transform: rotate(-3deg) translateY(-3px); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-2deg) translateY(-2px); } 80% { transform: rotate(1deg); } }\n@-webkit-keyframes lpetWobble { 0%, 100% { -webkit-transform: rotate(0deg); } 30% { -webkit-transform: rotate(-3deg); } 60% { -webkit-transform: rotate(3deg); } }\n.lpet-nudge-r { animation: lpetNudgeR 0.7s ease-out; -webkit-animation: lpetNudgeR 0.7s ease-out; }\n.lpet-nudge-l { animation: lpetNudgeL 0.7s ease-out; -webkit-animation: lpetNudgeL 0.7s ease-out; }\n@keyframes lpetNudgeR { 0%, 100% { margin-left: 0; } 30% { margin-left: 14px; } 60% { margin-left: 6px; } }\n@keyframes lpetNudgeL { 0%, 100% { margin-left: 0; } 30% { margin-left: -14px; } 60% { margin-left: -6px; } }\n@-webkit-keyframes lpetNudgeR { 0%, 100% { margin-left: 0; } 30% { margin-left: 14px; } }\n@-webkit-keyframes lpetNudgeL { 0%, 100% { margin-left: 0; } 30% { margin-left: -14px; } }\n.lpet-hit { animation: lpetHit 0.3s ease-out; -webkit-animation: lpetHit 0.3s ease-out; }\n@keyframes lpetHit { 0%, 100% { filter: none; } 30% { filter: brightness(1.8) saturate(0.4); } }\n@-webkit-keyframes lpetHit { 0%, 100% { -webkit-filter: none; } 30% { -webkit-filter: brightness(1.8); } }\n.lpet-zap { animation: lpetZap 0.5s ease-out; -webkit-animation: lpetZap 0.5s ease-out; }\n@keyframes lpetZap { 0%, 100% { filter: none; } 30% { filter: hue-rotate(120deg) brightness(1.5); } }\n@-webkit-keyframes lpetZap { 0%, 100% { -webkit-filter: none; } 30% { -webkit-filter: hue-rotate(120deg); } }\n\n/* ===== Меню Lampa Pet ===== */\n.lpet-menu { display: flex; display: -webkit-box; display: -webkit-flex; height: 100%; color: #fff; font-family: inherit; }\n.lpet-menu__tabs {\n  width: 17em;\n  flex-shrink: 0;\n  -webkit-flex-shrink: 0;\n  padding: 1em 1em 1em 1.5em;\n  box-sizing: border-box;\n}\n.lpet-menu__content { flex: 1; -webkit-box-flex: 1; -webkit-flex: 1; min-width: 0; position: relative; }\n.lpet-menu__body { padding: 1em 2em 4em 1em; }\n.lpet-menu__logo { display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; font-size: 1.5em; font-weight: bold; margin-bottom: 0.8em; }\n.lpet-menu__logo img { margin-right: 0.4em; }\n.lpet-tab {\n  display: flex;\n  display: -webkit-flex;\n  align-items: center;\n  -webkit-align-items: center;\n  padding: 0.7em 0.9em;\n  margin-bottom: 0.35em;\n  border-radius: 0.6em;\n  border: 2px solid transparent;\n  background: rgba(255, 255, 255, 0.04);\n  font-size: 1.1em;\n}\n.lpet-tab img { margin-right: 0.7em; image-rendering: pixelated; }\n.lpet-tab--active { background: rgba(255, 210, 61, 0.14); border-color: rgba(255, 210, 61, 0.45); }\n.lpet-tab.focus, .lpet-btn.focus, .lpet-tile.focus, .lpet-set.focus, .lpet-ach.focus, .lpet-list__item.focus {\n  background: #ffd23d !important;\n  color: #1d1a26 !important;\n  border-color: #fff !important;\n  box-shadow: 0 0 0 3px rgba(255, 210, 61, 0.35), 4px 4px 0 rgba(0, 0, 0, 0.4);\n}\n.lpet-section { margin: 1.4em 0 0.6em; }\n.lpet-section__title {\n  font-size: 1.3em;\n  font-weight: bold;\n  display: inline-block;\n  background: #ffd23d;\n  color: #1d1a26;\n  padding: 0.15em 0.7em;\n  border-radius: 0.4em;\n  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);\n  margin-bottom: 0.7em;\n}\n.lpet-hero { display: flex; display: -webkit-flex; align-items: flex-start; -webkit-align-items: flex-start; background: rgba(255, 255, 255, 0.05); border: 2px solid rgba(155, 107, 255, 0.5); border-radius: 1em; padding: 1em; box-shadow: 0 0 24px rgba(155, 107, 255, 0.2) inset; }\n.lpet-hero__pic { flex-shrink: 0; -webkit-flex-shrink: 0; background: radial-gradient(circle at 50% 70%, rgba(255, 210, 61, 0.18), transparent 70%); border-radius: 1em; margin-right: 1.4em; }\n.lpet-portrait canvas, .lpet-thumb canvas, .lpet-tile__pic canvas, .lpet-modal__pic canvas { image-rendering: pixelated; display: block; }\n.lpet-hero__info { flex: 1; -webkit-flex: 1; min-width: 0; }\n.lpet-hero__name { font-size: 2em; font-weight: bold; margin-bottom: 0.15em; }\n.lpet-hero__sub { opacity: 0.75; margin-bottom: 0.8em; font-size: 1.05em; }\n.lpet-sex { color: #6aa8ff; }\n.lpet-rarity { font-size: 0.45em; vertical-align: middle; border: 2px solid; border-radius: 0.4em; padding: 0.1em 0.5em; text-transform: uppercase; letter-spacing: 0.05em; }\n.lpet-kv { display: grid; grid-template-columns: auto 1fr; grid-gap: 0.25em 1em; margin-bottom: 0.8em; font-size: 1.02em; }\n.lpet-kv__k { opacity: 0.6; }\n.lpet-kv__v { font-weight: 500; }\n.lpet-dim { opacity: 0.55; font-weight: normal; }\n.lpet-bars { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 0.6em 1.6em; }\n.lpet-bars--3 { grid-template-columns: 1fr 1fr 1fr; }\n.lpet-bar { margin-bottom: 0.3em; }\n.lpet-bar__head { display: flex; display: -webkit-flex; justify-content: space-between; -webkit-justify-content: space-between; font-size: 0.95em; margin-bottom: 0.25em; }\n.lpet-bar__track { height: 0.75em; background: rgba(0, 0, 0, 0.45); border: 2px solid rgba(255, 255, 255, 0.25); border-radius: 0.2em; overflow: hidden; }\n.lpet-bar__fill { height: 100%; background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.25) 50%, transparent 50%); background-size: 8px 8px; }\n.lpet-row { display: flex; display: -webkit-flex; flex-wrap: wrap; -webkit-flex-wrap: wrap; margin: 0 -0.3em; }\n.lpet-btn {\n  display: flex;\n  display: -webkit-flex;\n  align-items: center;\n  -webkit-align-items: center;\n  margin: 0.3em;\n  padding: 0.65em 1.1em;\n  border-radius: 0.6em;\n  background: rgba(255, 255, 255, 0.08);\n  border: 2px solid rgba(255, 255, 255, 0.15);\n  font-size: 1.05em;\n}\n.lpet-btn img { margin-right: 0.5em; image-rendering: pixelated; }\n.lpet-btn--accent { background: rgba(255, 159, 67, 0.22); border-color: rgba(255, 159, 67, 0.6); }\n.lpet-btn--active { background: rgba(155, 107, 255, 0.35); border-color: #9b6bff; }\n.lpet-note { opacity: 0.8; margin: 0.4em 0; line-height: 1.45; font-size: 1em; }\n.lpet-note--grid { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-gap: 0.2em 1em; }\n.lpet-list__item { padding: 0.45em 0.7em; border-radius: 0.4em; border: 2px solid transparent; margin-bottom: 0.15em; background: rgba(255, 255, 255, 0.03); }\n.lpet-grid { display: flex; display: -webkit-flex; flex-wrap: wrap; -webkit-flex-wrap: wrap; margin: 0.6em -0.35em; }\n.lpet-tile {\n  position: relative;\n  width: 10.5em;\n  margin: 0.35em;\n  padding: 0.5em;\n  box-sizing: border-box;\n  border-radius: 0.7em;\n  border: 3px solid;\n  background: rgba(255, 255, 255, 0.05);\n  text-align: center;\n}\n.lpet-tile--small { width: 9em; }\n.lpet-tile--pet { width: 12.5em; }\n.lpet-tile--on { background: rgba(95, 211, 138, 0.16); }\n.lpet-tile--locked { opacity: 0.55; }\n.lpet-tile__pic { min-height: 5.5em; display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; justify-content: center; -webkit-justify-content: center; }\n.lpet-tile__pic img { image-rendering: pixelated; }\n.lpet-tile__name { font-weight: bold; font-size: 0.95em; margin-top: 0.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.lpet-tile__rar { font-size: 0.78em; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.lpet-tile__badge { position: absolute; right: 0.4em; top: 0.3em; background: #5fd38a; color: #1d1a26; font-weight: bold; border-radius: 50%; width: 1.4em; height: 1.4em; line-height: 1.4em; }\n.lpet-wardrobe { display: flex; display: -webkit-flex; align-items: flex-start; -webkit-align-items: flex-start; }\n.lpet-wardrobe__preview { flex-shrink: 0; -webkit-flex-shrink: 0; margin-right: 1.5em; text-align: center; background: rgba(255, 255, 255, 0.05); border: 2px solid rgba(155, 107, 255, 0.45); border-radius: 1em; padding: 0.5em; width: 18em; box-sizing: border-box; }\n.lpet-wardrobe__preview canvas { margin: 0 auto; }\n.lpet-wardrobe__name { font-size: 0.95em; min-height: 2.6em; opacity: 0.9; }\n.lpet-wardrobe__right { flex: 1; -webkit-flex: 1; }\n.lpet-chip { display: inline-flex; display: -webkit-inline-flex; align-items: center; -webkit-align-items: center; background: rgba(255, 255, 255, 0.07); border-radius: 0.5em; padding: 0.3em 0.7em; margin: 0.25em; }\n.lpet-chip img { margin-right: 0.4em; image-rendering: pixelated; }\n.lpet-row--wrap { flex-wrap: wrap; }\n.lpet-ach { display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; padding: 0.7em 1em; margin-bottom: 0.5em; border-radius: 0.7em; background: rgba(255, 255, 255, 0.05); border: 2px solid rgba(255, 255, 255, 0.1); }\n.lpet-ach--done { border-color: rgba(95, 211, 138, 0.55); background: rgba(95, 211, 138, 0.08); }\n.lpet-ach__icon { margin-right: 1em; }\n.lpet-ach__icon img { image-rendering: pixelated; }\n.lpet-ach__mid { flex: 1; -webkit-flex: 1; min-width: 0; }\n.lpet-ach__name { font-weight: bold; font-size: 1.1em; }\n.lpet-ach__desc { opacity: 0.7; font-size: 0.92em; margin-bottom: 0.2em; }\n.lpet-ach__reward { width: 11em; text-align: right; font-size: 0.9em; opacity: 0.85; margin-left: 1em; }\n.lpet-settings { max-width: 52em; }\n.lpet-set { display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; justify-content: space-between; -webkit-justify-content: space-between; padding: 0.75em 1em; margin-bottom: 0.35em; border-radius: 0.6em; background: rgba(255, 255, 255, 0.05); border: 2px solid transparent; }\n.lpet-set__name { font-size: 1.1em; }\n.lpet-set__descr { font-size: 0.85em; opacity: 0.6; margin-top: 0.15em; }\n.lpet-set__v { font-weight: bold; margin-left: 1em; white-space: nowrap; max-width: 18em; overflow: hidden; text-overflow: ellipsis; }\n.lpet-empty { padding: 2em; opacity: 0.7; }\n.lpet-modal { text-align: center; }\n.lpet-modal__pic { display: inline-block; margin-bottom: 1em; }\n.lpet-modal .lpet-kv { text-align: left; }\n.lpet-code { font-family: monospace; font-size: 1.1em; word-break: break-all; background: rgba(0, 0, 0, 0.35); border: 2px dashed #ffd23d; padding: 0.8em; border-radius: 0.5em; margin-bottom: 0.8em; user-select: text; -webkit-user-select: text; }\n.lpet-code--short { font-size: 3em; letter-spacing: 0.25em; font-weight: bold; }\n.lpet-export { width: 100%; height: 12em; background: rgba(0, 0, 0, 0.4); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); font-family: monospace; font-size: 0.8em; }\n.lpet-menu-icon img, .lpet-head-icon img { image-rendering: pixelated; }\n.lpet-head-icon { display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; justify-content: center; -webkit-justify-content: center; }\n\n@media screen and (max-width: 767px) {\n  .lpet-menu { display: block; }\n  .lpet-menu__tabs { width: auto; display: flex; display: -webkit-flex; flex-wrap: wrap; -webkit-flex-wrap: wrap; padding: 0.5em; }\n  .lpet-menu__logo { width: 100%; }\n  .lpet-tab { margin-right: 0.3em; }\n  .lpet-hero, .lpet-wardrobe { display: block; }\n  .lpet-hero__pic { margin: 0 0 1em; }\n  .lpet-bars, .lpet-bars--3, .lpet-note--grid { grid-template-columns: 1fr; }\n  .lpet-wardrobe__preview { width: auto; margin: 0 0 1em; }\n  .lpet-hero__pic canvas, .lpet-wardrobe__preview canvas { max-width: 100%; height: auto; }\n}\n";
 
-    /* ==========================================================================
-       LAMPA PET 3.0 — 6 Coat Palettes, 15 Evolution Ranks & Pixel Wardrobe
-       ========================================================================== */
-    
-    var LP_COAT_PALETTES = [
-        {
-            id: 'tabby_gray',
-            name: 'Серый табби',
-            unlockLevel: 1,
-            unlockText: 'Классический окрас (открыт сразу)',
-            furHi: '#b4bac7',
-            furMid: '#8a909e',
-            furDark: '#646a79',
-            stripe: '#434856',
-            white: '#f6f7fb',
-            whiteShade: '#dce0ea',
-            earPink: '#f3a6b2',
-            eyeColor: '#141720',
-            eyeGlow: '#ffffff'
-        },
-        {
-            id: 'ginger_cinema',
-            name: 'Рыжий кино-кот',
-            unlockLevel: 2,
-            unlockText: 'Достигните 2 уровня',
-            furHi: '#ffc478',
-            furMid: '#ef8f3b',
-            furDark: '#c96820',
-            stripe: '#9b4410',
-            white: '#fff7ea',
-            whiteShade: '#f0dec2',
-            earPink: '#ffb8a8',
-            eyeColor: '#1e272e',
-            eyeGlow: '#ffffff'
-        },
-        {
-            id: 'black_panther',
-            name: 'Чёрная пантера',
-            unlockLevel: 4,
-            unlockText: 'Достигните 4 уровня',
-            furHi: '#4b5060',
-            furMid: '#2a2e39',
-            furDark: '#1c1f28',
-            stripe: '#14161e',
-            white: '#3d4252',
-            whiteShade: '#2d3140',
-            earPink: '#7f5a68',
-            eyeColor: '#f6b93b',
-            eyeGlow: '#fff7c2'
-        },
-        {
-            id: 'siamese_royal',
-            name: 'Сиамский аристократ',
-            unlockLevel: 6,
-            unlockText: 'Достигните 6 уровня',
-            furHi: '#fff4e0',
-            furMid: '#e8d5b7',
-            furDark: '#c8b08e',
-            stripe: '#5c4033',
-            white: '#fffaf0',
-            whiteShade: '#ead9be',
-            earPink: '#8d6558',
-            eyeColor: '#1e90ff',
-            eyeGlow: '#dff9fb'
-        },
-        {
-            id: 'calico_lucky',
-            name: 'Трёхцветная удача',
-            unlockLevel: 8,
-            unlockText: 'Достигните 8 уровня',
-            furHi: '#ffffff',
-            furMid: '#f2f3f7',
-            furDark: '#d8dce6',
-            stripe: '#e67e22',
-            white: '#ffffff',
-            whiteShade: '#e2e6f0',
-            earPink: '#f3a6b2',
-            eyeColor: '#2d3436',
-            eyeGlow: '#ffffff'
-        },
-        {
-            id: 'cosmic_neon',
-            name: 'Космический неон',
-            unlockLevel: 12,
-            unlockText: 'Достигните 12 уровня',
-            furHi: '#7b61ff',
-            furMid: '#4c3599',
-            furDark: '#30206b',
-            stripe: '#1f144a',
-            white: '#d8ccff',
-            whiteShade: '#b4a0f5',
-            earPink: '#ff79c6',
-            eyeColor: '#00f2fe',
-            eyeGlow: '#ffffff'
-        }
-    ];
-    
-    var LP_PET_NAME_PRESETS = [
-        'Мурзик', 'Люмикс', 'Оскар', 'Пиксель', 'Саймон', 'Нолан', 'Бакс', 'Тимоша'
-    ];
-    
-    var LP_EVOLUTION_RANKS = [
-        { level: 1,  title: 'Котёнок',        desc: 'Только поселился в Lampa', previewEquip: { collar: 'collar_red', bow: 'bow_red' } },
-        { level: 2,  title: 'Подросток',      desc: 'Открыт рыжий окрас', previewEquip: { collar: 'collar_red', bow: 'bow_red' } },
-        { level: 3,  title: 'Игривый',        desc: 'Открыт фиолетовый бантик', previewEquip: { collar: 'collar_red', bow: 'bow_purple' } },
-        { level: 4,  title: 'Активный',       desc: 'Студийные наушники + Чёрный окрас', previewEquip: { headphones: 'headphones_studio' } },
-        { level: 5,  title: 'Любопытный',     desc: 'Праздничный колокольчик', previewEquip: { festive: 'festive_bell' } },
-        { level: 6,  title: 'Уютный',         desc: 'Красный шарф + Сиамский окрас', previewEquip: { scarf: 'scarf_red' } },
-        { level: 7,  title: 'Стильный',       desc: 'Гогглы и золотой медальон', previewEquip: { glasses: 'glasses_goggles', collar: 'collar_gold_medal' } },
-        { level: 8,  title: 'Путешественник', desc: 'Рюкзак + окрас Калико', previewEquip: { costume: 'costume_backpack' } },
-        { level: 9,  title: 'Геймер',         desc: 'Геймерские наушники и худи', previewEquip: { headphones: 'headphones_gamer', costume: 'costume_hoodie' } },
-        { level: 10, title: 'Зимний',         desc: 'Зимняя шапка с помпоном', previewEquip: { hat: 'hat_winter_beanie', scarf: 'scarf_red' } },
-        { level: 11, title: 'Городской',      desc: 'Фиолетовая кепка назад', previewEquip: { hat: 'hat_urban_cap', costume: 'costume_hoodie' } },
-        { level: 12, title: 'Исследователь',  desc: 'Жилетка + Космический окрас', previewEquip: { costume: 'costume_explorer', glasses: 'glasses_goggles' } },
-        { level: 13, title: 'Элитный',        desc: 'Чёрно-золотой элитный плащ', previewEquip: { rare: 'rare_elite_cape' } },
-        { level: 14, title: 'Легендарный',    desc: 'Капюшон и плащ звёздного мага', previewEquip: { hat: 'hat_mage_hood', rare: 'rare_mage_cape' } },
-        { level: 15, title: 'Максимальный',   desc: 'Корона и королевская мантия!', previewEquip: { rare: 'rare_royal_mantle' } }
-    ];
-    
-    var LP_WARDROBE_CATEGORIES = [
-        { id: 'collar',     title: 'Ошейники' },
-        { id: 'bow',        title: 'Бантики' },
-        { id: 'hat',        title: 'Шапки' },
-        { id: 'glasses',    title: 'Очки' },
-        { id: 'scarf',      title: 'Шарфы' },
-        { id: 'costume',    title: 'Костюмы' },
-        { id: 'headphones', title: 'Наушники' },
-        { id: 'festive',    title: 'Праздничные' },
-        { id: 'rare',       title: 'Редкие' }
-    ];
-    
-    var LP_WARDROBE_CATALOG = [
-        /* --- ОШЕЙНИКИ --- */
-        {
-            id: 'collar_red', category: 'collar', name: 'Классический красный ошейник', rarity: 'Обычный',
-            unlockLevel: 1, unlockText: 'Открыто с самого начала',
-            svg: '<g class="lp-w-collar"><rect x="40" y="64" width="18" height="6" fill="#10121a"/><rect x="42" y="65" width="14" height="4" fill="#d63031"/><rect x="44" y="65" width="4" height="2" fill="#ff6b6b"/></g>'
-        },
-        {
-            id: 'collar_gold_medal', category: 'collar', name: 'Ошейник с золотым медальоном', rarity: 'Необычный',
-            unlockLevel: 7, unlockText: 'Достигните 7 уровня (Стильный)',
-            svg: '<g class="lp-w-collar"><rect x="40" y="64" width="18" height="6" fill="#10121a"/><rect x="42" y="65" width="14" height="4" fill="#3c2a4d"/><rect x="41" y="69" width="8" height="8" fill="#10121a"/><rect x="43" y="71" width="4" height="4" fill="#ffd166"/><rect x="43" y="71" width="2" height="2" fill="#fff6cc"/></g>'
-        },
-        {
-            id: 'collar_neon', category: 'collar', name: 'Неоновый ошейник', rarity: 'Редкий',
-            unlockLevel: 9, unlockText: 'Достигните 9 уровня (Геймер)',
-            svg: '<g class="lp-w-collar"><rect x="40" y="64" width="18" height="6" fill="#10121a"/><rect x="42" y="65" width="14" height="4" fill="#00d2d3"/><rect x="46" y="66" width="6" height="2" fill="#ffffff"/></g>'
-        },
-    
-        /* --- БАНТИКИ --- */
-        {
-            id: 'bow_red', category: 'bow', name: 'Красный бантик', rarity: 'Обычный',
-            unlockLevel: 1, unlockText: 'Открыто с самого начала',
-            svg: '<g class="lp-w-bow"><rect x="54" y="52" width="16" height="16" fill="#10121a"/><rect x="56" y="54" width="5" height="6" fill="#ff4757"/><rect x="63" y="54" width="5" height="6" fill="#d63031"/><rect x="60" y="56" width="4" height="4" fill="#a4161a"/><rect x="57" y="61" width="4" height="6" fill="#d63031"/><rect x="63" y="61" width="4" height="7" fill="#ff4757"/></g>'
-        },
-        {
-            id: 'bow_purple', category: 'bow', name: 'Фиолетовый бантик Lampa', rarity: 'Необычный',
-            unlockLevel: 3, unlockText: 'Достигните 3 уровня (Игривый)',
-            svg: '<g class="lp-w-bow"><rect x="54" y="52" width="16" height="16" fill="#10121a"/><rect x="56" y="54" width="5" height="6" fill="#a55eea"/><rect x="63" y="54" width="5" height="6" fill="#8854d0"/><rect x="60" y="56" width="4" height="4" fill="#ffd166"/><rect x="57" y="61" width="4" height="6" fill="#8854d0"/><rect x="63" y="61" width="4" height="7" fill="#a55eea"/></g>'
-        },
-        {
-            id: 'bow_gold', category: 'bow', name: 'Золотой бант премьеры', rarity: 'Редкий',
-            unlockLevel: 11, unlockText: 'Достигните 11 уровня (Городской)',
-            svg: '<g class="lp-w-bow"><rect x="54" y="52" width="16" height="16" fill="#10121a"/><rect x="56" y="54" width="5" height="6" fill="#ffd166"/><rect x="63" y="54" width="5" height="6" fill="#f6b93b"/><rect x="60" y="56" width="4" height="4" fill="#e58e26"/><rect x="57" y="61" width="4" height="6" fill="#f6b93b"/><rect x="63" y="61" width="4" height="7" fill="#ffd166"/></g>'
-        },
-    
-        /* --- ШАПКИ --- */
-        {
-            id: 'hat_winter_beanie', category: 'hat', name: 'Зимняя шапка с помпоном', rarity: 'Необычный',
-            unlockLevel: 10, unlockText: 'Достигните 10 уровня (Зимний)',
-            svg: '<g class="lp-w-hat"><rect x="16" y="34" width="42" height="14" fill="#10121a"/><rect x="18" y="36" width="38" height="10" fill="#c0392b"/><rect x="22" y="30" width="30" height="8" fill="#10121a"/><rect x="24" y="32" width="26" height="6" fill="#e74c3c"/><rect x="18" y="42" width="38" height="4" fill="#922b21"/><rect x="46" y="24" width="10" height="10" fill="#10121a"/><rect x="48" y="26" width="6" height="6" fill="#f5f6fa"/></g>'
-        },
-        {
-            id: 'hat_urban_cap', category: 'hat', name: 'Городская кепка назад', rarity: 'Редкий',
-            unlockLevel: 11, unlockText: 'Достигните 11 уровня (Городской)',
-            svg: '<g class="lp-w-hat"><rect x="16" y="34" width="44" height="12" fill="#10121a"/><rect x="18" y="36" width="38" height="8" fill="#5f4b8b"/><rect x="48" y="40" width="18" height="6" fill="#10121a"/><rect x="50" y="42" width="14" height="3" fill="#46366b"/><rect x="28" y="38" width="10" height="3" fill="#a55eea"/></g>'
-        },
-        {
-            id: 'hat_mage_hood', category: 'hat', name: 'Капюшон звёздного мага', rarity: 'Эпический',
-            unlockLevel: 14, unlockText: 'Достигните 14 уровня (Легендарный)',
-            svg: '<g class="lp-w-hat"><rect x="12" y="34" width="50" height="14" fill="#10121a"/><rect x="14" y="36" width="46" height="10" fill="#4b2d7f"/><rect x="14" y="44" width="46" height="3" fill="#c56cf0"/><rect x="34" y="37" width="5" height="5" fill="#ffd166"/></g>'
-        },
-    
-        /* --- ОЧКИ --- */
-        {
-            id: 'glasses_3d', category: 'glasses', name: '3D-очки кинотеатра', rarity: 'Обычный',
-            unlockLevel: 1, unlockText: 'Открыто с самого начала',
-            svg: '<g class="lp-w-glasses"><rect x="18" y="54" width="16" height="10" fill="#10121a"/><rect x="20" y="56" width="12" height="6" fill="#00d2d3"/><rect x="38" y="54" width="16" height="10" fill="#10121a"/><rect x="40" y="56" width="12" height="6" fill="#ff4757"/><rect x="34" y="56" width="4" height="3" fill="#f5f6fa"/></g>'
-        },
-        {
-            id: 'glasses_goggles', category: 'glasses', name: 'Стильные гогглы на лоб', rarity: 'Необычный',
-            unlockLevel: 7, unlockText: 'Достигните 7 уровня (Стильный)',
-            svg: '<g class="lp-w-glasses"><rect x="16" y="42" width="42" height="10" fill="#10121a"/><rect x="20" y="44" width="12" height="6" fill="#5f27cd"/><rect x="22" y="45" width="4" height="2" fill="#ffffff"/><rect x="40" y="44" width="12" height="6" fill="#5f27cd"/><rect x="42" y="45" width="4" height="2" fill="#ffffff"/><rect x="32" y="46" width="8" height="3" fill="#ffd166"/></g>'
-        },
-        {
-            id: 'glasses_cyber', category: 'glasses', name: 'Кибер-визор', rarity: 'Редкий',
-            unlockLevel: 12, unlockText: 'Достигните 12 уровня (Исследователь)',
-            svg: '<g class="lp-w-glasses"><rect x="16" y="53" width="42" height="10" fill="#10121a"/><rect x="18" y="55" width="38" height="6" fill="#00d2d3"/><rect x="22" y="56" width="14" height="2" fill="#ffffff"/></g>'
-        },
-    
-        /* --- ШАРФЫ --- */
-        {
-            id: 'scarf_red', category: 'scarf', name: 'Красный уютный шарф', rarity: 'Обычный',
-            unlockLevel: 6, unlockText: 'Достигните 6 уровня (Уютный)',
-            svg: '<g class="lp-w-scarf"><rect x="38" y="64" width="24" height="10" fill="#10121a"/><rect x="40" y="66" width="20" height="6" fill="#d63031"/><rect x="42" y="72" width="10" height="14" fill="#10121a"/><rect x="44" y="72" width="6" height="12" fill="#e74c3c"/><rect x="44" y="80" width="6" height="2" fill="#ffd166"/></g>'
-        },
-        {
-            id: 'scarf_plaid', category: 'scarf', name: 'Шарф в клетку', rarity: 'Необычный',
-            unlockLevel: 8, unlockText: 'Достигните 8 уровня (Путешественник)',
-            svg: '<g class="lp-w-scarf"><rect x="38" y="64" width="24" height="10" fill="#10121a"/><rect x="40" y="66" width="20" height="6" fill="#2d6a4f"/><rect x="42" y="72" width="10" height="14" fill="#10121a"/><rect x="44" y="72" width="6" height="12" fill="#40916c"/><rect x="44" y="76" width="6" height="2" fill="#f4a261"/></g>'
-        },
-        {
-            id: 'scarf_neon', category: 'scarf', name: 'Неоновый шарф', rarity: 'Редкий',
-            unlockLevel: 10, unlockText: 'Достигните 10 уровня (Зимний)',
-            svg: '<g class="lp-w-scarf"><rect x="38" y="64" width="24" height="10" fill="#10121a"/><rect x="40" y="66" width="20" height="6" fill="#5f27cd"/><rect x="42" y="72" width="10" height="14" fill="#10121a"/><rect x="44" y="72" width="6" height="12" fill="#a55eea"/><rect x="44" y="79" width="6" height="2" fill="#00d2d3"/></g>'
-        },
-    
-        /* --- КОСТЮМЫ --- */
-        {
-            id: 'costume_backpack', category: 'costume', name: 'Рюкзак путешественника', rarity: 'Необычный',
-            unlockLevel: 8, unlockText: 'Достигните 8 уровня (Путешественник)',
-            svg: '<g class="lp-w-costume"><rect x="64" y="48" width="24" height="26" fill="#10121a"/><rect x="66" y="50" width="20" height="22" fill="#8b5a2b"/><rect x="68" y="54" width="16" height="6" fill="#b87d4b"/><rect x="74" y="62" width="4" height="4" fill="#ffd166"/></g>'
-        },
-        {
-            id: 'costume_hoodie', category: 'costume', name: 'Геймерское худи', rarity: 'Необычный',
-            unlockLevel: 9, unlockText: 'Достигните 9 уровня (Геймер)',
-            svg: '<g class="lp-w-costume"><rect x="46" y="60" width="46" height="24" fill="#10121a"/><rect x="48" y="62" width="42" height="20" fill="#3b2f5c"/><rect x="52" y="66" width="34" height="4" fill="#7158e2"/></g>'
-        },
-        {
-            id: 'costume_explorer', category: 'costume', name: 'Жилетка исследователя', rarity: 'Редкий',
-            unlockLevel: 12, unlockText: 'Достигните 12 уровня (Исследователь)',
-            svg: '<g class="lp-w-costume"><rect x="46" y="60" width="46" height="24" fill="#10121a"/><rect x="48" y="62" width="42" height="20" fill="#7c5333"/><rect x="54" y="66" width="10" height="10" fill="#a67449"/><rect x="70" y="66" width="10" height="10" fill="#a67449"/><rect x="66" y="68" width="3" height="3" fill="#ffd166"/></g>'
-        },
-    
-        /* --- НАУШНИКИ --- */
-        {
-            id: 'headphones_studio', category: 'headphones', name: 'Студийные наушники', rarity: 'Обычный',
-            unlockLevel: 4, unlockText: 'Достигните 4 уровня (Активный)',
-            svg: '<g class="lp-w-headphones"><rect x="14" y="38" width="46" height="5" fill="#10121a"/><rect x="16" y="39" width="42" height="3" fill="#ff9f43"/><rect x="10" y="48" width="8" height="14" fill="#10121a"/><rect x="12" y="50" width="4" height="10" fill="#2f3542"/><rect x="56" y="48" width="8" height="14" fill="#10121a"/><rect x="58" y="50" width="4" height="10" fill="#2f3542"/></g>'
-        },
-        {
-            id: 'headphones_gamer', category: 'headphones', name: 'Фиолетовые наушники геймера', rarity: 'Необычный',
-            unlockLevel: 9, unlockText: 'Достигните 9 уровня (Геймер)',
-            svg: '<g class="lp-w-headphones"><rect x="14" y="38" width="46" height="5" fill="#10121a"/><rect x="16" y="39" width="42" height="3" fill="#8854d0"/><rect x="10" y="48" width="8" height="14" fill="#10121a"/><rect x="12" y="50" width="4" height="10" fill="#a55eea"/><rect x="56" y="48" width="8" height="14" fill="#10121a"/><rect x="58" y="50" width="4" height="10" fill="#a55eea"/></g>'
-        },
-    
-        /* --- ПРАЗДНИЧНЫЕ --- */
-        {
-            id: 'festive_santa', category: 'festive', name: 'Новогодний колпак', rarity: 'Праздничный',
-            unlockAchievement: 'marathon_3', unlockText: 'Достижение «Первый скачок роста» (3 просмотра)',
-            svg: '<g class="lp-w-festive"><rect x="16" y="36" width="42" height="8" fill="#10121a"/><rect x="18" y="38" width="38" height="4" fill="#ffffff"/><rect x="22" y="26" width="28" height="12" fill="#e63946"/><rect x="46" y="24" width="8" height="8" fill="#ffffff"/></g>'
-        },
-        {
-            id: 'festive_witch', category: 'festive', name: 'Хэллоуинская шляпа', rarity: 'Праздничный',
-            unlockAchievement: 'night_owl', unlockText: 'Достижение «Ночной зритель» (после 22:00)',
-            svg: '<g class="lp-w-festive"><rect x="10" y="38" width="54" height="6" fill="#10121a"/><rect x="12" y="40" width="50" height="3" fill="#3c2369"/><rect x="24" y="22" width="24" height="18" fill="#2d1b4e"/><rect x="24" y="35" width="24" height="4" fill="#ff9f43"/></g>'
-        },
-        {
-            id: 'festive_bell', category: 'festive', name: 'Праздничный колокольчик', rarity: 'Праздничный',
-            unlockLevel: 5, unlockText: 'Достигните 5 уровня (Любопытный)',
-            svg: '<g class="lp-w-festive"><rect x="42" y="68" width="10" height="10" fill="#10121a"/><rect x="44" y="70" width="6" height="6" fill="#ffd166"/><rect x="46" y="74" width="2" height="2" fill="#c98a12"/></g>'
-        },
-    
-        /* --- РЕДКИЕ --- */
-        {
-            id: 'rare_elite_cape', category: 'rare', name: 'Элитный чёрно-золотой плащ', rarity: 'Эпический',
-            unlockLevel: 13, unlockText: 'Достигните 13 уровня (Элитный)',
-            svg: '<g class="lp-w-rare"><rect x="46" y="58" width="48" height="28" fill="#10121a"/><rect x="48" y="60" width="44" height="24" fill="#1e2230"/><rect x="48" y="80" width="44" height="4" fill="#ffd166"/><rect x="52" y="62" width="6" height="6" fill="#ffd166"/></g>'
-        },
-        {
-            id: 'rare_mage_cape', category: 'rare', name: 'Легендарный звёздный плащ', rarity: 'Легендарный',
-            unlockLevel: 14, unlockText: 'Достигните 14 уровня (Легендарный)',
-            svg: '<g class="lp-w-rare"><rect x="46" y="58" width="50" height="28" fill="#10121a"/><rect x="48" y="60" width="46" height="24" fill="#4b2d7f"/><rect x="48" y="80" width="46" height="4" fill="#c56cf0"/><rect x="62" y="66" width="4" height="4" fill="#ffd166"/><rect x="78" y="70" width="4" height="4" fill="#70e4ff"/></g>'
-        },
-        {
-            id: 'rare_royal_mantle', category: 'rare', name: 'Королевская мантия и Корона', rarity: 'Максимальный',
-            unlockLevel: 15, unlockAchievement: 'season_master', unlockText: '15 уровень (Максимальный) или завершение сезона',
-            svg: '<g class="lp-w-rare"><rect x="46" y="58" width="52" height="28" fill="#10121a"/><rect x="48" y="60" width="48" height="22" fill="#b81d2c"/><rect x="48" y="80" width="48" height="5" fill="#f5f6fa"/><rect x="54" y="81" width="3" height="3" fill="#10121a"/><rect x="70" y="81" width="3" height="3" fill="#10121a"/><rect x="86" y="81" width="3" height="3" fill="#10121a"/></g>',
-            headSvg: '<g class="lp-w-rare-head"><rect x="24" y="28" width="26" height="12" fill="#10121a"/><rect x="26" y="34" width="22" height="6" fill="#ffd166"/><rect x="26" y="30" width="4" height="4" fill="#ffd166"/><rect x="35" y="28" width="4" height="6" fill="#ffd166"/><rect x="44" y="30" width="4" height="4" fill="#ffd166"/><rect x="35" y="35" width="4" height="3" fill="#ff4757"/></g>'
-        }
-    ];
-    
-    function lpGetCoatPalette(coatId) {
-        for (var i = 0; i < LP_COAT_PALETTES.length; i++) {
-            if (LP_COAT_PALETTES[i].id === coatId) return LP_COAT_PALETTES[i];
-        }
-        return LP_COAT_PALETTES[0];
+  // Общие утилиты. Без полифилов: только API, доступные в Chrome 38 / Safari 9.
+
+  function now() {
+    return new Date().getTime();
+  }
+  function clamp(v, a, b) {
+    return v < a ? a : v > b ? b : v;
+  }
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+  function rand(a, b) {
+    return a + Math.random() * (b - a);
+  }
+  function randInt(a, b) {
+    return Math.floor(a + Math.random() * (b - a + 1));
+  }
+  function chance(p) {
+    return Math.random() < p;
+  }
+  function pick(arr, rng) {
+    if (!arr || !arr.length) return undefined;
+    var r = rng ? rng() : Math.random();
+    return arr[Math.floor(r * arr.length) % arr.length];
+  }
+
+  // Выбор по весам: items = [{..., weight}] или weightFn(item)
+  function weighted(items, weightFn, rng) {
+    var total = 0;
+    var i;
+    for (i = 0; i < items.length; i++) total += Math.max(0, weightFn(items[i]));
+    if (total <= 0) return items[0];
+    var r = (rng ? rng() : Math.random()) * total;
+    for (i = 0; i < items.length; i++) {
+      r -= Math.max(0, weightFn(items[i]));
+      if (r <= 0) return items[i];
     }
-    
-    function lpIsCoatUnlocked(coat, state) {
-        if (!coat || !state) return false;
-        return state.level >= (coat.unlockLevel || 1);
+    return items[items.length - 1];
+  }
+
+  // Детерминированный ГПСЧ (mulberry32) — внешность питомца выводится из seed
+  function rng32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = a + 0x6d2b79f5 >>> 0;
+      var t = a;
+      t = Math.imul ? Math.imul(t ^ t >>> 15, t | 1) : mul32(t ^ t >>> 15, t | 1);
+      t ^= t + (Math.imul ? Math.imul(t ^ t >>> 7, t | 61) : mul32(t ^ t >>> 7, t | 61));
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function mul32(a, b) {
+    var ah = a >>> 16 & 0xffff;
+    var al = a & 0xffff;
+    var bh = b >>> 16 & 0xffff;
+    var bl = b & 0xffff;
+    return al * bl + (ah * bl + al * bh << 16 >>> 0) | 0;
+  }
+
+  // 32-битный хеш строки (FNV-1a)
+  function hash32(str) {
+    var h = 0x811c9dc5;
+    str = String(str);
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24)) >>> 0;
     }
-    
-    function lpGetEvolutionRank(level) {
-        var lvl = Math.max(1, parseInt(level, 10) || 1);
-        return LP_EVOLUTION_RANKS[Math.min(LP_EVOLUTION_RANKS.length - 1, lvl - 1)];
+    return h >>> 0;
+  }
+  function randomSeed() {
+    var s = Math.floor(Math.random() * 4294967295) >>> 0;
+    try {
+      if (window.crypto && window.crypto.getRandomValues) {
+        var a = new Uint32Array(1);
+        window.crypto.getRandomValues(a);
+        s = a[0] >>> 0;
+      }
+    } catch (e) {}
+    return s;
+  }
+  var ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
+  function uid(prefix) {
+    var s = '';
+    for (var i = 0; i < 10; i++) s += ALPHABET.charAt(Math.floor(Math.random() * 36));
+    return (prefix || '') + now().toString(36) + s;
+  }
+  function extend(target) {
+    for (var i = 1; i < arguments.length; i++) {
+      var src = arguments[i];
+      if (!src) continue;
+      for (var k in src) if (Object.prototype.hasOwnProperty.call(src, k)) target[k] = src[k];
     }
-    
-    function lpGetWardrobeItem(itemId) {
-        for (var i = 0; i < LP_WARDROBE_CATALOG.length; i++) {
-            if (LP_WARDROBE_CATALOG[i].id === itemId) return LP_WARDROBE_CATALOG[i];
+    return target;
+  }
+  function find(arr, fn) {
+    if (!arr) return undefined;
+    for (var i = 0; i < arr.length; i++) if (fn(arr[i], i)) return arr[i];
+    return undefined;
+  }
+  function findIndex(arr, fn) {
+    if (!arr) return -1;
+    for (var i = 0; i < arr.length; i++) if (fn(arr[i], i)) return i;
+    return -1;
+  }
+  function escape$1(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function debounce(fn, ms) {
+    var t = null;
+    return function () {
+      var args = arguments;
+      var self = this;
+      if (t) clearTimeout(t);
+      t = setTimeout(function () {
+        t = null;
+        fn.apply(self, args);
+      }, ms);
+    };
+  }
+
+  // Цвета: hex <-> rgb, осветление/затемнение (для пиксельного шейдинга)
+  function hexToRgb(hex) {
+    hex = String(hex).replace('#', '');
+    if (hex.length === 3) hex = hex.charAt(0) + hex.charAt(0) + hex.charAt(1) + hex.charAt(1) + hex.charAt(2) + hex.charAt(2);
+    var n = parseInt(hex, 16);
+    return [n >> 16 & 255, n >> 8 & 255, n & 255];
+  }
+  function rgbToHex(c) {
+    return '#' + ((1 << 24) + (Math.round(c[0]) << 16) + (Math.round(c[1]) << 8) + Math.round(c[2])).toString(16).slice(1);
+  }
+  function shade(hex, amt) {
+    // amt > 0 — светлее, < 0 — темнее; с лёгким сдвигом оттенка, как в пиксель-арте
+    var c = hexToRgb(hex);
+    var r, g, b;
+    if (amt >= 0) {
+      r = c[0] + (255 - c[0]) * amt;
+      g = c[1] + (255 - c[1]) * amt;
+      b = c[2] + (255 - c[2]) * amt * 0.85;
+    } else {
+      var k = 1 + amt;
+      r = c[0] * k;
+      g = c[1] * k;
+      b = c[2] * k + -amt * 28; // тени уходят в холодный тон
+    }
+    return rgbToHex([clamp(r, 0, 255), clamp(g, 0, 255), clamp(b, 0, 255)]);
+  }
+  function mix(h1, h2, t) {
+    var a = hexToRgb(h1);
+    var b = hexToRgb(h2);
+    return rgbToHex([lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]);
+  }
+  function hsl(h, s, l) {
+    h = (h % 360 + 360) % 360;
+    s /= 100;
+    l /= 100;
+    var c = (1 - Math.abs(2 * l - 1)) * s;
+    var x = c * (1 - Math.abs(h / 60 % 2 - 1));
+    var m = l - c / 2;
+    var r = 0,
+      g = 0,
+      b = 0;
+    if (h < 60) {
+      r = c;
+      g = x;
+    } else if (h < 120) {
+      r = x;
+      g = c;
+    } else if (h < 180) {
+      g = c;
+      b = x;
+    } else if (h < 240) {
+      g = x;
+      b = c;
+    } else if (h < 300) {
+      r = x;
+      b = c;
+    } else {
+      r = c;
+      b = x;
+    }
+    return rgbToHex([(r + m) * 255, (g + m) * 255, (b + m) * 255]);
+  }
+  function formatDuration(ms, t) {
+    var min = Math.floor(ms / 60000);
+    var d = Math.floor(min / 1440);
+    var h = Math.floor(min % 1440 / 60);
+    var m = min % 60;
+    var parts = [];
+    if (d) parts.push(d + ' ' + t('pet_unit_d'));
+    if (h) parts.push(h + ' ' + t('pet_unit_h'));
+    if (!d) parts.push(m + ' ' + t('pet_unit_m'));
+    return parts.join(' ');
+  }
+  function formatDate(ts) {
+    var d = new Date(ts);
+    function p(n) {
+      return n < 10 ? '0' + n : '' + n;
+    }
+    return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  // Крошечная шина событий
+  function Emitter() {
+    var map = {};
+    return {
+      on: function on(name, fn) {
+        (map[name] = map[name] || []).push(fn);
+        return fn;
+      },
+      off: function off(name, fn) {
+        var l = map[name];
+        if (!l) return;
+        var i = l.indexOf(fn);
+        if (i !== -1) l.splice(i, 1);
+      },
+      emit: function emit(name, data) {
+        var l = map[name];
+        if (!l) return;
+        l = l.slice();
+        for (var i = 0; i < l.length; i++) {
+          try {
+            l[i](data);
+          } catch (e) {
+            log('listener error', name, e);
+          }
         }
+      }
+    };
+  }
+  function log() {
+    try {
+      var args = Array.prototype.slice.call(arguments);
+      args.unshift('[LampaPet]');
+      console.log.apply(console, args);
+    } catch (e) {}
+  }
+
+  // Сохранение состояния. Пишем через Lampa.Storage (это localStorage + кэш Lampa),
+  // при его отсутствии — напрямую в localStorage. Две копии: основная и резервная
+  // (резервная обновляется не чаще раза в 10 минут и только валидным состоянием).
+  // При повреждённой основной копии восстанавливаемся из резервной.
+
+  var KEY = 'lampa_pet_state';
+  var BACKUP_KEY = 'lampa_pet_state_backup';
+  var SCHEMA = 1;
+  var lastBackupAt = 0;
+  var saveTimer = null;
+  var pendingState = null;
+  var lastError = null;
+  function rawGet(key) {
+    var v = null;
+    try {
+      if (window.Lampa && Lampa.Storage && Lampa.Storage.get) v = Lampa.Storage.get(key, '');else v = window.localStorage.getItem(key);
+    } catch (e) {
+      lastError = e;
+      try {
+        v = window.localStorage.getItem(key);
+      } catch (e2) {}
+    }
+    if (typeof v === 'string') {
+      if (!v) return null;
+      try {
+        return JSON.parse(v);
+      } catch (e) {
+        log('storage: broken JSON in', key);
         return null;
+      }
     }
-    
-    function lpIsItemUnlocked(item, state) {
-        if (!item || !state) return false;
-        if (state.unlockedItems && state.unlockedItems.indexOf(item.id) !== -1) return true;
-        if (item.unlockLevel && state.level >= item.unlockLevel) return true;
-        if (item.unlockAchievement && state.achievements && state.achievements.indexOf(item.unlockAchievement) !== -1) return true;
-        return false;
+    return v && typeof v === 'object' ? v : null;
+  }
+  function rawSet(key, value) {
+    var json;
+    try {
+      json = JSON.stringify(value);
+    } catch (e) {
+      lastError = e;
+      return false;
     }
-    
+    var ok = true;
+    try {
+      if (window.Lampa && Lampa.Storage && Lampa.Storage.set) {
+        // Сохраняем строкой: Lampa.Storage кэширует объекты по ссылке, а нам нужен «снимок»
+        Lampa.Storage.set(key, json, true, function (e) {
+          ok = false;
+          lastError = e;
+        });
+      } else window.localStorage.setItem(key, json);
+    } catch (e) {
+      ok = false;
+      lastError = e;
+    }
+    if (!ok) {
+      // Последняя попытка — напрямую
+      try {
+        window.localStorage.setItem(key, json);
+        ok = true;
+      } catch (e) {
+        lastError = e;
+      }
+    }
+    return ok;
+  }
+  function validate(s) {
+    if (!s || typeof s !== 'object') return false;
+    if (typeof s.v !== 'number') return false;
+    if (!s.pets || typeof s.pets.length !== 'number') return false;
+    for (var i = 0; i < s.pets.length; i++) {
+      var p = s.pets[i];
+      if (!p || !p.id || typeof p.seed !== 'number' || !p.breed) return false;
+    }
+    if (!s.inventory || typeof s.inventory !== 'object') return false;
+    return true;
+  }
 
-
-    /* ==================== svg-character.js ==================== */
-
-    /* ==========================================================================
-       LAMPA PET 3.0 — 16-Bit Multi-Tone Pixel-Art Cat Renderer (5 Poses + 6 Coats)
-       Richer pixel shading, highlights, whiskers, cheek blush, expressive eyes,
-       laser dot prop, butterfly, paw prints, scratch marks & 8-bit chiptune synth.
-       ========================================================================== */
-    
-    function lpRenderEquippedBody(equipped) {
-        var html = '';
-        var cats = ['costume', 'rare', 'collar', 'scarf', 'bow', 'festive'];
-        if (!equipped) return html;
-        for (var i = 0; i < cats.length; i++) {
-            var id = equipped[cats[i]];
-            if (!id) continue;
-            var item = lpGetWardrobeItem(id);
-            if (!item) continue;
-            if (cats[i] === 'festive' && id !== 'festive_bell') continue;
-            if (item.svg) html += item.svg;
-        }
-        return html;
-    }
-    
-    function lpRenderEquippedHead(equipped) {
-        var html = '';
-        var cats = ['glasses', 'headphones', 'hat', 'festive', 'rare'];
-        if (!equipped) return html;
-        for (var i = 0; i < cats.length; i++) {
-            var id = equipped[cats[i]];
-            if (!id) continue;
-            var item = lpGetWardrobeItem(id);
-            if (!item) continue;
-            if (cats[i] === 'festive' && id === 'festive_bell') continue;
-            if (cats[i] === 'rare') {
-                if (item.headSvg) html += item.headSvg;
-            } else if (item.svg) {
-                html += item.svg;
-            }
-        }
-        return html;
-    }
-    
-    /* Multi-tone 16-bit Pixel Cat Head with Whiskers, Rim Highlight & Expressive Eyes */
-    function lpBuildCatHeadSVG(equipped, healthState, pal) {
-        var isDead = (healthState === 'dead');
-        var isDying = (healthState === 'dying');
-        var headGear = lpRenderEquippedHead(equipped);
-    
-        var eyesBlock = isDead
-            ? '<g class="lp-eyes-dead">' +
-                  '<rect x="21" y="55" width="3" height="3" fill="#10121a"/><rect x="27" y="55" width="3" height="3" fill="#10121a"/>' +
-                  '<rect x="24" y="58" width="3" height="3" fill="#10121a"/>' +
-                  '<rect x="21" y="61" width="3" height="3" fill="#10121a"/><rect x="27" y="61" width="3" height="3" fill="#10121a"/>' +
-                  '<rect x="42" y="55" width="3" height="3" fill="#10121a"/><rect x="48" y="55" width="3" height="3" fill="#10121a"/>' +
-                  '<rect x="45" y="58" width="3" height="3" fill="#10121a"/>' +
-                  '<rect x="42" y="61" width="3" height="3" fill="#10121a"/><rect x="48" y="61" width="3" height="3" fill="#10121a"/>' +
-              '</g>'
-            : (isDying
-                ? '<g class="lp-eyes-weak">' +
-                      '<rect x="21" y="58" width="9" height="3" fill="#10121a"/>' +
-                      '<rect x="42" y="58" width="9" height="3" fill="#10121a"/>' +
-                      '<rect x="23" y="61" width="3" height="4" fill="#70d6ff"/>' +
-                  '</g>'
-                : '<g class="lp-eyes-open">' +
-                      '<rect x="22" y="54" width="6" height="9" fill="' + pal.eyeColor + '"/>' +
-                      '<rect x="22" y="54" width="3" height="3" fill="' + pal.eyeGlow + '"/>' +
-                      '<rect x="26" y="60" width="2" height="2" fill="' + pal.eyeGlow + '" opacity="0.55"/>' +
-                      '<rect x="43" y="54" width="6" height="9" fill="' + pal.eyeColor + '"/>' +
-                      '<rect x="43" y="54" width="3" height="3" fill="' + pal.eyeGlow + '"/>' +
-                      '<rect x="47" y="60" width="2" height="2" fill="' + pal.eyeGlow + '" opacity="0.55"/>' +
-                  '</g>');
-    
-        return '' +
-            '<g class="lp-head-group">' +
-                /* Left & Right Layered Ears */
-                '<g class="lp-ear-left">' +
-                    '<path d="M18 34 h8 v4 h4 v10 h-16 v-10 h4 z" fill="#10121a"/>' +
-                    '<rect x="20" y="38" width="8" height="10" fill="' + pal.furMid + '"/>' +
-                    '<rect x="20" y="38" width="4" height="4" fill="' + pal.furHi + '"/>' +
-                    '<rect x="22" y="41" width="4" height="5" fill="' + pal.earPink + '"/>' +
-                '</g>' +
-                '<g class="lp-ear-right">' +
-                    '<path d="M44 34 h8 v4 h4 v10 h-16 v-10 h4 z" fill="#10121a"/>' +
-                    '<rect x="46" y="38" width="8" height="10" fill="' + pal.furMid + '"/>' +
-                    '<rect x="46" y="38" width="4" height="4" fill="' + pal.furHi + '"/>' +
-                    '<rect x="48" y="41" width="4" height="5" fill="' + pal.earPink + '"/>' +
-                '</g>' +
-    
-                /* Rounded Pixel Head Silhouette */
-                '<path d="M16 44 h42 v4 h4 v24 h-4 v4 h-42 v-4 h-4 v-24 h4 z" fill="#10121a"/>' +
-                /* Fur Base + Top Rim Highlight + Side Shadow */
-                '<rect x="16" y="48" width="42" height="24" fill="' + pal.furMid + '"/>' +
-                '<rect x="18" y="46" width="38" height="4" fill="' + pal.furHi + '"/>' +
-                '<rect x="52" y="48" width="6" height="14" fill="' + pal.furDark + '"/>' +
-    
-                /* Forehead Tabby Stripes ("M" mark) */
-                '<rect x="29" y="46" width="3" height="8" fill="' + pal.stripe + '"/>' +
-                '<rect x="35" y="46" width="4" height="10" fill="' + pal.stripe + '"/>' +
-                '<rect x="42" y="46" width="3" height="8" fill="' + pal.stripe + '"/>' +
-    
-                /* Soft Fluffy White Cheeks & Muzzle */
-                '<rect x="16" y="60" width="42" height="12" fill="' + pal.white + '"/>' +
-                '<rect x="25" y="56" width="22" height="8" fill="' + pal.white + '"/>' +
-                '<rect x="18" y="70" width="38" height="2" fill="' + pal.whiteShade + '"/>' +
-    
-                /* Cute Pink Cheek Blush */
-                '<rect x="17" y="63" width="5" height="3" fill="#ff8fa3" opacity="0.55"/>' +
-                '<rect x="50" y="63" width="5" height="3" fill="#ff8fa3" opacity="0.55"/>' +
-    
-                /* Pixel Whiskers */
-                '<rect x="8" y="61" width="6" height="2" fill="#c8cdd9" opacity="0.75"/>' +
-                '<rect x="9" y="65" width="5" height="2" fill="#c8cdd9" opacity="0.75"/>' +
-                '<rect x="58" y="61" width="6" height="2" fill="#c8cdd9" opacity="0.75"/>' +
-                '<rect x="58" y="65" width="5" height="2" fill="#c8cdd9" opacity="0.75"/>' +
-    
-                /* Pink Nose & ":3" Cat Smile */
-                '<rect x="34" y="62" width="4" height="3" fill="' + pal.earPink + '"/>' +
-                '<rect x="31" y="66" width="3" height="2" fill="#2c303a"/>' +
-                '<rect x="34" y="65" width="4" height="2" fill="#2c303a"/>' +
-                '<rect x="38" y="66" width="3" height="2" fill="#2c303a"/>' +
-    
-                eyesBlock +
-                '<g class="lp-eyes-happy">' +
-                    '<rect x="21" y="58" width="3" height="3" fill="#10121a"/><rect x="24" y="55" width="3" height="3" fill="#10121a"/><rect x="27" y="58" width="3" height="3" fill="#10121a"/>' +
-                    '<rect x="42" y="58" width="3" height="3" fill="#10121a"/><rect x="45" y="55" width="3" height="3" fill="#10121a"/><rect x="48" y="58" width="3" height="3" fill="#10121a"/>' +
-                '</g>' +
-                '<g class="lp-eyes-closed">' +
-                    '<rect x="21" y="59" width="9" height="3" fill="#10121a"/>' +
-                    '<rect x="42" y="59" width="9" height="3" fill="#10121a"/>' +
-                '</g>' +
-                '<g class="lp-eyes-wide">' +
-                    '<rect x="21" y="53" width="9" height="10" fill="#ffffff"/>' +
-                    '<rect x="24" y="56" width="4" height="5" fill="#10121a"/>' +
-                    '<rect x="42" y="53" width="9" height="10" fill="#ffffff"/>' +
-                    '<rect x="45" y="56" width="4" height="5" fill="#10121a"/>' +
-                '</g>' +
-    
-                (isDead ? '<ellipse cx="37" cy="26" rx="14" ry="3.5" fill="none" stroke="#9be7ff" stroke-width="2.5"/>' : '') +
-                headGear +
-            '</g>';
-    }
-    
-    function lpBuildStandingCatSVG(equipped, healthState, pal) {
-        var bodyLayers = lpRenderEquippedBody(equipped);
-        return '' +
-            '<svg class="lp-pet-svg lp-svg-stand" viewBox="0 0 128 112" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">' +
-                '<ellipse class="lp-shadow" cx="62" cy="105" rx="38" ry="5" fill="rgba(0,0,0,0.45)"/>' +
-                '<g class="lp-body-group">' +
-                    '<g class="lp-tail">' +
-                        '<path d="M92 64 h8 v-8 h4 v-16 h4 v-12 h12 v16 h-4 v16 h-4 v12 h-8 v8 h-12 z" fill="#10121a"/>' +
-                        '<rect x="96" y="68" width="8" height="8" fill="' + pal.furDark + '"/>' +
-                        '<rect x="100" y="60" width="8" height="12" fill="' + pal.furMid + '"/>' +
-                        '<rect x="104" y="48" width="8" height="16" fill="' + pal.furMid + '"/>' +
-                        '<rect x="104" y="56" width="8" height="4" fill="' + pal.stripe + '"/>' +
-                        '<rect x="100" y="66" width="8" height="4" fill="' + pal.stripe + '"/>' +
-                        '<rect x="108" y="32" width="8" height="16" fill="' + pal.white + '"/>' +
-                        '<rect x="112" y="32" width="4" height="14" fill="' + pal.whiteShade + '"/>' +
-                    '</g>' +
-                    '<g class="lp-paw-left">' +
-                        '<rect x="76" y="84" width="16" height="20" fill="#10121a"/>' +
-                        '<rect x="80" y="84" width="8" height="12" fill="' + pal.furDark + '"/>' +
-                        '<rect x="80" y="96" width="12" height="4" fill="' + pal.white + '"/>' +
-                        '<rect x="64" y="84" width="14" height="20" fill="#10121a"/>' +
-                        '<rect x="68" y="84" width="6" height="12" fill="' + pal.furMid + '"/>' +
-                        '<rect x="68" y="96" width="8" height="4" fill="' + pal.white + '"/>' +
-                    '</g>' +
-                    '<rect x="44" y="56" width="52" height="32" fill="#10121a"/>' +
-                    '<rect x="48" y="60" width="44" height="24" fill="' + pal.furMid + '"/>' +
-                    '<rect x="48" y="60" width="44" height="4" fill="' + pal.furHi + '"/>' +
-                    '<rect x="56" y="60" width="6" height="12" fill="' + pal.stripe + '"/>' +
-                    '<rect x="68" y="60" width="6" height="14" fill="' + pal.stripe + '"/>' +
-                    '<rect x="80" y="60" width="6" height="10" fill="' + pal.stripe + '"/>' +
-                    '<rect x="52" y="80" width="36" height="4" fill="' + pal.whiteShade + '"/>' +
-                    '<g class="lp-paw-right">' +
-                        '<rect x="34" y="80" width="16" height="24" fill="#10121a"/>' +
-                        '<rect x="38" y="80" width="8" height="14" fill="' + pal.furMid + '"/>' +
-                        '<rect x="38" y="94" width="8" height="6" fill="' + pal.white + '"/>' +
-                        '<rect x="48" y="82" width="14" height="22" fill="#10121a"/>' +
-                        '<rect x="52" y="82" width="6" height="12" fill="' + pal.furDark + '"/>' +
-                        '<rect x="52" y="94" width="8" height="6" fill="' + pal.white + '"/>' +
-                    '</g>' +
-                    bodyLayers +
-                    lpBuildCatHeadSVG(equipped, healthState, pal) +
-                '</g>' +
-            '</svg>';
-    }
-    
-    function lpBuildSittingCatSVG(equipped, healthState, pal) {
-        var bodyLayers = lpRenderEquippedBody(equipped);
-        return '' +
-            '<svg class="lp-pet-svg lp-svg-sit" viewBox="0 0 128 112" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">' +
-                '<ellipse class="lp-shadow" cx="62" cy="105" rx="34" ry="5" fill="rgba(0,0,0,0.45)"/>' +
-                '<g class="lp-body-group">' +
-                    '<g class="lp-tail">' +
-                        '<path d="M84 82 h10 v-12 h4 v-14 h12 v18 h-4 v14 h-8 v8 h-14 z" fill="#10121a"/>' +
-                        '<rect x="88" y="84" width="8" height="6" fill="' + pal.furDark + '"/>' +
-                        '<rect x="94" y="72" width="8" height="14" fill="' + pal.furMid + '"/>' +
-                        '<rect x="98" y="58" width="8" height="16" fill="' + pal.white + '"/>' +
-                    '</g>' +
-                    '<rect x="42" y="60" width="44" height="42" fill="#10121a"/>' +
-                    '<rect x="46" y="64" width="36" height="34" fill="' + pal.furMid + '"/>' +
-                    '<rect x="46" y="64" width="36" height="4" fill="' + pal.furHi + '"/>' +
-                    '<rect x="64" y="66" width="6" height="14" fill="' + pal.stripe + '"/>' +
-                    '<rect x="74" y="70" width="6" height="14" fill="' + pal.stripe + '"/>' +
-                    '<rect x="46" y="68" width="16" height="24" fill="' + pal.white + '"/>' +
-                    '<g class="lp-paw-right">' +
-                        '<rect x="38" y="92" width="16" height="10" fill="#10121a"/>' +
-                        '<rect x="40" y="94" width="12" height="6" fill="' + pal.white + '"/>' +
-                    '</g>' +
-                    '<rect x="56" y="92" width="16" height="10" fill="#10121a"/>' +
-                    '<rect x="58" y="94" width="12" height="6" fill="' + pal.white + '"/>' +
-                    bodyLayers +
-                    '<g transform="translate(8, -4)">' + lpBuildCatHeadSVG(equipped, healthState, pal) + '</g>' +
-                '</g>' +
-            '</svg>';
-    }
-    
-    function lpBuildSleepingCatSVG(equipped, pal) {
-        var headGear = lpRenderEquippedHead(equipped);
-        return '' +
-            '<svg class="lp-pet-svg lp-svg-sleep" viewBox="0 0 128 112" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">' +
-                '<g class="lp-sleep-group">' +
-                    '<g class="lp-hanging-tail">' +
-                        '<path d="M16 58 h14 v22 h4 v16 h-16 v-12 h-4 v-16 h2 z" fill="#10121a"/>' +
-                        '<rect x="20" y="60" width="8" height="14" fill="' + pal.furMid + '"/>' +
-                        '<rect x="20" y="66" width="8" height="4" fill="' + pal.stripe + '"/>' +
-                        '<rect x="22" y="74" width="8" height="18" fill="' + pal.white + '"/>' +
-                    '</g>' +
-                    '<path d="M14 40 h8 v-8 h10 v-6 h30 v6 h8 v28 h-56 z" fill="#10121a"/>' +
-                    '<rect x="18" y="36" width="48" height="22" fill="' + pal.furMid + '"/>' +
-                    '<rect x="26" y="30" width="32" height="8" fill="' + pal.furHi + '"/>' +
-                    '<rect x="30" y="30" width="5" height="14" fill="' + pal.stripe + '"/>' +
-                    '<rect x="42" y="30" width="5" height="14" fill="' + pal.stripe + '"/>' +
-                    '<rect x="62" y="42" width="6" height="8" fill="#d63031"/>' +
-                    '<rect x="68" y="24" width="12" height="12" fill="#10121a"/>' +
-                    '<rect x="70" y="26" width="8" height="8" fill="' + pal.furMid + '"/>' +
-                    '<rect x="72" y="28" width="4" height="4" fill="' + pal.earPink + '"/>' +
-                    '<rect x="92" y="24" width="12" height="12" fill="#10121a"/>' +
-                    '<rect x="94" y="26" width="8" height="8" fill="' + pal.furMid + '"/>' +
-                    '<rect x="96" y="28" width="4" height="4" fill="' + pal.earPink + '"/>' +
-                    '<rect x="64" y="34" width="42" height="26" fill="#10121a"/>' +
-                    '<rect x="68" y="38" width="34" height="18" fill="' + pal.furMid + '"/>' +
-                    '<rect x="68" y="46" width="34" height="10" fill="' + pal.white + '"/>' +
-                    '<rect x="54" y="54" width="22" height="8" fill="#10121a"/>' +
-                    '<rect x="56" y="56" width="18" height="4" fill="' + pal.white + '"/>' +
-                    '<rect x="92" y="54" width="18" height="8" fill="#10121a"/>' +
-                    '<rect x="94" y="56" width="14" height="4" fill="' + pal.white + '"/>' +
-                    '<rect x="73" y="46" width="7" height="3" fill="#10121a"/>' +
-                    '<rect x="90" y="46" width="7" height="3" fill="#10121a"/>' +
-                    '<rect x="83" y="50" width="4" height="3" fill="' + pal.earPink + '"/>' +
-                    '<g transform="translate(50, -8)">' + headGear + '</g>' +
-                '</g>' +
-            '</svg>';
-    }
-    
-    function lpBuildStretchCatSVG(equipped, healthState, pal) {
-        return '' +
-            '<svg class="lp-pet-svg lp-svg-stretch" viewBox="0 0 128 112" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">' +
-                '<ellipse class="lp-shadow" cx="60" cy="105" rx="44" ry="5" fill="rgba(0,0,0,0.45)"/>' +
-                '<g class="lp-body-group">' +
-                    '<g class="lp-tail">' +
-                        '<path d="M92 54 h8 v-20 h12 v24 h-8 v12 h-12 z" fill="#10121a"/>' +
-                        '<rect x="96" y="52" width="8" height="12" fill="' + pal.furMid + '"/>' +
-                        '<rect x="100" y="36" width="8" height="16" fill="' + pal.white + '"/>' +
-                    '</g>' +
-                    '<path d="M46 74 L96 54 L96 84 L46 92 Z" fill="#10121a"/>' +
-                    '<path d="M50 76 L92 58 L92 80 L50 88 Z" fill="' + pal.furMid + '"/>' +
-                    '<rect x="68" y="64" width="6" height="12" fill="' + pal.stripe + '"/>' +
-                    '<rect x="80" y="60" width="6" height="12" fill="' + pal.stripe + '"/>' +
-                    '<rect x="82" y="76" width="14" height="26" fill="#10121a"/>' +
-                    '<rect x="86" y="78" width="6" height="16" fill="' + pal.furMid + '"/>' +
-                    '<rect x="84" y="94" width="10" height="6" fill="' + pal.white + '"/>' +
-                    '<rect x="10" y="92" width="38" height="10" fill="#10121a"/>' +
-                    '<rect x="14" y="94" width="20" height="6" fill="' + pal.white + '"/>' +
-                    '<rect x="34" y="94" width="12" height="6" fill="' + pal.furMid + '"/>' +
-                    '<g transform="translate(10, 22)">' + lpBuildCatHeadSVG(equipped, healthState, pal) + '</g>' +
-                '</g>' +
-            '</svg>';
-    }
-    
-    function lpBuildPlayCatSVG(equipped, healthState, pal) {
-        var bodyLayers = lpRenderEquippedBody(equipped);
-        return '' +
-            '<svg class="lp-pet-svg lp-svg-play" viewBox="0 0 128 112" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">' +
-                '<ellipse class="lp-shadow" cx="58" cy="105" rx="40" ry="5" fill="rgba(0,0,0,0.45)"/>' +
-                '<g class="lp-body-group">' +
-                    '<g class="lp-tail">' +
-                        '<path d="M92 64 h10 v-18 h12 v22 h-8 v10 h-14 z" fill="#10121a"/>' +
-                        '<rect x="96" y="64" width="8" height="10" fill="' + pal.furMid + '"/>' +
-                        '<rect x="102" y="48" width="8" height="16" fill="' + pal.white + '"/>' +
-                    '</g>' +
-                    '<rect x="46" y="64" width="48" height="28" fill="#10121a"/>' +
-                    '<rect x="50" y="68" width="40" height="20" fill="' + pal.furMid + '"/>' +
-                    '<rect x="62" y="68" width="6" height="12" fill="' + pal.stripe + '"/>' +
-                    '<rect x="76" y="68" width="6" height="12" fill="' + pal.stripe + '"/>' +
-                    '<rect x="76" y="88" width="14" height="14" fill="#10121a"/>' +
-                    '<rect x="78" y="94" width="10" height="6" fill="' + pal.white + '"/>' +
-                    '<g class="lp-paw-right">' +
-                        '<rect x="28" y="84" width="18" height="10" fill="#10121a"/>' +
-                        '<rect x="30" y="86" width="14" height="6" fill="' + pal.white + '"/>' +
-                    '</g>' +
-                    bodyLayers +
-                    '<g transform="translate(8, 8)">' + lpBuildCatHeadSVG(equipped, healthState, pal) + '</g>' +
-                    '<g class="lp-yarn-ball">' +
-                        '<rect x="4" y="84" width="20" height="20" rx="10" fill="#10121a"/>' +
-                        '<rect x="6" y="86" width="16" height="16" rx="8" fill="#d63031"/>' +
-                        '<rect x="8" y="89" width="12" height="2" fill="#8f1d1d"/>' +
-                        '<rect x="7" y="94" width="14" height="2" fill="#8f1d1d"/>' +
-                        '<rect x="10" y="87" width="2" height="14" fill="#ff6b6b" opacity="0.6"/>' +
-                        '<rect x="0" y="102" width="10" height="2" fill="#d63031"/>' +
-                    '</g>' +
-                '</g>' +
-            '</svg>';
-    }
-    
-    function lpBuildPetSVG(equipped, pose, healthState, coatId) {
-        var pal = lpGetCoatPalette(coatId);
-        if (pose === 'sleep') return lpBuildSleepingCatSVG(equipped, pal);
-        if (pose === 'sit') return lpBuildSittingCatSVG(equipped, healthState, pal);
-        if (pose === 'stretch') return lpBuildStretchCatSVG(equipped, healthState, pal);
-        if (pose === 'play') return lpBuildPlayCatSVG(equipped, healthState, pal);
-        return lpBuildStandingCatSVG(equipped, healthState, pal);
-    }
-    
-    function lpBuildPawPrintSVG() {
-        return '<svg viewBox="0 0 16 14" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">' +
-            '<rect x="2" y="3" width="3" height="3" fill="#b4b9c5"/><rect x="6" y="1" width="3" height="3" fill="#b4b9c5"/>' +
-            '<rect x="11" y="3" width="3" height="3" fill="#b4b9c5"/><rect x="4" y="7" width="8" height="5" fill="#9ea4b2"/></svg>';
-    }
-    
-    function lpBuildScratchMarksSVG() {
-        return '<svg viewBox="0 0 64 64" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">' +
-            '<path d="M10 10 L36 44" stroke="#10121a" stroke-width="6"/><path d="M10 10 L36 44" stroke="#ffffff" stroke-width="3"/>' +
-            '<path d="M24 6 L50 40" stroke="#10121a" stroke-width="6"/><path d="M24 6 L50 40" stroke="#ffd166" stroke-width="3"/>' +
-            '<path d="M38 14 L58 46" stroke="#10121a" stroke-width="6"/><path d="M38 14 L58 46" stroke="#ffffff" stroke-width="3"/></svg>';
-    }
-    
-    function lpBuildButterflySVG() {
-        return '<svg viewBox="0 0 24 20" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">' +
-            '<rect x="2" y="4" width="8" height="8" fill="#a55eea"/><rect x="4" y="6" width="4" height="4" fill="#ffd166"/>' +
-            '<rect x="14" y="4" width="8" height="8" fill="#a55eea"/><rect x="16" y="6" width="4" height="4" fill="#ffd166"/>' +
-            '<rect x="10" y="6" width="4" height="10" fill="#10121a"/>' +
-            '<rect x="4" y="12" width="6" height="5" fill="#70e4ff"/><rect x="14" y="12" width="6" height="5" fill="#70e4ff"/></svg>';
-    }
-    
-    function lpBuildHeadIconSVG() {
-        return '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-            '<path d="M4 9L4 4L9 7H15L20 4V9C21 10.5 21 12 21 14C21 18 17 20.5 12 20.5C7 20.5 3 18 3 14C3 12 3 10.5 4 9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' +
-            '<rect x="8" y="12" width="2" height="2.4" fill="currentColor"/><rect x="14" y="12" width="2" height="2.4" fill="currentColor"/>' +
-            '<path d="M10.5 16L12 17L13.5 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-    }
-    
-    /* Optional lightweight 8-bit chiptune sound effect (off by default, WebAudio only) */
-    function lpPlayRetroSound(type, enabled) {
-        if (!enabled) return;
-        try {
-            var AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtx) return;
-            var ctx = new AudioCtx();
-            var osc = ctx.createOscillator();
-            var gain = ctx.createGain();
-            osc.type = 'square';
-            gain.gain.value = 0.04;
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            var now = ctx.currentTime;
-            if (type === 'levelup') {
-                osc.frequency.setValueAtTime(523, now);
-                osc.frequency.setValueAtTime(659, now + 0.09);
-                osc.frequency.setValueAtTime(784, now + 0.18);
-                osc.start(now);
-                osc.stop(now + 0.32);
-            } else {
-                osc.frequency.setValueAtTime(620, now);
-                osc.frequency.exponentialRampToValueAtTime(840, now + 0.11);
-                osc.start(now);
-                osc.stop(now + 0.14);
-            }
-        } catch (e) {}
-    }
-    
-
-
-    /* ==================== progression.js ==================== */
-
-    /* ==========================================================================
-       LAMPA PET 3.0 — Storage, Progression, 6 Coats, 15 Evolution Ranks,
-       Growth (Every 3 Watches), 3-Day Health & 12 Achievements
-       ========================================================================== */
-    
-    var LP_STORAGE_STATE_KEY = 'lampa_pet_state_v1';
-    var LP_STORAGE_SETTINGS_KEY = 'lampa_pet_settings_v1';
-    
-    var LP_GROWTH_STAGES = [
-        { stage: 0, minWatches: 0,  scale: 0.52, label: 'Маленький котёнок' },
-        { stage: 1, minWatches: 3,  scale: 0.62, label: 'Подросший котёнок' },
-        { stage: 2, minWatches: 6,  scale: 0.72, label: 'Юный котик' },
-        { stage: 3, minWatches: 9,  scale: 0.82, label: 'Бодрый кот' },
-        { stage: 4, minWatches: 12, scale: 0.91, label: 'Крупный кот' },
-        { stage: 5, minWatches: 15, scale: 1.00, label: 'Взрослый кот (макс.)' }
-    ];
-    
-    var LP_ACHIEVEMENTS = [
-        { id: 'first_watch',   title: 'Первый сеанс',       desc: 'Завершите первый просмотр фильма или серии', xpReward: 40,  check: function (s) { return (s.stats.moviesCompleted + s.stats.episodesCompleted) >= 1; } },
-        { id: 'marathon_3',    title: 'Первый скачок роста', desc: 'Завершите 3 просмотра — котёнок вырастет!',  xpReward: 80,  rewardItem: 'festive_santa', check: function (s) { return (s.stats.moviesCompleted + s.stats.episodesCompleted) >= 3; } },
-        { id: 'movies_5',      title: 'Киноман',            desc: 'Посмотрите до конца 5 фильмов',              xpReward: 150, check: function (s) { return s.stats.moviesCompleted >= 5; } },
-        { id: 'episodes_10',   title: 'Сериаломан',         desc: 'Посмотрите до конца 10 серий',               xpReward: 140, check: function (s) { return s.stats.episodesCompleted >= 10; } },
-        { id: 'full_grown',    title: 'Взрослый кот',       desc: 'Завершите 15 просмотров и вырастите до макс.', xpReward: 200, check: function (s) { return (s.stats.moviesCompleted + s.stats.episodesCompleted) >= 15; } },
-        { id: 'season_master', title: 'Мастер сезонов',     desc: 'Завершите целый сезон сериала',              xpReward: 220, rewardItem: 'rare_royal_mantle', check: function (s) { return s.stats.seasonsCompleted >= 1; } },
-        { id: 'night_owl',     title: 'Ночной зритель',     desc: 'Завершите просмотр после 22:00 или до 04:00', xpReward: 90, rewardItem: 'festive_witch', check: function (s) { return s.stats.nightWatches >= 1; } },
-        { id: 'watch_3h',      title: 'Уютный вечер',       desc: 'Накопите 3 часа реального просмотра',        xpReward: 100, check: function (s) { return s.stats.totalWatchSeconds >= 10800; } },
-        { id: 'watch_10h',     title: '10 часов в кино',    desc: 'Накопите 10 часов реального просмотра',      xpReward: 260, check: function (s) { return s.stats.totalWatchSeconds >= 36000; } },
-        { id: 'poster_artist', title: 'Острые коготки',     desc: 'Кот поцарапал постеры 5 раз',                xpReward: 70,  check: function (s) { return (s.stats.scratchesMade || 0) >= 5; } },
-        { id: 'level_10',      title: 'Зимняя легенда',     desc: 'Достигните 10 уровня питомца',               xpReward: 250, check: function (s) { return s.level >= 10; } },
-        { id: 'level_15',      title: 'Король Lampa',       desc: 'Достигните 15 уровня эволюции (Максимальный)', xpReward: 400, check: function (s) { return s.level >= 15; } }
-    ];
-    
-    function lpGetDefaultSettings() {
-        return {
-            enabled: true,
-            size: 'auto',
-            speed: 'normal',
-            posterInteract: true,
-            randomActions: true,
-            healthMode: true,
-            lowPower: false,
-            retroSound: false,
-            tempHidden: false
-        };
-    }
-    
-    function lpGetDefaultState() {
-        var now = Date.now();
-        return {
-            version: 4,
-            name: 'Мурзик',
-            coat: 'tabby_gray',
-            level: 1,
-            xp: 0,
-            totalXp: 0,
-            equipped: {
-                collar: 'collar_red',
-                bow: 'bow_red',
-                hat: null,
-                glasses: null,
-                scarf: null,
-                costume: null,
-                headphones: null,
-                festive: null,
-                rare: null
-            },
-            unlockedItems: ['collar_red', 'bow_red', 'glasses_3d'],
-            achievements: [],
-            awardedKeys: {},
-            seasonProgress: {},
-            hashWatchSeconds: {},
-            history: [],
-            stats: {
-                moviesCompleted: 0,
-                moviesProgressed: 0,
-                episodesCompleted: 0,
-                seasonsCompleted: 0,
-                totalWatchSeconds: 0,
-                nightWatches: 0,
-                scratchesMade: 0,
-                rareEventsSeen: 0,
-                createdAt: now,
-                lastWatchAt: now
-            }
-        };
-    }
-    
-    function lpGetGrowthInfo(state) {
-        var totalWatches = ((state && state.stats) ? (state.stats.moviesCompleted + state.stats.episodesCompleted) : 0);
-        var stageIdx = Math.min(LP_GROWTH_STAGES.length - 1, Math.floor(totalWatches / 3));
-        var current = LP_GROWTH_STAGES[stageIdx];
-        var isMax = (stageIdx >= LP_GROWTH_STAGES.length - 1);
-        var nextIn = isMax ? 0 : ((stageIdx + 1) * 3 - totalWatches);
-        return { stage: current.stage, maxStage: LP_GROWTH_STAGES.length - 1, scale: current.scale, label: current.label, totalWatches: totalWatches, nextGrowthIn: nextIn, isMax: isMax };
-    }
-    
-    function lpGetHealthInfo(state, settings, nowTs) {
-        if (settings && settings.healthMode === false) {
-            return { status: 'healthy', hp: 100, hoursIdle: 0, label: 'Здоров (режим голодания выкл.)' };
-        }
-        var now = nowTs || Date.now();
-        var last = (state && state.stats && state.stats.lastWatchAt) ? state.stats.lastWatchAt : now;
-        var hoursIdle = Math.max(0, (now - last) / 3600000);
-        if (hoursIdle < 48) return { status: 'healthy', hp: 100, hoursIdle: hoursIdle, label: 'Бодрый и здоровый' };
-        if (hoursIdle < 72) {
-            var hpLonely = Math.round(100 - ((hoursIdle - 48) / 24) * 60);
-            return { status: 'lonely', hp: Math.max(40, Math.min(99, hpLonely)), hoursIdle: hoursIdle, label: 'Скучает без фильмов (' + Math.floor(72 - hoursIdle) + ' ч до ослабления)' };
-        }
-        if (hoursIdle < 96) {
-            var hpDying = Math.round(40 - ((hoursIdle - 72) / 24) * 35);
-            return { status: 'dying', hp: Math.max(5, Math.min(39, hpDying)), hoursIdle: hoursIdle, label: 'Начинает умирать! Посмотрите фильм' };
-        }
-        return { status: 'dead', hp: 0, hoursIdle: hoursIdle, label: 'Умер от тоски без кино — включите фильм, чтобы оживить' };
-    }
-    
-    function lpStorageGet(key, fallback) {
-        try {
-            if (window.Lampa && Lampa.Storage && typeof Lampa.Storage.get === 'function') {
-                var val = Lampa.Storage.get(key, '');
-                if (val && typeof val === 'object') return val;
-                if (typeof val === 'string' && val.length > 0) return JSON.parse(val);
-            }
-        } catch (e) {}
-        try {
-            if (window.localStorage) {
-                var raw = window.localStorage.getItem(key);
-                if (raw) return JSON.parse(raw);
-            }
-        } catch (e2) {}
-        return fallback;
-    }
-    
-    function lpStorageSet(key, value) {
-        try { if (window.Lampa && Lampa.Storage && typeof Lampa.Storage.set === 'function') Lampa.Storage.set(key, value); } catch (e) {}
-        try { if (window.localStorage) window.localStorage.setItem(key, JSON.stringify(value)); } catch (e2) {}
-    }
-    
-    function lpMergeDefaults(defaults, saved) {
-        var out = {};
-        var k;
-        for (k in defaults) {
-            if (Object.prototype.hasOwnProperty.call(defaults, k)) {
-                if (defaults[k] && typeof defaults[k] === 'object' && !Array.isArray(defaults[k])) {
-                    out[k] = lpMergeDefaults(defaults[k], (saved && saved[k]) ? saved[k] : {});
-                } else if (saved && typeof saved[k] !== 'undefined') {
-                    out[k] = saved[k];
-                } else {
-                    out[k] = Array.isArray(defaults[k]) ? defaults[k].slice() : defaults[k];
-                }
-            }
-        }
-        return out;
-    }
-    
-    function lpXpForNextLevel(level) {
-        var lvl = Math.max(1, parseInt(level, 10) || 1);
-        return Math.round(120 + (lvl - 1) * 55 + Math.pow(lvl - 1, 1.45) * 18);
-    }
-    
-    function lpCountUnlockedItems(state) {
-        var count = 0;
-        for (var i = 0; i < LP_WARDROBE_CATALOG.length; i++) {
-            if (lpIsItemUnlocked(LP_WARDROBE_CATALOG[i], state)) count++;
-        }
-        return count;
-    }
-    
-    function lpSyncUnlockedItems(state) {
-        var newlyUnlocked = [];
-        if (!state.unlockedItems) state.unlockedItems = [];
-        for (var i = 0; i < LP_WARDROBE_CATALOG.length; i++) {
-            var item = LP_WARDROBE_CATALOG[i];
-            if (state.unlockedItems.indexOf(item.id) === -1 && lpIsItemUnlocked(item, state)) {
-                state.unlockedItems.push(item.id);
-                newlyUnlocked.push(item);
-            }
-        }
-        return newlyUnlocked;
-    }
-    
-    function lpAddHistoryEntry(state, label, xp) {
-        if (!state.history) state.history = [];
-        state.history.unshift({ label: label, xp: xp, ts: Date.now() });
-        if (state.history.length > 40) state.history = state.history.slice(0, 40);
-    }
-    
-    function lpFormatDuration(seconds) {
-        var s = Math.max(0, Math.floor(seconds || 0));
-        var h = Math.floor(s / 3600);
-        var m = Math.floor((s % 3600) / 60);
-        return h > 0 ? (h + ' ч ' + m + ' мин') : (m + ' мин');
-    }
-    
-    function lpCreateProgressionManager(callbacks) {
-        var savedState = lpStorageGet(LP_STORAGE_STATE_KEY, null);
-        var savedSettings = lpStorageGet(LP_STORAGE_SETTINGS_KEY, null);
-        var state = lpMergeDefaults(lpGetDefaultState(), savedState);
-        var settings = lpMergeDefaults(lpGetDefaultSettings(), savedSettings);
-        if (!state.stats.lastWatchAt) state.stats.lastWatchAt = state.stats.createdAt || Date.now();
-        lpSyncUnlockedItems(state);
-    
-        function saveState() { lpStorageSet(LP_STORAGE_STATE_KEY, state); }
-        function saveSettings() { lpStorageSet(LP_STORAGE_SETTINGS_KEY, settings); }
-    
-        function recordWatchActivity() {
-            var prevHealth = lpGetHealthInfo(state, settings);
-            state.stats.lastWatchAt = Date.now();
-            saveState();
-            var revived = (prevHealth.status === 'dying' || prevHealth.status === 'dead');
-            if (revived && callbacks && typeof callbacks.onRevive === 'function') callbacks.onRevive(state, prevHealth.status);
-            return revived;
-        }
-    
-        function grantXP(amount, reason, awardKey) {
-            var pts = parseInt(amount, 10) || 0;
-            if (pts <= 0) return { awarded: false, reason: 'zero_xp' };
-            if (awardKey) {
-                if (state.awardedKeys[awardKey]) return { awarded: false, reason: 'duplicate' };
-                state.awardedKeys[awardKey] = Date.now();
-            }
-            var prevGrowth = lpGetGrowthInfo(state);
-            recordWatchActivity();
-            state.xp += pts;
-            state.totalXp += pts;
-            lpAddHistoryEntry(state, reason, pts);
-    
-            var leveledUp = false;
-            var levelsGained = 0;
-            while (state.xp >= lpXpForNextLevel(state.level)) {
-                state.xp -= lpXpForNextLevel(state.level);
-                state.level += 1;
-                leveledUp = true;
-                levelsGained += 1;
-            }
-    
-            var unlockedItems = lpSyncUnlockedItems(state);
-            var unlockedAchievements = checkAchievements();
-            var nextGrowth = lpGetGrowthInfo(state);
-            var grewUp = nextGrowth.stage > prevGrowth.stage;
-            saveState();
-    
-            var result = {
-                awarded: true, xp: pts, reason: reason,
-                leveledUp: leveledUp, levelsGained: levelsGained, newLevel: state.level,
-                grewUp: grewUp, growth: nextGrowth,
-                unlockedItems: unlockedItems, unlockedAchievements: unlockedAchievements
-            };
-            if (callbacks && typeof callbacks.onProgress === 'function') callbacks.onProgress(result, state);
-            return result;
-        }
-    
-        function checkAchievements() {
-            var gained = [];
-            for (var i = 0; i < LP_ACHIEVEMENTS.length; i++) {
-                var ach = LP_ACHIEVEMENTS[i];
-                if (state.achievements.indexOf(ach.id) === -1 && ach.check(state)) {
-                    state.achievements.push(ach.id);
-                    gained.push(ach);
-                    if (ach.xpReward > 0) {
-                        state.xp += ach.xpReward;
-                        state.totalXp += ach.xpReward;
-                        lpAddHistoryEntry(state, 'Достижение: ' + ach.title, ach.xpReward);
-                        while (state.xp >= lpXpForNextLevel(state.level)) {
-                            state.xp -= lpXpForNextLevel(state.level);
-                            state.level += 1;
-                        }
-                    }
-                    lpSyncUnlockedItems(state);
-                }
-            }
-            return gained;
-        }
-    
-        function toggleEquip(itemId) {
-            var item = lpGetWardrobeItem(itemId);
-            if (!item) return { ok: false, reason: 'not_found' };
-            if (!lpIsItemUnlocked(item, state)) return { ok: false, reason: 'locked' };
-            var cat = item.category;
-            state.equipped[cat] = (state.equipped[cat] === itemId) ? null : itemId;
-            saveState();
-            if (callbacks && typeof callbacks.onAppearanceChange === 'function') callbacks.onAppearanceChange(state);
-            return { ok: true, equipped: state.equipped[cat] === itemId, item: item };
-        }
-    
-        function setCoat(coatId) {
-            var coat = lpGetCoatPalette(coatId);
-            if (!lpIsCoatUnlocked(coat, state)) return { ok: false, reason: 'locked' };
-            state.coat = coat.id;
-            saveState();
-            if (callbacks && typeof callbacks.onAppearanceChange === 'function') callbacks.onAppearanceChange(state);
-            return { ok: true, coat: coat };
-        }
-    
-        function cycleName() {
-            var idx = LP_PET_NAME_PRESETS.indexOf(state.name);
-            state.name = LP_PET_NAME_PRESETS[(idx + 1) % LP_PET_NAME_PRESETS.length];
-            saveState();
-            return state.name;
-        }
-    
-        function updateSetting(key, value) {
-            settings[key] = value;
-            saveSettings();
-            if (callbacks && typeof callbacks.onSettingsChange === 'function') callbacks.onSettingsChange(settings, key, value);
-        }
-    
-        function resetProgress() {
-            state = lpGetDefaultState();
-            lpSyncUnlockedItems(state);
-            saveState();
-            if (callbacks && typeof callbacks.onAppearanceChange === 'function') callbacks.onAppearanceChange(state);
-            if (callbacks && typeof callbacks.onReset === 'function') callbacks.onReset(state);
-        }
-    
-        return {
-            getState: function () { return state; },
-            getSettings: function () { return settings; },
-            getGrowth: function () { return lpGetGrowthInfo(state); },
-            getRank: function () { return lpGetEvolutionRank(state.level); },
-            getHealth: function (nowTs) { return lpGetHealthInfo(state, settings, nowTs); },
-            recordWatchActivity: recordWatchActivity,
-            saveState: saveState,
-            grantXP: grantXP,
-            checkAchievements: checkAchievements,
-            toggleEquip: toggleEquip,
-            setCoat: setCoat,
-            cycleName: cycleName,
-            updateSetting: updateSetting,
-            resetProgress: resetProgress
-        };
-    }
-    
-
-
-    /* ==================== tracker.js ==================== */
-
-    /* ==========================================================================
-       LAMPA PET — Verified Real Watch Tracker (Anti-Abuse & Anti-Duplicate)
-       Uses real Lampa APIs verified in yumata/lampa-source:
-         - Lampa.Listener.follow('full', ...)      -> maps card metadata & hash
-         - Lampa.Player.listener.follow('start'/'destroy', ...)
-         - Lampa.PlayerVideo.listener.follow('timeupdate'/'play'/'pause'/'ended', ...)
-         - Lampa.Timeline.listener.follow('update', ...)
-       ========================================================================== */
-    
-    var LP_WATCH_RULES = {
-        MOVIE_PROGRESS_MIN_SEC: 600,      /* 10 min real watch for movie progress XP */
-        MOVIE_PROGRESS_MIN_PCT: 35,
-        MOVIE_COMPLETE_MIN_PCT: 80,
-        MOVIE_COMPLETE_MIN_SEC: 900,      /* 15 min real watch to prevent seek-to-end abuse */
-        EPISODE_PROGRESS_MIN_SEC: 300,    /* 5 min real watch for episode progress XP */
-        EPISODE_COMPLETE_MIN_PCT: 80,
-        EPISODE_COMPLETE_MIN_SEC: 600,    /* 10 min real watch */
-        FALLBACK_SEASON_EPISODES: 6,      /* Used only if TMDB episode_count is unavailable */
-        XP_MOVIE_PROGRESS: 35,
-        XP_MOVIE_COMPLETE: 85,
-        XP_EPISODE_PROGRESS: 20,
-        XP_EPISODE_COMPLETE: 45,
-        XP_SEASON_COMPLETE: 180
+  // Возвращает { state, source: 'main'|'backup'|null, error }
+  function load() {
+    var main = rawGet(KEY);
+    if (validate(main)) return {
+      state: main,
+      source: 'main'
     };
-    
-    function lpSafeHash(str) {
-        try {
-            if (window.Lampa && Lampa.Utils && typeof Lampa.Utils.hash === 'function') {
-                return String(Lampa.Utils.hash(str));
-            }
-        } catch (e) {}
-        /* Deterministic fallback hash matching standard string hashing */
-        var h = 0;
-        var s = String(str || '');
-        for (var i = 0; i < s.length; i++) {
-            h = ((h << 5) - h) + s.charCodeAt(i);
-            h |= 0;
-        }
-        return String(h);
+    var bak = rawGet(BACKUP_KEY);
+    if (validate(bak)) {
+      log('storage: main copy is broken, restored from backup');
+      return {
+        state: bak,
+        source: 'backup',
+        error: main ? 'broken' : 'missing'
+      };
     }
-    
-    function lpExtractCardInfo(card, playerData) {
-        var c = card || {};
-        var p = playerData || {};
-        var isSeries = Boolean(
-            c.original_name ||
-            c.first_air_date ||
-            c.number_of_seasons ||
-            (p && (p.season || p.episode))
-        );
-        var title = c.title || c.name || p.title || 'Видео';
-        var origTitle = c.original_name || c.original_title || title;
-        var id = c.id ? String(c.id) : lpSafeHash(origTitle);
-        var season = parseInt(p.season || (p.timeline && p.timeline.season) || 0, 10) || 0;
-        var episode = parseInt(p.episode || (p.timeline && p.timeline.episode) || 0, 10) || 0;
-    
-        var seasonEpisodeCount = 0;
-        if (isSeries && c.seasons && Array.isArray(c.seasons) && season > 0) {
-            for (var i = 0; i < c.seasons.length; i++) {
-                if (parseInt(c.seasons[i].season_number, 10) === season) {
-                    seasonEpisodeCount = parseInt(c.seasons[i].episode_count, 10) || 0;
-                    break;
-                }
-            }
-        }
-    
-        return {
-            id: id,
-            title: title,
-            origTitle: origTitle,
-            isSeries: isSeries,
-            season: season,
-            episode: episode,
-            seasonEpisodeCount: seasonEpisodeCount
-        };
-    }
-    
-    function lpCreateWatchTracker(progression, hooks) {
-        var hashToCard = {};
-        var activeSession = null;
-        var pendingCelebration = null;
-    
-        function getActiveMovieCard() {
-            try {
-                if (window.Lampa && Lampa.Activity && typeof Lampa.Activity.active === 'function') {
-                    var act = Lampa.Activity.active();
-                    if (act && act.movie) return act.movie;
-                    if (act && act.card) return act.card;
-                }
-            } catch (e) {}
-            return null;
-        }
-    
-        function registerCardHashes(card) {
-            if (!card) return;
-            var origMovie = card.original_title || card.title;
-            if (origMovie && !card.original_name) {
-                hashToCard[lpSafeHash(origMovie)] = card;
-            }
-            if (card.original_name) {
-                hashToCard[lpSafeHash(card.original_name)] = card;
-                /* Pre-map common season 1..3 episode hashes when opening card */
-                var maxSeasons = Math.min(card.number_of_seasons || 1, 5);
-                for (var s = 1; s <= maxSeasons; s++) {
-                    var epCount = 24;
-                    if (card.seasons && Array.isArray(card.seasons)) {
-                        for (var k = 0; k < card.seasons.length; k++) {
-                            if (parseInt(card.seasons[k].season_number, 10) === s && card.seasons[k].episode_count) {
-                                epCount = Math.min(card.seasons[k].episode_count, 40);
-                                break;
-                            }
-                        }
-                    }
-                    for (var ep = 1; ep <= epCount; ep++) {
-                        var hKey = lpSafeHash([s, ep, card.original_name].join(''));
-                        hashToCard[hKey] = {
-                            card: card,
-                            season: s,
-                            episode: ep
-                        };
-                    }
-                }
-            }
-        }
-    
-        function resolveHashContext(hash) {
-            var mapped = hashToCard[String(hash)];
-            if (mapped) {
-                if (mapped.card) {
-                    return lpExtractCardInfo(mapped.card, { season: mapped.season, episode: mapped.episode });
-                }
-                return lpExtractCardInfo(mapped, null);
-            }
-            if (activeSession && activeSession.info) {
-                return activeSession.info;
-            }
-            var currentMovie = getActiveMovieCard();
-            if (currentMovie) {
-                return lpExtractCardInfo(currentMovie, activeSession ? activeSession.rawPlayer : null);
-            }
-            return {
-                id: 'hash_' + String(hash),
-                title: (activeSession && activeSession.title) ? activeSession.title : 'Просмотр',
-                origTitle: '',
-                isSeries: false,
-                season: 0,
-                episode: 0,
-                seasonEpisodeCount: 0
-            };
-        }
-    
-        function startSession(playerData) {
-            var movieCard = (playerData && playerData.movie) || getActiveMovieCard();
-            var info = lpExtractCardInfo(movieCard, playerData);
-            var hash = (playerData && playerData.timeline && playerData.timeline.hash)
-                ? String(playerData.timeline.hash)
-                : lpSafeHash(info.isSeries && info.season && info.episode
-                    ? [info.season, info.episode, info.origTitle].join('')
-                    : (info.origTitle || info.title));
-    
-            activeSession = {
-                hash: hash,
-                info: info,
-                title: info.title,
-                rawPlayer: playerData || {},
-                startedAt: Date.now(),
-                lastTickAt: Date.now(),
-                lastVideoTime: null,
-                watchedSeconds: 0,
-                isPlaying: true,
-                maxPercent: 0
-            };
-    
-            if (hooks && typeof hooks.onPlayerState === 'function') {
-                hooks.onPlayerState(true, activeSession);
-            }
-        }
-    
-        function endSession() {
-            if (activeSession) {
-                flushSessionSeconds(activeSession);
-                activeSession = null;
-            }
-            if (hooks && typeof hooks.onPlayerState === 'function') {
-                hooks.onPlayerState(false, null);
-            }
-        }
-    
-        function addWatchedDelta(hashKey, deltaSec) {
-            if (deltaSec <= 0 || deltaSec > 15) return;
-            var state = progression.getState();
-            if (!state.hashWatchSeconds) state.hashWatchSeconds = {};
-            state.hashWatchSeconds[hashKey] = (state.hashWatchSeconds[hashKey] || 0) + deltaSec;
-            state.stats.totalWatchSeconds = (state.stats.totalWatchSeconds || 0) + deltaSec;
-        }
-    
-        function flushSessionSeconds(session) {
-            if (!session) return;
-            progression.checkAchievements();
-            progression.saveState();
-        }
-    
-        function evaluateMilestones(hashKey, percent, durationSec, info) {
-            var state = progression.getState();
-            var totalForHash = (state.hashWatchSeconds && state.hashWatchSeconds[hashKey]) ? state.hashWatchSeconds[hashKey] : 0;
-            var sessionSec = (activeSession && activeSession.hash === hashKey) ? activeSession.watchedSeconds : 0;
-            var realWatched = Math.max(totalForHash, sessionSec);
-    
-            var pct = parseFloat(percent) || 0;
-            var dur = parseFloat(durationSec) || 0;
-            var isNight = (function () {
-                var hr = new Date().getHours();
-                return hr >= 22 || hr < 4;
-            })();
-    
-            if (info.isSeries) {
-                var epTag = (info.season > 0 && info.episode > 0)
-                    ? ('s' + info.season + 'e' + info.episode)
-                    : ('h_' + hashKey);
-                var epProgressKey = 'ep_prog:' + info.id + ':' + epTag;
-                var epCompleteKey = 'ep_done:' + info.id + ':' + epTag;
-    
-                /* Episode Progress XP */
-                if (!state.awardedKeys[epProgressKey] &&
-                    (realWatched >= LP_WATCH_RULES.EPISODE_PROGRESS_MIN_SEC ||
-                     (pct >= 40 && realWatched >= 180))) {
-                    progression.grantXP(
-                        LP_WATCH_RULES.XP_EPISODE_PROGRESS,
-                        'Просмотр серии: ' + info.title,
-                        epProgressKey
-                    );
-                }
-    
-                /* Episode Completion XP (requires real watch time OR >= 25% of duration) */
-                var epMinReq = dur > 0 ? Math.min(LP_WATCH_RULES.EPISODE_COMPLETE_MIN_SEC, Math.max(180, dur * 0.25)) : LP_WATCH_RULES.EPISODE_COMPLETE_MIN_SEC;
-                if (!state.awardedKeys[epCompleteKey] &&
-                    pct >= LP_WATCH_RULES.EPISODE_COMPLETE_MIN_PCT &&
-                    realWatched >= epMinReq) {
-                    state.stats.episodesCompleted += 1;
-                    if (isNight) state.stats.nightWatches += 1;
-    
-                    var epRes = progression.grantXP(
-                        LP_WATCH_RULES.XP_EPISODE_COMPLETE,
-                        'Серия завершена: ' + info.title + (info.season && info.episode ? ' (S' + info.season + 'E' + info.episode + ')' : ''),
-                        epCompleteKey
-                    );
-    
-                    /* Track Season Progress */
-                    var seasonNum = info.season || 1;
-                    var seasonKey = info.id + ':s' + seasonNum;
-                    if (!state.seasonProgress[seasonKey]) state.seasonProgress[seasonKey] = [];
-                    if (state.seasonProgress[seasonKey].indexOf(epTag) === -1) {
-                        state.seasonProgress[seasonKey].push(epTag);
-                    }
-    
-                    var requiredForSeason = info.seasonEpisodeCount > 0
-                        ? info.seasonEpisodeCount
-                        : LP_WATCH_RULES.FALLBACK_SEASON_EPISODES;
-                    var seasonCompleteKey = 'season_done:' + seasonKey;
-    
-                    if (!state.awardedKeys[seasonCompleteKey] &&
-                        state.seasonProgress[seasonKey].length >= requiredForSeason) {
-                        state.stats.seasonsCompleted += 1;
-                        progression.grantXP(
-                            LP_WATCH_RULES.XP_SEASON_COMPLETE,
-                            'Сезон завершён: ' + info.title + ' (Сезон ' + seasonNum + ')',
-                            seasonCompleteKey
-                        );
-                    }
-    
-                    progression.saveState();
-                    pendingCelebration = {
-                        title: info.title,
-                        type: 'episode',
-                        leveledUp: epRes.leveledUp
-                    };
-                }
-            } else {
-                var movProgressKey = 'mov_prog:' + info.id;
-                var movCompleteKey = 'mov_done:' + info.id;
-    
-                /* Movie Progress XP */
-                if (!state.awardedKeys[movProgressKey] &&
-                    (realWatched >= LP_WATCH_RULES.MOVIE_PROGRESS_MIN_SEC ||
-                     (pct >= LP_WATCH_RULES.MOVIE_PROGRESS_MIN_PCT && realWatched >= 300))) {
-                    state.stats.moviesProgressed += 1;
-                    progression.grantXP(
-                        LP_WATCH_RULES.XP_MOVIE_PROGRESS,
-                        'Просмотр фильма: ' + info.title,
-                        movProgressKey
-                    );
-                }
-    
-                /* Movie Completion Bonus */
-                var movMinReq = dur > 0 ? Math.min(LP_WATCH_RULES.MOVIE_COMPLETE_MIN_SEC, Math.max(300, dur * 0.25)) : LP_WATCH_RULES.MOVIE_COMPLETE_MIN_SEC;
-                if (!state.awardedKeys[movCompleteKey] &&
-                    pct >= LP_WATCH_RULES.MOVIE_COMPLETE_MIN_PCT &&
-                    realWatched >= movMinReq) {
-                    state.stats.moviesCompleted += 1;
-                    if (isNight) state.stats.nightWatches += 1;
-    
-                    var movRes = progression.grantXP(
-                        LP_WATCH_RULES.XP_MOVIE_COMPLETE,
-                        'Фильм завершён: ' + info.title,
-                        movCompleteKey
-                    );
-                    progression.saveState();
-                    pendingCelebration = {
-                        title: info.title,
-                        type: 'movie',
-                        leveledUp: movRes.leveledUp
-                    };
-                }
-            }
-        }
-    
-        function handleTimeUpdate(currentTime, duration) {
-            if (!activeSession || !activeSession.isPlaying) return;
-            var now = Date.now();
-            var cur = parseFloat(currentTime);
-            var dur = parseFloat(duration) || 0;
-    
-            if (!isNaN(cur)) {
-                if (activeSession.lastVideoTime !== null) {
-                    var videoDelta = cur - activeSession.lastVideoTime;
-                    var wallDelta = (now - activeSession.lastTickAt) / 1000;
-                    /* Accept only real forward playback (reject jumps/scrubbing) */
-                    if (videoDelta > 0 && videoDelta <= 5 && wallDelta <= 10) {
-                        activeSession.watchedSeconds += videoDelta;
-                        addWatchedDelta(activeSession.hash, videoDelta);
-                    }
-                }
-                activeSession.lastVideoTime = cur;
-                activeSession.lastTickAt = now;
-    
-                if (dur > 0) {
-                    var pct = Math.min(100, Math.round((cur / dur) * 100));
-                    if (pct > activeSession.maxPercent) activeSession.maxPercent = pct;
-                    /* Check milestones periodically every ~15 seconds of playback */
-                    if (Math.floor(activeSession.watchedSeconds) % 15 === 0) {
-                        evaluateMilestones(activeSession.hash, pct, dur, activeSession.info);
-                    }
-                }
-            }
-        }
-    
-        function handleTimelineUpdate(data) {
-            if (!data || !data.hash) return;
-            var hashKey = String(data.hash);
-            var pct = parseFloat(data.percent) || 0;
-            var dur = parseFloat(data.duration) || 0;
-            var time = parseFloat(data.time) || 0;
-            if (!pct && dur > 0 && time > 0) {
-                pct = Math.min(100, Math.round((time / dur) * 100));
-            }
-    
-            var info = resolveHashContext(hashKey);
-    
-            /* If Timeline updated via an external player (no active internal PlayerVideo ticks),
-               credit conservative real delta based on timecode if within reasonable bounds */
-            if (!activeSession && time > 0) {
-                var state = progression.getState();
-                var prev = (state.hashWatchSeconds && state.hashWatchSeconds[hashKey]) ? state.hashWatchSeconds[hashKey] : 0;
-                if (time > prev) {
-                    var externalDelta = Math.min(time - prev, 1200); /* cap single external report to 20 min */
-                    state.hashWatchSeconds[hashKey] = prev + externalDelta;
-                    state.stats.totalWatchSeconds = (state.stats.totalWatchSeconds || 0) + externalDelta;
-                }
-            }
-    
-            evaluateMilestones(hashKey, pct, dur, info);
-        }
-    
-        function attachListeners() {
-            if (!window.Lampa) return;
-    
-            /* 1. Capture opened card metadata for hash mapping */
-            if (Lampa.Listener && typeof Lampa.Listener.follow === 'function') {
-                Lampa.Listener.follow('full', function (e) {
-                    if (e && (e.type === 'complite' || e.type === 'complete') && e.data && e.data.movie) {
-                        registerCardHashes(e.data.movie);
-                    }
-                });
-            }
-    
-            /* 2. Internal Lampa Player start/destroy */
-            if (Lampa.Player && Lampa.Player.listener && typeof Lampa.Player.listener.follow === 'function') {
-                Lampa.Player.listener.follow('start', function (e) {
-                    startSession(e);
-                });
-                Lampa.Player.listener.follow('destroy', function () {
-                    endSession();
-                });
-            }
-    
-            /* 3. Internal Lampa PlayerVideo real playback ticks */
-            if (Lampa.PlayerVideo && Lampa.PlayerVideo.listener && typeof Lampa.PlayerVideo.listener.follow === 'function') {
-                Lampa.PlayerVideo.listener.follow('play', function () {
-                    if (activeSession) {
-                        activeSession.isPlaying = true;
-                        activeSession.lastTickAt = Date.now();
-                    }
-                });
-                Lampa.PlayerVideo.listener.follow('pause', function () {
-                    if (activeSession) activeSession.isPlaying = false;
-                });
-                Lampa.PlayerVideo.listener.follow('timeupdate', function (e) {
-                    if (e) handleTimeUpdate(e.current || e.time, e.duration);
-                });
-                Lampa.PlayerVideo.listener.follow('ended', function (e) {
-                    if (activeSession) {
-                        var dur = (e && e.duration) ? e.duration : 0;
-                        evaluateMilestones(activeSession.hash, 100, dur, activeSession.info);
-                    }
-                });
-            }
-    
-            /* 4. Official Lampa Timeline updates (internal + external players reporting timecode) */
-            if (Lampa.Timeline && Lampa.Timeline.listener && typeof Lampa.Timeline.listener.follow === 'function') {
-                Lampa.Timeline.listener.follow('update', function (e) {
-                    if (e && e.data) handleTimelineUpdate(e.data);
-                });
-            }
-        }
-    
-        function consumePendingCelebration() {
-            var c = pendingCelebration;
-            pendingCelebration = null;
-            return c;
-        }
-    
-        return {
-            attachListeners: attachListeners,
-            registerCardHashes: registerCardHashes,
-            startSession: startSession,
-            endSession: endSession,
-            handleTimeUpdate: handleTimeUpdate,
-            handleTimelineUpdate: handleTimelineUpdate,
-            consumePendingCelebration: consumePendingCelebration
-        };
-    }
-    
-
-
-    /* ==================== behavior.js ==================== */
-
-    /* ==========================================================================
-       LAMPA PET 3.0 — 15-State Context-Aware AI + Laser Chase, Movie Critic
-       Rating Reactions, Night-Time Cozy Mode & 6 Dynamic Coat Palettes
-       ========================================================================== */
-    
-    var LP_FSM_STATES = [
-        'idle', 'walking', 'running', 'sitting', 'sleeping',
-        'playing', 'exploring', 'watching', 'climbing', 'jumping',
-        'interacting', 'reacting', 'celebrating', 'scared', 'curious'
-    ];
-    
-    var LP_STATUS_LABELS = {
-        idle:        'Спокойно осматривается',
-        walking:     'Прогуливается со следами лапок',
-        running:     'Охотится и носится по экрану!',
-        sitting:     'Сидит и уютно мурлычет',
-        sleeping:    'Сладко спит',
-        playing:     'Играет с клубком, лазером или бабочкой',
-        exploring:   'Исследует интерфейс Lampa',
-        watching:    'Внимательно наблюдает за экраном',
-        climbing:    'Забирается на край постера',
-        jumping:     'Игриво прыгает!',
-        interacting: 'Взаимодействует с постером',
-        reacting:    'Реагирует на открытый раздел',
-        celebrating: 'Радуется вместе с тобой!',
-        scared:      'Ой! Слегка испугался!',
-        curious:     'Оценивает фильм как кинокритик'
+    return {
+      state: null,
+      source: null,
+      error: main ? 'broken' : null
     };
-    
-    function lpCreateBehaviorEngine(progression) {
-        var stageEl = null;
-        var petEl = null;
-        var innerEl = null;
-        var flipEl = null;
-        var bubbleEl = null;
-        var fxEl = null;
-        var butterflyEl = null;
-        var laserEl = null;
-    
-        var x = 120;
-        var y = 500;
-        var targetX = 120;
-        var targetY = 500;
-        var direction = 'left';
-    
-        var currentState = 'idle';
-        var currentSub = '';
-        var currentPose = 'stand';
-        var lastRenderedHealth = 'healthy';
-        var stateHistory = [];
-        var contextHistory = {};
-    
-        var isVisible = false;
-        var isPaused = false;
-        var isPlayerActive = false;
-    
-        var rafId = null;
-        var stateTimer = null;
-        var fxTimer = null;
-        var bubbleTimer = null;
-        var healthCheckTimer = null;
-        var lastFrameTs = 0;
-        var lastFocusReactionAt = 0;
-        var lastRareEventAt = 0;
-        var pawDistAccum = 0;
-        var activePawCount = 0;
-    
-        function isNightTime() {
-            var hr = new Date().getHours();
-            return hr >= 22 || hr < 5;
+  }
+  function saveNow(state) {
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+    }
+    pendingState = null;
+    if (!validate(state)) {
+      log('storage: refusing to save invalid state');
+      return false;
+    }
+    state.savedAt = now();
+    var ok = rawSet(KEY, state);
+    if (ok && now() - lastBackupAt > 10 * 60 * 1000) {
+      if (rawSet(BACKUP_KEY, state)) lastBackupAt = now();
+    }
+    if (!ok) log('storage: save failed', lastError);
+    return ok;
+  }
+
+  // Отложенное сохранение: частые изменения (эмоции, шкалы) не пишутся каждую секунду
+  function save$1(state, delay) {
+    pendingState = state;
+    if (saveTimer) return;
+    saveTimer = setTimeout(function () {
+      saveTimer = null;
+      if (pendingState) saveNow(pendingState);
+    }, 2000);
+  }
+  function flush$1() {
+    if (pendingState) saveNow(pendingState);
+  }
+  function wipe() {
+    try {
+      if (window.Lampa && Lampa.Storage) {
+        Lampa.Storage.set(KEY, '');
+        Lampa.Storage.set(BACKUP_KEY, '');
+      }
+      window.localStorage.removeItem(KEY);
+      window.localStorage.removeItem(BACKUP_KEY);
+    } catch (e) {}
+  }
+
+  // Экспорт/импорт полного состояния (резервная копия пользователем)
+  function exportString(state) {
+    return JSON.stringify(state);
+  }
+
+  // Каталог: редкость, породы, окрасы, глаза, предметы гардероба, скины, игрушки, угощения.
+  // Все названия — ключи локализации (lang.js). Отрисовка предметов — render/gear.js.
+
+  var RARITIES = [{
+    id: 'common',
+    weight: 600,
+    color: '#b8c0cc'
+  }, {
+    id: 'uncommon',
+    weight: 250,
+    color: '#5fd38a'
+  }, {
+    id: 'rare',
+    weight: 100,
+    color: '#4fa3ff'
+  }, {
+    id: 'epic',
+    weight: 40,
+    color: '#b56cff'
+  }, {
+    id: 'legendary',
+    weight: 10,
+    color: '#ffb52e'
+  }];
+  function rarity(id) {
+    for (var i = 0; i < RARITIES.length; i++) if (RARITIES[i].id === id) return RARITIES[i];
+    return RARITIES[0];
+  }
+  function rarityIndex(id) {
+    for (var i = 0; i < RARITIES.length; i++) if (RARITIES[i].id === id) return i;
+    return 0;
+  }
+
+  // ---------- Окрасы шерсти ----------
+  // base — основной, second — второй цвет (полосы, пятна, «маска»), light — светлые участки, nose
+  var COATS = {
+    grey: {
+      base: '#9aa0ab',
+      second: '#5d636e',
+      light: '#eceef2'
+    },
+    silver: {
+      base: '#c4c9d1',
+      second: '#6e7480',
+      light: '#f6f7f9'
+    },
+    orange: {
+      base: '#f0a04b',
+      second: '#c96a24',
+      light: '#fbe7cc'
+    },
+    cream: {
+      base: '#ecd3a8',
+      second: '#c9a26f',
+      light: '#fbf3e4'
+    },
+    brown: {
+      base: '#9b6a43',
+      second: '#5b3a22',
+      light: '#e8d2b8'
+    },
+    black: {
+      base: '#3a3b44',
+      second: '#23242b',
+      light: '#e9e9ef'
+    },
+    white: {
+      base: '#f4f4f6',
+      second: '#c9cbd4',
+      light: '#ffffff'
+    },
+    bluegrey: {
+      base: '#8794a8',
+      second: '#5f6b80',
+      light: '#dfe4ec'
+    },
+    lilac: {
+      base: '#bcaebc',
+      second: '#8d7f90',
+      light: '#efe8ef'
+    },
+    chocolate: {
+      base: '#6e4630',
+      second: '#45291b',
+      light: '#d9c0a8'
+    },
+    golden: {
+      base: '#e6b85c',
+      second: '#b9853a',
+      light: '#fbefd2'
+    },
+    red: {
+      base: '#d0743a',
+      second: '#9c4c1f',
+      light: '#f8dcc0'
+    },
+    fawn: {
+      base: '#dcb07a',
+      second: '#2f2a2c',
+      light: '#f3e2c8'
+    },
+    tan: {
+      base: '#c98d4f',
+      second: '#2e2a2e',
+      light: '#f2e3cf'
+    },
+    pink: {
+      base: '#f2b9b4',
+      second: '#d98f8a',
+      light: '#fde6e3'
+    }
+  };
+  var EYES = {
+    green: '#58c46a',
+    yellow: '#f2c23a',
+    amber: '#e8962e',
+    blue: '#4aa8ff',
+    copper: '#d9772b',
+    brown: '#7a4a26',
+    hazel: '#a98a3c',
+    ice: '#9fe6ff'
+  };
+
+  // ---------- Породы ----------
+  // ears: тип ушей; tail: тип хвоста; snout: длина морды (0 — кошачья); body/leg/head — множители пропорций
+  var BREEDS = [
+  // Кошки
+  {
+    id: 'cat_tabby',
+    species: 'cat',
+    ears: 'cat',
+    tail: 'cat',
+    snout: 0,
+    body: 1,
+    leg: 1,
+    head: 1,
+    fluff: 0,
+    coats: ['grey', 'orange', 'brown', 'silver', 'cream'],
+    patterns: ['stripes', 'stripes', 'stripes_socks'],
+    eyes: ['green', 'yellow', 'amber'],
+    rarity: 'common'
+  }, {
+    id: 'cat_tuxedo',
+    species: 'cat',
+    ears: 'cat',
+    tail: 'cat',
+    snout: 0,
+    body: 1,
+    leg: 1,
+    head: 1,
+    fluff: 0,
+    coats: ['black', 'grey'],
+    patterns: ['tuxedo'],
+    eyes: ['yellow', 'green', 'amber'],
+    rarity: 'common'
+  }, {
+    id: 'cat_black',
+    species: 'cat',
+    ears: 'cat',
+    tail: 'cat',
+    snout: 0,
+    body: 1,
+    leg: 1.05,
+    head: 1,
+    fluff: 0,
+    coats: ['black'],
+    patterns: ['solid'],
+    eyes: ['yellow', 'amber', 'green'],
+    rarity: 'common'
+  }, {
+    id: 'cat_british',
+    species: 'cat',
+    ears: 'cat_small',
+    tail: 'cat_thick',
+    snout: 0,
+    body: 1.05,
+    leg: 0.9,
+    head: 1.12,
+    fluff: 1,
+    coats: ['bluegrey', 'cream', 'lilac', 'grey'],
+    patterns: ['solid'],
+    eyes: ['copper', 'amber'],
+    rarity: 'uncommon'
+  }, {
+    id: 'cat_calico',
+    species: 'cat',
+    ears: 'cat',
+    tail: 'cat',
+    snout: 0,
+    body: 1,
+    leg: 1,
+    head: 1,
+    fluff: 0,
+    coats: ['orange'],
+    patterns: ['calico'],
+    eyes: ['green', 'yellow', 'amber'],
+    rarity: 'uncommon'
+  }, {
+    id: 'cat_siamese',
+    species: 'cat',
+    ears: 'cat_big',
+    tail: 'cat',
+    snout: 0,
+    body: 0.95,
+    leg: 1.1,
+    head: 0.95,
+    fluff: 0,
+    coats: ['cream'],
+    patterns: ['points'],
+    eyes: ['blue'],
+    rarity: 'uncommon'
+  }, {
+    id: 'cat_fold',
+    species: 'cat',
+    ears: 'fold',
+    tail: 'cat_thick',
+    snout: 0,
+    body: 1,
+    leg: 0.95,
+    head: 1.1,
+    fluff: 0,
+    coats: ['silver', 'cream', 'bluegrey'],
+    patterns: ['solid', 'stripes'],
+    eyes: ['copper', 'yellow'],
+    rarity: 'rare'
+  }, {
+    id: 'cat_maine',
+    species: 'cat',
+    ears: 'cat_tufts',
+    tail: 'fluffy',
+    snout: 0,
+    body: 1.15,
+    leg: 1.05,
+    head: 1.05,
+    fluff: 1,
+    coats: ['brown', 'grey', 'red'],
+    patterns: ['stripes'],
+    eyes: ['green', 'amber'],
+    rarity: 'rare'
+  }, {
+    id: 'cat_bengal',
+    species: 'cat',
+    ears: 'cat',
+    tail: 'cat',
+    snout: 0,
+    body: 1.05,
+    leg: 1.1,
+    head: 0.95,
+    fluff: 0,
+    coats: ['golden', 'silver'],
+    patterns: ['spots'],
+    eyes: ['green', 'hazel'],
+    rarity: 'rare'
+  }, {
+    id: 'cat_persian',
+    species: 'cat',
+    ears: 'cat_small',
+    tail: 'fluffy',
+    snout: 0,
+    body: 1.05,
+    leg: 0.85,
+    head: 1.15,
+    fluff: 2,
+    coats: ['white', 'cream', 'silver'],
+    patterns: ['solid'],
+    eyes: ['copper', 'blue'],
+    rarity: 'epic'
+  }, {
+    id: 'cat_sphynx',
+    species: 'cat',
+    ears: 'cat_huge',
+    tail: 'cat_thin',
+    snout: 0,
+    body: 0.95,
+    leg: 1.1,
+    head: 1,
+    fluff: -1,
+    coats: ['pink'],
+    patterns: ['wrinkles'],
+    eyes: ['green', 'blue'],
+    rarity: 'epic'
+  }, {
+    id: 'cat_ragdoll',
+    species: 'cat',
+    ears: 'cat',
+    tail: 'fluffy',
+    snout: 0,
+    body: 1.1,
+    leg: 1,
+    head: 1.05,
+    fluff: 1,
+    coats: ['cream'],
+    patterns: ['points_mitten'],
+    eyes: ['blue'],
+    rarity: 'legendary'
+  },
+  // Собаки
+  {
+    id: 'dog_mongrel',
+    species: 'dog',
+    ears: 'floppy',
+    tail: 'straight',
+    snout: 2,
+    body: 1,
+    leg: 1,
+    head: 1,
+    fluff: 0,
+    coats: ['brown', 'tan', 'cream', 'black', 'red'],
+    patterns: ['solid', 'socks', 'patch'],
+    eyes: ['brown', 'hazel'],
+    rarity: 'common'
+  }, {
+    id: 'dog_corgi',
+    species: 'dog',
+    ears: 'big_pointy',
+    tail: 'stub',
+    snout: 2,
+    body: 1.15,
+    leg: 0.6,
+    head: 1.05,
+    fluff: 0,
+    coats: ['orange', 'red'],
+    patterns: ['corgi'],
+    eyes: ['brown'],
+    rarity: 'common'
+  }, {
+    id: 'dog_beagle',
+    species: 'dog',
+    ears: 'long_floppy',
+    tail: 'straight_tip',
+    snout: 2,
+    body: 1,
+    leg: 0.95,
+    head: 1,
+    fluff: 0,
+    coats: ['tan'],
+    patterns: ['saddle'],
+    eyes: ['brown'],
+    rarity: 'common'
+  }, {
+    id: 'dog_lab',
+    species: 'dog',
+    ears: 'floppy',
+    tail: 'otter',
+    snout: 2,
+    body: 1.1,
+    leg: 1.05,
+    head: 1.05,
+    fluff: 0,
+    coats: ['golden', 'chocolate', 'black'],
+    patterns: ['solid'],
+    eyes: ['brown', 'hazel'],
+    rarity: 'common'
+  }, {
+    id: 'dog_shiba',
+    species: 'dog',
+    ears: 'pointy',
+    tail: 'curl',
+    snout: 2,
+    body: 1,
+    leg: 1,
+    head: 1,
+    fluff: 0,
+    coats: ['red', 'black', 'cream'],
+    patterns: ['urajiro'],
+    eyes: ['brown'],
+    rarity: 'uncommon'
+  }, {
+    id: 'dog_dachshund',
+    species: 'dog',
+    ears: 'long_floppy',
+    tail: 'straight',
+    snout: 3,
+    body: 1.3,
+    leg: 0.5,
+    head: 0.95,
+    fluff: 0,
+    coats: ['red', 'chocolate', 'black'],
+    patterns: ['solid', 'tan_points'],
+    eyes: ['brown'],
+    rarity: 'uncommon'
+  }, {
+    id: 'dog_pug',
+    species: 'dog',
+    ears: 'button',
+    tail: 'curl',
+    snout: 1,
+    body: 0.95,
+    leg: 0.8,
+    head: 1.12,
+    fluff: 0,
+    coats: ['fawn'],
+    patterns: ['mask'],
+    eyes: ['brown'],
+    rarity: 'uncommon'
+  }, {
+    id: 'dog_dalmatian',
+    species: 'dog',
+    ears: 'floppy',
+    tail: 'straight',
+    snout: 2,
+    body: 1.05,
+    leg: 1.15,
+    head: 0.95,
+    fluff: 0,
+    coats: ['white'],
+    patterns: ['dalmatian'],
+    eyes: ['brown', 'blue'],
+    rarity: 'rare'
+  }, {
+    id: 'dog_husky',
+    species: 'dog',
+    ears: 'pointy',
+    tail: 'curl_fluffy',
+    snout: 2,
+    body: 1.1,
+    leg: 1.05,
+    head: 1,
+    fluff: 1,
+    coats: ['grey', 'black', 'red'],
+    patterns: ['husky'],
+    eyes: ['ice', 'blue', 'brown'],
+    rarity: 'rare'
+  }, {
+    id: 'dog_shepherd',
+    species: 'dog',
+    ears: 'big_pointy',
+    tail: 'fluffy_down',
+    snout: 3,
+    body: 1.15,
+    leg: 1.1,
+    head: 1,
+    fluff: 0,
+    coats: ['tan'],
+    patterns: ['saddle_black'],
+    eyes: ['brown'],
+    rarity: 'rare'
+  }, {
+    id: 'dog_poodle',
+    species: 'dog',
+    ears: 'poodle',
+    tail: 'pom',
+    snout: 2,
+    body: 0.95,
+    leg: 1.1,
+    head: 1,
+    fluff: 2,
+    coats: ['white', 'cream', 'black', 'chocolate'],
+    patterns: ['curly'],
+    eyes: ['brown'],
+    rarity: 'epic'
+  }, {
+    id: 'dog_samoyed',
+    species: 'dog',
+    ears: 'pointy',
+    tail: 'curl_fluffy',
+    snout: 2,
+    body: 1.1,
+    leg: 1,
+    head: 1.05,
+    fluff: 2,
+    coats: ['white'],
+    patterns: ['solid'],
+    eyes: ['brown'],
+    rarity: 'legendary'
+  }];
+  function breed(id) {
+    for (var i = 0; i < BREEDS.length; i++) if (BREEDS[i].id === id) return BREEDS[i];
+    return BREEDS[0];
+  }
+
+  // Особенности внешности (выпадают независимо)
+  var FEATURES = [{
+    id: 'heterochromia',
+    chance: 0.05
+  }, {
+    id: 'white_socks',
+    chance: 0.18
+  }, {
+    id: 'white_chest',
+    chance: 0.2
+  }, {
+    id: 'tail_tip',
+    chance: 0.15
+  }, {
+    id: 'eye_patch',
+    chance: 0.08,
+    species: 'dog'
+  }, {
+    id: 'freckles',
+    chance: 0.1
+  }, {
+    id: 'crooked_ear',
+    chance: 0.06
+  }, {
+    id: 'tiny_fang',
+    chance: 0.1
+  }, {
+    id: 'blush',
+    chance: 0.25
+  }, {
+    id: 'star_mark',
+    chance: 0.02
+  }];
+
+  // Черты характера (0..1). Влияют на выбор поведения.
+  var TRAITS = ['playful', 'lazy', 'curious', 'mischief', 'affection', 'brave', 'glutton', 'social'];
+
+  // ---------- Гардероб ----------
+  // slot: hat | glasses | clothes | accessory | skin
+  var ITEMS = [
+  // Шапки
+  {
+    id: 'hat_cap',
+    slot: 'hat',
+    rarity: 'common'
+  }, {
+    id: 'hat_beanie',
+    slot: 'hat',
+    rarity: 'common'
+  }, {
+    id: 'hat_bow',
+    slot: 'hat',
+    rarity: 'common'
+  }, {
+    id: 'hat_flower',
+    slot: 'hat',
+    rarity: 'common'
+  }, {
+    id: 'hat_party',
+    slot: 'hat',
+    rarity: 'uncommon',
+    genre: 'comedy'
+  }, {
+    id: 'hat_chef',
+    slot: 'hat',
+    rarity: 'uncommon'
+  }, {
+    id: 'hat_santa',
+    slot: 'hat',
+    rarity: 'uncommon'
+  }, {
+    id: 'hat_cowboy',
+    slot: 'hat',
+    rarity: 'uncommon',
+    genre: 'action'
+  }, {
+    id: 'hat_top',
+    slot: 'hat',
+    rarity: 'rare'
+  }, {
+    id: 'hat_wizard',
+    slot: 'hat',
+    rarity: 'rare'
+  }, {
+    id: 'hat_viking',
+    slot: 'hat',
+    rarity: 'rare'
+  }, {
+    id: 'hat_headband',
+    slot: 'hat',
+    rarity: 'rare',
+    genre: 'action'
+  }, {
+    id: 'hat_space',
+    slot: 'hat',
+    rarity: 'epic',
+    genre: 'scifi'
+  }, {
+    id: 'hat_horns',
+    slot: 'hat',
+    rarity: 'epic',
+    genre: 'horror'
+  }, {
+    id: 'hat_crown',
+    slot: 'hat',
+    rarity: 'legendary'
+  }, {
+    id: 'hat_halo',
+    slot: 'hat',
+    rarity: 'legendary'
+  },
+  // Очки
+  {
+    id: 'gl_round',
+    slot: 'glasses',
+    rarity: 'common'
+  }, {
+    id: 'gl_sun',
+    slot: 'glasses',
+    rarity: 'common'
+  }, {
+    id: 'gl_heart',
+    slot: 'glasses',
+    rarity: 'uncommon',
+    genre: 'romance'
+  }, {
+    id: 'gl_3d',
+    slot: 'glasses',
+    rarity: 'uncommon'
+  }, {
+    id: 'gl_ski',
+    slot: 'glasses',
+    rarity: 'rare'
+  }, {
+    id: 'gl_monocle',
+    slot: 'glasses',
+    rarity: 'rare'
+  }, {
+    id: 'gl_visor',
+    slot: 'glasses',
+    rarity: 'epic',
+    genre: 'scifi'
+  }, {
+    id: 'gl_pixel',
+    slot: 'glasses',
+    rarity: 'legendary'
+  },
+  // Одежда
+  {
+    id: 'cl_scarf',
+    slot: 'clothes',
+    rarity: 'common'
+  }, {
+    id: 'cl_bandana',
+    slot: 'clothes',
+    rarity: 'common'
+  }, {
+    id: 'cl_sweater',
+    slot: 'clothes',
+    rarity: 'uncommon'
+  }, {
+    id: 'cl_hoodie',
+    slot: 'clothes',
+    rarity: 'uncommon'
+  }, {
+    id: 'cl_tie',
+    slot: 'clothes',
+    rarity: 'uncommon'
+  }, {
+    id: 'cl_raincoat',
+    slot: 'clothes',
+    rarity: 'rare'
+  }, {
+    id: 'cl_cape',
+    slot: 'clothes',
+    rarity: 'rare',
+    genre: 'action'
+  }, {
+    id: 'cl_tuxedo',
+    slot: 'clothes',
+    rarity: 'epic',
+    genre: 'romance'
+  }, {
+    id: 'cl_spacesuit',
+    slot: 'clothes',
+    rarity: 'epic',
+    genre: 'scifi'
+  }, {
+    id: 'cl_ghost',
+    slot: 'clothes',
+    rarity: 'epic',
+    genre: 'horror'
+  }, {
+    id: 'cl_armor',
+    slot: 'clothes',
+    rarity: 'legendary'
+  },
+  // Аксессуары
+  {
+    id: 'ac_bell',
+    slot: 'accessory',
+    rarity: 'common'
+  }, {
+    id: 'ac_bowtie',
+    slot: 'accessory',
+    rarity: 'common'
+  }, {
+    id: 'ac_headphones',
+    slot: 'accessory',
+    rarity: 'uncommon'
+  }, {
+    id: 'ac_backpack',
+    slot: 'accessory',
+    rarity: 'uncommon'
+  }, {
+    id: 'ac_rose',
+    slot: 'accessory',
+    rarity: 'uncommon',
+    genre: 'romance'
+  }, {
+    id: 'ac_medal',
+    slot: 'accessory',
+    rarity: 'rare'
+  }, {
+    id: 'ac_blaster',
+    slot: 'accessory',
+    rarity: 'rare',
+    genre: 'action'
+  }, {
+    id: 'ac_raygun',
+    slot: 'accessory',
+    rarity: 'epic',
+    genre: 'scifi'
+  }, {
+    id: 'ac_bat_wings',
+    slot: 'accessory',
+    rarity: 'epic',
+    genre: 'horror'
+  }, {
+    id: 'ac_angel_wings',
+    slot: 'accessory',
+    rarity: 'legendary'
+  },
+  // Скины (перекраска)
+  {
+    id: 'sk_ash',
+    slot: 'skin',
+    rarity: 'common'
+  }, {
+    id: 'sk_ginger',
+    slot: 'skin',
+    rarity: 'common'
+  }, {
+    id: 'sk_snow',
+    slot: 'skin',
+    rarity: 'common'
+  }, {
+    id: 'sk_cocoa',
+    slot: 'skin',
+    rarity: 'common'
+  }, {
+    id: 'sk_candy',
+    slot: 'skin',
+    rarity: 'uncommon'
+  }, {
+    id: 'sk_ice',
+    slot: 'skin',
+    rarity: 'uncommon'
+  }, {
+    id: 'sk_neon',
+    slot: 'skin',
+    rarity: 'rare'
+  }, {
+    id: 'sk_retro',
+    slot: 'skin',
+    rarity: 'rare'
+  }, {
+    id: 'sk_shadow',
+    slot: 'skin',
+    rarity: 'rare'
+  }, {
+    id: 'sk_golden',
+    slot: 'skin',
+    rarity: 'epic'
+  }, {
+    id: 'sk_ghost',
+    slot: 'skin',
+    rarity: 'epic'
+  }, {
+    id: 'sk_lava',
+    slot: 'skin',
+    rarity: 'epic'
+  }, {
+    id: 'sk_galaxy',
+    slot: 'skin',
+    rarity: 'legendary'
+  }, {
+    id: 'sk_rainbow',
+    slot: 'skin',
+    rarity: 'legendary'
+  }];
+  var SLOTS = ['skin', 'hat', 'glasses', 'clothes', 'accessory'];
+  function item(id) {
+    for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i];
+    return null;
+  }
+
+  // Палитры скинов: функция (coat) -> coat. fx — особый эффект при отрисовке.
+  var SKINS = {
+    sk_ash: {
+      base: '#7d828c',
+      second: '#4b4f58',
+      light: '#d5d8de'
+    },
+    sk_ginger: {
+      base: '#e8893a',
+      second: '#b45a1c',
+      light: '#fde2c4'
+    },
+    sk_snow: {
+      base: '#f7f8fb',
+      second: '#d6dae3',
+      light: '#ffffff'
+    },
+    sk_cocoa: {
+      base: '#7b5238',
+      second: '#4e3122',
+      light: '#e3cbb2'
+    },
+    sk_candy: {
+      base: '#ffb3d1',
+      second: '#9fe7d7',
+      light: '#fff0f7'
+    },
+    sk_ice: {
+      base: '#bfe9ff',
+      second: '#79c3ec',
+      light: '#f2fbff',
+      eye: '#3f8fff'
+    },
+    sk_neon: {
+      base: '#24203a',
+      second: '#ff3ec8',
+      light: '#3bf3ff',
+      eye: '#3bf3ff',
+      fx: 'neon'
+    },
+    sk_retro: {
+      base: '#8bac0f',
+      second: '#306230',
+      light: '#cadc9f',
+      eye: '#0f380f',
+      fx: 'retro'
+    },
+    sk_shadow: {
+      base: '#1d1c26',
+      second: '#0f0e15',
+      light: '#3a3850',
+      eye: '#ff4d6d',
+      fx: 'shadow'
+    },
+    sk_golden: {
+      base: '#f5c542',
+      second: '#c68b17',
+      light: '#fff2b0',
+      eye: '#7a3e00',
+      fx: 'gold'
+    },
+    sk_ghost: {
+      base: '#dfe8ff',
+      second: '#aebbe0',
+      light: '#ffffff',
+      eye: '#6a7cff',
+      fx: 'ghost'
+    },
+    sk_lava: {
+      base: '#3a1f1a',
+      second: '#ff6a1a',
+      light: '#ffb23d',
+      eye: '#ffd23d',
+      fx: 'lava'
+    },
+    sk_galaxy: {
+      base: '#2b1f5c',
+      second: '#7b4dff',
+      light: '#ff9bf0',
+      eye: '#9ff3ff',
+      fx: 'galaxy'
+    },
+    sk_rainbow: {
+      base: '#ff6b6b',
+      second: '#6bc5ff',
+      light: '#ffffff',
+      eye: '#3a2a6b',
+      fx: 'rainbow'
+    }
+  };
+
+  // ---------- Игрушки ----------
+  // play: тип мини-игры в мире; species: кому особенно нравится
+  var TOYS = [{
+    id: 'toy_ball',
+    rarity: 'common',
+    play: 'chase'
+  }, {
+    id: 'toy_yarn',
+    rarity: 'common',
+    play: 'bat',
+    species: 'cat'
+  }, {
+    id: 'toy_bone',
+    rarity: 'common',
+    play: 'fetch',
+    species: 'dog'
+  }, {
+    id: 'toy_mouse',
+    rarity: 'uncommon',
+    play: 'chase',
+    species: 'cat'
+  }, {
+    id: 'toy_frisbee',
+    rarity: 'uncommon',
+    play: 'fetch',
+    species: 'dog'
+  }, {
+    id: 'toy_feather',
+    rarity: 'uncommon',
+    play: 'bat',
+    species: 'cat'
+  }, {
+    id: 'toy_duck',
+    rarity: 'rare',
+    play: 'chase'
+  }, {
+    id: 'toy_laser',
+    rarity: 'rare',
+    play: 'laser'
+  }, {
+    id: 'toy_robot',
+    rarity: 'epic',
+    play: 'chase'
+  }, {
+    id: 'toy_golden_ball',
+    rarity: 'legendary',
+    play: 'chase'
+  }];
+  function toy(id) {
+    for (var i = 0; i < TOYS.length; i++) if (TOYS[i].id === id) return TOYS[i];
+    return TOYS[0];
+  }
+
+  // ---------- Угощения ----------
+  // food — сытость, mood — настроение, xp — опыт
+  var TREATS = [{
+    id: 'tr_kibble',
+    rarity: 'common',
+    food: 8,
+    mood: 2,
+    xp: 1
+  }, {
+    id: 'tr_fish',
+    rarity: 'common',
+    food: 15,
+    mood: 6,
+    xp: 3
+  }, {
+    id: 'tr_bone',
+    rarity: 'common',
+    food: 15,
+    mood: 6,
+    xp: 3
+  }, {
+    id: 'tr_milk',
+    rarity: 'uncommon',
+    food: 12,
+    mood: 10,
+    xp: 4
+  }, {
+    id: 'tr_cookie',
+    rarity: 'uncommon',
+    food: 10,
+    mood: 14,
+    xp: 5
+  }, {
+    id: 'tr_sushi',
+    rarity: 'rare',
+    food: 25,
+    mood: 18,
+    xp: 8
+  }, {
+    id: 'tr_steak',
+    rarity: 'rare',
+    food: 35,
+    mood: 15,
+    xp: 8
+  }, {
+    id: 'tr_cake',
+    rarity: 'epic',
+    food: 30,
+    mood: 30,
+    xp: 15
+  }, {
+    id: 'tr_golden_fish',
+    rarity: 'legendary',
+    food: 60,
+    mood: 40,
+    xp: 40
+  }];
+  function treat(id) {
+    for (var i = 0; i < TREATS.length; i++) if (TREATS[i].id === id) return TREATS[i];
+    return null;
+  }
+
+  // Найденные «предметы» случайных событий (приносит пользователю)
+  var TRINKETS = ['trinket_sock', 'trinket_leaf', 'trinket_coin', 'trinket_button', 'trinket_popcorn', 'trinket_remote', 'trinket_ticket', 'trinket_star'];
+
+  // Генерация питомца. Вся внешность выводится из seed детерминированно (поэтому подарочный код
+  // короткий: достаточно передать seed). Комбинаций: 25 пород × окрасы × узоры × глаза ×
+  // 10 особенностей (2^10) × 8 черт характера — практически неповторимо.
+
+  var NAMES = {
+    cat: ['Сніжок', 'Мурчик', 'Пухнастик', 'Барсик', 'Луна', 'Мася', 'Пиксель', 'Тоша', 'Сімба', 'Ряжанка', 'Зефір', 'Кекс', 'Ватсон', 'Ночка', 'Персик', 'Бусинка'],
+    dog: ['Бублик', 'Рекс', 'Бім', 'Лайка', 'Чапа', 'Тузик', 'Пончик', 'Джек', 'Хатіко', 'Ласка', 'Кокос', 'Арчі', 'Бадді', 'Жужа', 'Граф', 'Коржик']
+  };
+
+  // Вероятность породы: по редкости
+  function breedWeight(b) {
+    return RARITIES[rarityIndex(b.rarity)].weight;
+  }
+  function genesFromSeed(seed, forceSpecies) {
+    var r = rng32(seed);
+    var species = forceSpecies || (r() < 0.5 ? 'cat' : 'dog');
+    var pool = [];
+    for (var i = 0; i < BREEDS.length; i++) if (BREEDS[i].species === species) pool.push(BREEDS[i]);
+    var b = weighted(pool, breedWeight, r);
+    var coat = pick(b.coats, r);
+    var pattern = pick(b.patterns, r);
+    var eye = pick(b.eyes, r);
+    var features = [];
+    for (i = 0; i < FEATURES.length; i++) {
+      var f = FEATURES[i];
+      if (f.species && f.species !== species) {
+        r();
+        continue;
+      }
+      if (r() < f.chance) features.push(f.id);
+    }
+    var eyes = [eye, eye];
+    if (features.indexOf('heterochromia') !== -1) {
+      var other = pick(['blue', 'green', 'amber', 'ice', 'yellow'], r);
+      if (other === eye) other = eye === 'blue' ? 'amber' : 'blue';
+      eyes = [eye, other];
+    }
+    var traits = {};
+    for (i = 0; i < TRAITS.length; i++) traits[TRAITS[i]] = Math.round(r() * 100) / 100;
+    // Видовые склонности: кошки любопытнее и вреднее, собаки общительнее и преданнее
+    if (species === 'cat') {
+      traits.curious = Math.min(1, traits.curious + 0.2);
+      traits.mischief = Math.min(1, traits.mischief + 0.15);
+      traits.lazy = Math.min(1, traits.lazy + 0.1);
+    } else {
+      traits.social = Math.min(1, traits.social + 0.2);
+      traits.affection = Math.min(1, traits.affection + 0.2);
+      traits.playful = Math.min(1, traits.playful + 0.1);
+    }
+    var sex = r() < 0.5 ? 'm' : 'f';
+    var names = NAMES[species];
+    var name = names[Math.floor(r() * names.length)];
+    // Небольшой разброс пропорций — даже одна порода выглядит по-разному
+    var size = 0.92 + r() * 0.16;
+
+    // Редкость питомца: порода + редкие особенности
+    var ri = rarityIndex(b.rarity);
+    if (features.indexOf('heterochromia') !== -1) ri++;
+    if (features.indexOf('star_mark') !== -1) ri += 2;
+    if (ri > 4) ri = 4;
+    return {
+      seed: seed >>> 0,
+      species: species,
+      breed: b.id,
+      coat: coat,
+      pattern: pattern,
+      eyes: eyes,
+      features: features,
+      traits: traits,
+      sex: sex,
+      name: name,
+      size: Math.round(size * 100) / 100,
+      rarity: RARITIES[ri].id
+    };
+  }
+  function createPet(opts) {
+    opts = opts || {};
+    var seed = typeof opts.seed === 'number' ? opts.seed >>> 0 : randomSeed();
+    var g = genesFromSeed(seed, opts.species);
+    var t = now();
+    return {
+      id: uid('p'),
+      seed: g.seed,
+      species: g.species,
+      breed: g.breed,
+      coat: g.coat,
+      pattern: g.pattern,
+      eyes: g.eyes,
+      features: g.features,
+      traits: g.traits,
+      sex: g.sex,
+      size: g.size,
+      rarity: g.rarity,
+      name: opts.name || g.name,
+      origin: opts.origin || 'start',
+      bornAt: t,
+      views: 0,
+      xp: 0,
+      level: 1,
+      stage: 0,
+      stageAt: [t],
+      fullness: 70,
+      mood: 70,
+      energy: 80,
+      affection: 40,
+      emotions: {
+        joy: 30,
+        sadness: 0,
+        anger: 0,
+        curiosity: 40,
+        playful: 40,
+        resentment: 0,
+        surprise: 0,
+        fear: 0,
+        love: 0,
+        brave: 0
+      },
+      genreMood: null,
+      genreViews: {},
+      equipped: {
+        skin: null,
+        hat: null,
+        glasses: null,
+        clothes: null,
+        accessory: null
+      },
+      history: [{
+        ts: t,
+        type: 'born',
+        origin: opts.origin || 'start'
+      }],
+      lastInteraction: t,
+      lastKibble: 0,
+      petsToday: 0,
+      petsDay: '',
+      xpToday: 0
+    };
+  }
+
+  // Описание характера: две сильнейшие черты
+  function topTraits(pet) {
+    var list = [];
+    for (var k in pet.traits) list.push([k, pet.traits[k]]);
+    list.sort(function (a, b) {
+      return b[1] - a[1];
+    });
+    return [list[0][0], list[1][0]];
+  }
+
+  // Достижения. value(s) — текущее значение из общей статистики s (state.stats + вычисляемые поля),
+  // goal — цель, reward — награда: { item } | { treat, count } | { capsule: 1 } | { toy }.
+
+  var ACHIEVEMENTS = [{
+    id: 'ach_first_view',
+    goal: 1,
+    value: function value(s) {
+      return s.views;
+    },
+    reward: {
+      treat: 'tr_fish',
+      count: 2
+    }
+  }, {
+    id: 'ach_views_10',
+    goal: 10,
+    value: function value(s) {
+      return s.views;
+    },
+    reward: {
+      item: 'ac_medal'
+    }
+  }, {
+    id: 'ach_views_50',
+    goal: 50,
+    value: function value(s) {
+      return s.views;
+    },
+    reward: {
+      capsule: 1
+    }
+  }, {
+    id: 'ach_views_100',
+    goal: 100,
+    value: function value(s) {
+      return s.views;
+    },
+    reward: {
+      item: 'hat_crown'
+    }
+  }, {
+    id: 'ach_movie_night',
+    goal: 1,
+    value: function value(s) {
+      return s.movies;
+    },
+    reward: {
+      treat: 'tr_steak',
+      count: 1
+    }
+  }, {
+    id: 'ach_binge',
+    goal: 3,
+    value: function value(s) {
+      return s.bestDayViews;
+    },
+    reward: {
+      treat: 'tr_cake',
+      count: 1
+    }
+  }, {
+    id: 'ach_night_owl',
+    goal: 1,
+    value: function value(s) {
+      return s.nightViews;
+    },
+    reward: {
+      item: 'hat_wizard'
+    }
+  }, {
+    id: 'ach_teen',
+    goal: 1,
+    value: function value(s) {
+      return s.teens;
+    },
+    reward: {
+      item: 'ac_bowtie'
+    }
+  }, {
+    id: 'ach_adult',
+    goal: 1,
+    value: function value(s) {
+      return s.adults;
+    },
+    reward: {
+      capsule: 1
+    }
+  }, {
+    id: 'ach_level_10',
+    goal: 10,
+    value: function value(s) {
+      return s.maxLevel;
+    },
+    reward: {
+      item: 'gl_monocle'
+    }
+  }, {
+    id: 'ach_pets_100',
+    goal: 100,
+    value: function value(s) {
+      return s.pets;
+    },
+    reward: {
+      item: 'hat_halo'
+    }
+  }, {
+    id: 'ach_pets_10',
+    goal: 10,
+    value: function value(s) {
+      return s.pets;
+    },
+    reward: {
+      treat: 'tr_milk',
+      count: 2
+    }
+  }, {
+    id: 'ach_play_20',
+    goal: 20,
+    value: function value(s) {
+      return s.games;
+    },
+    reward: {
+      toy: 'toy_laser'
+    }
+  }, {
+    id: 'ach_feed_10',
+    goal: 10,
+    value: function value(s) {
+      return s.treatsFed;
+    },
+    reward: {
+      treat: 'tr_sushi',
+      count: 2
+    }
+  }, {
+    id: 'ach_wardrobe_10',
+    goal: 10,
+    value: function value(s) {
+      return s.itemsOwned;
+    },
+    reward: {
+      item: 'gl_ski'
+    }
+  }, {
+    id: 'ach_legendary',
+    goal: 1,
+    value: function value(s) {
+      return s.legendaries;
+    },
+    reward: {
+      treat: 'tr_golden_fish',
+      count: 1
+    }
+  }, {
+    id: 'ach_collector_3',
+    goal: 3,
+    value: function value(s) {
+      return s.petCount;
+    },
+    reward: {
+      toy: 'toy_robot'
+    }
+  }, {
+    id: 'ach_genre_action',
+    goal: 5,
+    value: function value(s) {
+      return s.genre_action || 0;
+    },
+    reward: {
+      item: 'ac_blaster'
+    }
+  }, {
+    id: 'ach_genre_comedy',
+    goal: 5,
+    value: function value(s) {
+      return s.genre_comedy || 0;
+    },
+    reward: {
+      item: 'hat_party'
+    }
+  }, {
+    id: 'ach_genre_horror',
+    goal: 5,
+    value: function value(s) {
+      return s.genre_horror || 0;
+    },
+    reward: {
+      item: 'cl_ghost'
+    }
+  }, {
+    id: 'ach_genre_scifi',
+    goal: 5,
+    value: function value(s) {
+      return s.genre_scifi || 0;
+    },
+    reward: {
+      item: 'hat_space'
+    }
+  }, {
+    id: 'ach_genre_romance',
+    goal: 5,
+    value: function value(s) {
+      return s.genre_romance || 0;
+    },
+    reward: {
+      item: 'gl_heart'
+    }
+  }, {
+    id: 'ach_trinkets',
+    goal: 10,
+    value: function value(s) {
+      return s.trinkets;
+    },
+    reward: {
+      toy: 'toy_golden_ball'
+    }
+  }, {
+    id: 'ach_trailers',
+    goal: 5,
+    value: function value(s) {
+      return s.trailers;
+    },
+    reward: {
+      item: 'gl_3d'
+    }
+  }, {
+    id: 'ach_friends',
+    goal: 50,
+    value: function value(s) {
+      return s.bestFriendship;
+    },
+    reward: {
+      item: 'ac_angel_wings'
+    }
+  }, {
+    id: 'ach_gift',
+    goal: 1,
+    value: function value(s) {
+      return s.giftsSent + s.giftsReceived;
+    },
+    reward: {
+      item: 'hat_santa'
+    }
+  }];
+
+  // Реестр жанров. Определение жанра — по TMDB genre id (карточки Lampa приходят из TMDB:
+  // movie.genres = [{id, name}] в полной карточке, genre_ids = [..] в списках) и, запасным путём,
+  // по названию жанра. Новый жанр добавляется вызовом registerGenre() (в т.ч. из других плагинов:
+  // window.LampaPet.registerGenre({...})).
+  //
+  // behaviors — имена поведений из world/behaviors.js, которые жанр «включает».
+  // emotion — эмоции, которые получает питомец; items — предметы, которые может дать просмотр этого жанра.
+
+  var GENRES = [];
+  function registerGenre(def) {
+    if (!def || !def.id) return;
+    for (var i = 0; i < GENRES.length; i++) {
+      if (GENRES[i].id === def.id) {
+        GENRES[i] = def;
+        return;
+      }
+    }
+    GENRES.push(def);
+  }
+  function genres() {
+    return GENRES;
+  }
+  function genre(id) {
+    for (var i = 0; i < GENRES.length; i++) if (GENRES[i].id === id) return GENRES[i];
+    return null;
+  }
+  registerGenre({
+    id: 'action',
+    tmdb: [28, 10752, 10759, 37],
+    names: ['боевик', 'бойовик', 'action', 'военный', 'вестерн', 'western', 'war'],
+    emotion: {
+      brave: 30,
+      playful: 10,
+      anger: 5
+    },
+    behaviors: ['shootout', 'combat_roll', 'karate'],
+    items: ['hat_headband', 'ac_blaster', 'cl_cape', 'hat_cowboy'],
+    color: '#ff5a4f'
+  });
+  registerGenre({
+    id: 'comedy',
+    tmdb: [35],
+    names: ['комедия', 'комедія', 'comedy'],
+    emotion: {
+      joy: 30,
+      playful: 20
+    },
+    behaviors: ['dance', 'pratfall', 'silly_jump'],
+    items: ['hat_party', 'gl_3d', 'tr_cookie'],
+    color: '#ffd23d'
+  });
+  registerGenre({
+    id: 'horror',
+    tmdb: [27, 53, 9648],
+    names: ['ужасы', 'жахи', 'horror', 'триллер', 'трилер', 'thriller', 'детектив', 'mystery'],
+    emotion: {
+      fear: 45,
+      surprise: 15
+    },
+    behaviors: ['hide_scared', 'tremble', 'startle'],
+    items: ['hat_horns', 'cl_ghost', 'ac_bat_wings'],
+    color: '#8a7bff'
+  });
+  registerGenre({
+    id: 'scifi',
+    tmdb: [878, 10765, 14],
+    names: ['фантастика', 'science fiction', 'sci-fi', 'фэнтези', 'фентезі', 'fantasy', 'sci-fi & fantasy'],
+    emotion: {
+      curiosity: 35,
+      playful: 10
+    },
+    behaviors: ['portal', 'jetpack', 'raygun'],
+    items: ['hat_space', 'gl_visor', 'cl_spacesuit', 'ac_raygun'],
+    color: '#3bd5ff'
+  });
+  registerGenre({
+    id: 'romance',
+    tmdb: [10749, 18],
+    names: ['мелодрама', 'romance', 'драма', 'drama'],
+    emotion: {
+      love: 35,
+      sadness: 12
+    },
+    behaviors: ['romantic', 'sad_sigh', 'hug_poster'],
+    items: ['gl_heart', 'ac_rose', 'cl_tuxedo'],
+    color: '#ff6fae'
+  });
+  registerGenre({
+    id: 'family',
+    tmdb: [16, 10751, 10762],
+    names: ['мультфильм', 'мультфільм', 'animation', 'семейный', 'сімейний', 'family', 'kids', 'детский'],
+    emotion: {
+      joy: 20,
+      playful: 25
+    },
+    behaviors: ['dance', 'silly_jump'],
+    items: ['hat_flower', 'toy_duck'],
+    color: '#6be38f'
+  });
+
+  // Определяет жанры карточки TMDB. Возвращает массив id из реестра (по убыванию приоритета).
+  function detectGenres(card) {
+    var out = [];
+    if (!card) return out;
+    var ids = [];
+    var names = [];
+    var i, j;
+    if (card.genres && card.genres.length) {
+      for (i = 0; i < card.genres.length; i++) {
+        var g = card.genres[i];
+        if (typeof g === 'number') ids.push(g);else if (g) {
+          if (g.id) ids.push(+g.id);
+          if (g.name) names.push(String(g.name).toLowerCase());
         }
-    
-        function getEffectiveScale() {
-            var set = progression.getSettings();
-            if (set.size === 'small') return 0.56;
-            if (set.size === 'medium') return 0.78;
-            if (set.size === 'large') return 1.00;
-            return progression.getGrowth().scale;
+      }
+    }
+    if (card.genre_ids && card.genre_ids.length) for (i = 0; i < card.genre_ids.length; i++) ids.push(+card.genre_ids[i]);
+    for (i = 0; i < GENRES.length; i++) {
+      var def = GENRES[i];
+      var hit = false;
+      for (j = 0; j < ids.length && !hit; j++) if (def.tmdb && def.tmdb.indexOf(ids[j]) !== -1) hit = true;
+      for (j = 0; j < names.length && !hit; j++) {
+        for (var k = 0; k < (def.names || []).length; k++) {
+          if (names[j].indexOf(def.names[k]) !== -1) {
+            hit = true;
+            break;
+          }
         }
-    
-        function getPetBoxSize() {
-            var sc = getEffectiveScale();
-            return { w: Math.round(154 * sc), h: Math.round(135 * sc), scale: sc };
-        }
-    
-        function getSpeedPxPerSec(isRunning) {
-            var sp = progression.getSettings().speed;
-            var base = sp === 'slow' ? 62 : (sp === 'fast' ? 148 : 98);
-            return isRunning ? Math.round(base * 2.0) : base;
-        }
-    
-        function getSafeBounds() {
-            var w = window.innerWidth || 1280;
-            var h = window.innerHeight || 720;
-            var box = getPetBoxSize();
-            var headH = 68;
-            var headEl = document.querySelector('.head');
-            if (headEl && headEl.getBoundingClientRect) {
-                var hr = headEl.getBoundingClientRect();
-                if (hr.height > 30 && hr.height < 180) headH = Math.ceil(hr.bottom) + 6;
-            }
-            return {
-                minX: 16, maxX: Math.max(16, w - box.w - 20),
-                minY: headH, maxY: Math.max(headH, h - box.h - 14),
-                viewportW: w, viewportH: h, headH: headH, boxW: box.w, boxH: box.h
-            };
-        }
-    
-        function clampPosition(px, py) {
-            var b = getSafeBounds();
-            return { x: Math.max(b.minX, Math.min(b.maxX, px)), y: Math.max(b.minY, Math.min(b.maxY, py)) };
-        }
-    
-        function applyTransform() {
-            if (!petEl) return;
-            var sc = getEffectiveScale();
-            petEl.style.webkitTransform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)';
-            petEl.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)';
-            if (innerEl) {
-                innerEl.style.webkitTransform = 'scale(' + sc.toFixed(3) + ')';
-                innerEl.style.transform = 'scale(' + sc.toFixed(3) + ')';
-            }
-            if (direction === 'right') petEl.classList.add('lp-dir-right');
-            else petEl.classList.remove('lp-dir-right');
-        }
-    
-        function renderCharacterSvg(poseOverride) {
-            if (!flipEl) return;
-            var st = progression.getState();
-            var health = progression.getHealth();
-            var pose = poseOverride || currentPose || 'stand';
-            currentPose = pose;
-            lastRenderedHealth = health.status;
-            flipEl.innerHTML = lpBuildPetSVG(st.equipped, pose, health.status, st.coat);
-    
-            if (petEl) {
-                petEl.classList.remove('lp-health-healthy', 'lp-health-lonely', 'lp-health-dying', 'lp-health-dead');
-                petEl.classList.add('lp-health-' + health.status);
-            }
-        }
-    
-        function showBubble(text, durationMs) {
-            if (!bubbleEl || !text) return;
-            bubbleEl.textContent = text;
-            bubbleEl.classList.add('lp-bubble-show');
-            clearTimeout(bubbleTimer);
-            bubbleTimer = setTimeout(function () {
-                if (bubbleEl) bubbleEl.classList.remove('lp-bubble-show');
-            }, durationMs || 2900);
-        }
-    
-        function spawnParticle(symbol) {
-            if (!fxEl || isPaused || !isVisible) return;
-            if (fxEl.children && fxEl.children.length >= 4) return;
-            var node = document.createElement('div');
-            node.className = 'lp-fx-item';
-            node.textContent = symbol;
-            node.style.left = (44 + Math.random() * 28) + '%';
-            fxEl.appendChild(node);
-            setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 1900);
-        }
-    
-        function spawnPawPrint() {
-            if (!stageEl || isPaused || !isVisible) return;
-            var maxPaws = progression.getSettings().lowPower ? 2 : 6;
-            if (activePawCount >= maxPaws) return;
-            var box = getPetBoxSize();
-            var paw = document.createElement('div');
-            paw.className = 'lp-pawprint';
-            paw.innerHTML = lpBuildPawPrintSVG();
-            paw.style.left = Math.round(x + box.w * 0.45) + 'px';
-            paw.style.top = Math.round(y + box.h - 14) + 'px';
-            stageEl.appendChild(paw);
-            activePawCount++;
+      }
+      if (hit) out.push(def.id);
+    }
+    // Порядок: сначала жанр из первого TMDB-жанра карточки (обычно основной)
+    if (ids.length && out.length > 1) {
+      var first = null;
+      for (i = 0; i < GENRES.length && !first; i++) if (out.indexOf(GENRES[i].id) !== -1 && GENRES[i].tmdb.indexOf(ids[0]) !== -1) first = GENRES[i].id;
+      if (first) {
+        out.splice(out.indexOf(first), 1);
+        out.unshift(first);
+      }
+    }
+    return out;
+  }
+
+  // Модель игры: питомцы, инвентарь, кормление просмотрами, рост, уровни, эмоции, лут, достижения.
+  // Всё, что меняет состояние, проходит через этот модуль и сохраняется (storage.js).
+
+  var bus = Emitter();
+  var MAX_PETS = 12;
+  var STAGE_VIEWS = 3; // каждые 3 засчитанных просмотра — следующий этап
+  var KIBBLE_COOLDOWN = 3 * 3600 * 1000;
+  var MIN = 60000;
+  var S = null; // текущее состояние
+
+  // id питомцев, которые сейчас гуляют в интерфейсе (заполняет world.js; не сохраняется)
+  var shownIds = {};
+  var DEFAULT_SETTINGS = {
+    enabled: true,
+    size: 'auto',
+    // small | normal | large | auto
+    fps: 'auto',
+    // auto | 30 | 20 | 12
+    sounds: true,
+    volume: 40,
+    mischief: 'normal',
+    // off | rare | normal | often
+    companions: 1,
+    // сколько дополнительных питомцев гуляет вместе с активным (0..2)
+    trailerBuddy: true,
+    // смотреть трейлеры вместе
+    voice: false,
+    // реакция на голос через микрофон (только по согласию)
+    pointer: true,
+    // клик/тап по питомцу (на ТВ не используется)
+    allowScratch: true,
+    allowNudge: true,
+    allowTitles: true,
+    allowClimb: true,
+    allowGenre: true,
+    allowRoam: true,
+    giftServer: ''
+  };
+  function freshState() {
+    var t = now();
+    var p = createPet({
+      origin: 'start'
+    });
+    return {
+      v: SCHEMA,
+      deviceId: uid('d'),
+      createdAt: t,
+      activeId: p.id,
+      pets: [p],
+      inventory: {
+        items: {},
+        toys: {
+          toy_ball: 1
+        },
+        treats: {
+          tr_fish: 2
+        },
+        trinkets: {},
+        capsules: 0
+      },
+      selectedToy: 'toy_ball',
+      stats: {
+        views: 0,
+        movies: 0,
+        episodes: 0,
+        shorts: 0,
+        trailers: 0,
+        nightViews: 0,
+        dayKey: '',
+        dayViews: 0,
+        bestDayViews: 0,
+        pets: 0,
+        games: 0,
+        treatsFed: 0,
+        trinkets: 0,
+        giftsSent: 0,
+        giftsReceived: 0,
+        teens: 0,
+        adults: 0,
+        legendaries: 0,
+        watchMinutes: 0
+      },
+      counted: {},
+      achievements: {},
+      feedLog: [],
+      settings: extend({}, DEFAULT_SETTINGS),
+      sleepUntil: 0,
+      hiddenUntil: 0,
+      lastSeen: t,
+      lastTick: t,
+      friendships: {},
+      gifts: {
+        sent: [],
+        received: []
+      },
+      notices: []
+    };
+  }
+
+  // Догоняем недостающие поля (миграции между версиями)
+  function repair(s) {
+    var f = freshState();
+    for (var k in f) if (!(k in s)) s[k] = f[k];
+    s.settings = extend({}, DEFAULT_SETTINGS, s.settings || {});
+    s.stats = extend({}, f.stats, s.stats || {});
+    s.inventory = extend({
+      items: {},
+      toys: {},
+      treats: {},
+      trinkets: {},
+      capsules: 0
+    }, s.inventory || {});
+    var tmpl = createPet({
+      seed: 1
+    });
+    for (var i = 0; i < s.pets.length; i++) {
+      var p = s.pets[i];
+      for (k in tmpl) if (!(k in p)) p[k] = JSON.parse(JSON.stringify(tmpl[k]));
+      p.emotions = extend({}, tmpl.emotions, p.emotions || {});
+      p.equipped = extend({}, tmpl.equipped, p.equipped || {});
+      p.stage = Math.max(Math.min(2, p.stage | 0), stageFor(p.views | 0));
+    }
+    if (!s.pets.length) s.pets.push(createPet({
+      origin: 'start'
+    }));
+    if (!find(s.pets, function (p) {
+      return p.id === s.activeId;
+    })) s.activeId = s.pets[0].id;
+    s.v = SCHEMA;
+    return s;
+  }
+  function init$4() {
+    var res = load();
+    var recovered = res.source === 'backup';
+    if (res.state) S = repair(res.state);else {
+      S = freshState();
+      S.firstRun = true;
+    }
+    catchUp(true);
+    saveNow(S);
+    if (recovered) bus.emit('recovered', {});
+    return S;
+  }
+  function get() {
+    return S;
+  }
+  function settings() {
+    return S.settings;
+  }
+  function setSetting(name, value) {
+    S.settings[name] = value;
+    save();
+    bus.emit('settings', {
+      name: name,
+      value: value
+    });
+  }
+  function save(immediate) {
+    if (!S) return;
+    if (immediate) saveNow(S);else save$1(S);
+  }
+  function flush() {
+    flush$1();
+  }
+
+  // ---------- Питомцы ----------
+
+  function pets() {
+    return S.pets;
+  }
+  function active() {
+    return find(S.pets, function (p) {
+      return p.id === S.activeId;
+    }) || S.pets[0];
+  }
+  function pet(id) {
+    return find(S.pets, function (p) {
+      return p.id === id;
+    });
+  }
+  function setActive(id) {
+    if (!pet(id) || S.activeId === id) return;
+    S.activeId = id;
+    save(true);
+    bus.emit('active', {
+      id: id
+    });
+    bus.emit('change', {});
+  }
+  function rename(id, name) {
+    var p = pet(id);
+    name = String(name || '').replace(/[<>]/g, '').trim().slice(0, 18);
+    if (!p || !name) return false;
+    p.name = name;
+    history(p, 'rename', {
+      name: name
+    });
+    save(true);
+    bus.emit('change', {});
+    return true;
+  }
+  function history(p, type, data) {
+    p.history.push(extend({
+      ts: now(),
+      type: type
+    }, data || {}));
+    if (p.history.length > 80) p.history.splice(0, p.history.length - 80);
+  }
+  function addPet(p) {
+    if (S.pets.length >= MAX_PETS) return false;
+    S.pets.push(p);
+    bus.emit('pet-added', {
+      pet: p
+    });
+    bus.emit('change', {});
+    checkAchievements();
+    save(true);
+    return true;
+  }
+  function removePet(id) {
+    var i = findIndex(S.pets, function (p) {
+      return p.id === id;
+    });
+    if (i === -1 || S.pets.length <= 1) return null;
+    var p = S.pets.splice(i, 1)[0];
+    if (S.activeId === id) S.activeId = S.pets[0].id;
+    for (var k in S.friendships) if (k.indexOf(id) !== -1) delete S.friendships[k];
+    save(true);
+    bus.emit('active', {
+      id: S.activeId
+    });
+    bus.emit('change', {});
+    return p;
+  }
+
+  // Открыть капсулу питомца — новый питомец в коллекцию
+  function openCapsule() {
+    if (S.inventory.capsules <= 0) return null;
+    if (S.pets.length >= MAX_PETS) return null;
+    S.inventory.capsules--;
+    var p = createPet({
+      origin: 'capsule'
+    });
+    addPet(p);
+    return p;
+  }
+
+  // ---------- Уровни и стадии ----------
+
+  function xpForNext(level) {
+    return 20 + 10 * (level - 1);
+  }
+  function stageFor(views) {
+    if (views >= STAGE_VIEWS * 2) return 2;
+    if (views >= STAGE_VIEWS) return 1;
+    return 0;
+  }
+  function addXp(p, amount, capped) {
+    if (capped) {
+      var day = dayKey();
+      if (p.xpDay !== day) {
+        p.xpDay = day;
+        p.xpToday = 0;
+      }
+      // Ограничение «бытового» опыта (поглаживания, игры), чтобы основой оставались просмотры
+      var left = Math.max(0, 40 - p.xpToday);
+      amount = Math.min(amount, left);
+      p.xpToday += amount;
+    }
+    if (amount <= 0) return;
+    p.xp += amount;
+    var up = false;
+    while (p.xp >= xpForNext(p.level)) {
+      p.xp -= xpForNext(p.level);
+      p.level++;
+      up = true;
+      history(p, 'level', {
+        level: p.level
+      });
+    }
+    if (up) {
+      bus.emit('levelup', {
+        pet: p,
+        level: p.level
+      });
+      checkAchievements();
+    }
+  }
+  function updateStage(p) {
+    var st = stageFor(p.views);
+    if (st > p.stage) {
+      var from = p.stage;
+      p.stage = st;
+      p.stageAt[st] = now();
+      history(p, 'stage', {
+        stage: st
+      });
+      if (st === 1) S.stats.teens++;
+      if (st === 2) S.stats.adults++;
+      bus.emit('grow', {
+        pet: p,
+        from: from,
+        to: st
+      });
+    }
+  }
+
+  // ---------- Эмоции ----------
+  // Переходные эмоции затухают со временем; базовые шкалы (сытость, энергия, привязанность) меняются медленно.
+
+  function emote(p, deltas) {
+    for (var k in deltas) {
+      if (k === 'mood') p.mood = clamp(p.mood + deltas[k], 0, 100);else if (k === 'affection') p.affection = clamp(p.affection + deltas[k], 0, 100);else if (k === 'energy') p.energy = clamp(p.energy + deltas[k], 0, 100);else if (k === 'fullness') p.fullness = clamp(p.fullness + deltas[k], 0, 100);else p.emotions[k] = clamp((p.emotions[k] || 0) + deltas[k], 0, 100);
+    }
+    bus.emit('emotion', {
+      pet: p
+    });
+  }
+
+  // Отображаемые эмоции (9 из ТЗ + страх и влюблённость)
+  function emotionMap(p) {
+    var e = p.emotions;
+    var night = isNight();
+    return {
+      joy: e.joy,
+      sadness: Math.max(e.sadness, p.mood < 30 ? 60 - p.mood : 0),
+      anger: e.anger,
+      sleepy: clamp(100 - p.energy + (night ? 15 : 0), 0, 100),
+      curiosity: e.curiosity,
+      playful: e.playful,
+      hunger: clamp(100 - p.fullness, 0, 100),
+      resentment: e.resentment,
+      surprise: e.surprise,
+      fear: e.fear,
+      love: e.love
+    };
+  }
+  function dominantEmotion(p) {
+    var m = emotionMap(p);
+    // голод и сон «включаются» только при выраженной потребности
+    if (m.hunger < 65) m.hunger *= 0.5;
+    if (m.sleepy < 60) m.sleepy *= 0.5;
+    var best = 'joy';
+    var bv = -1;
+    for (var k in m) {
+      if (m[k] > bv) {
+        bv = m[k];
+        best = k;
+      }
+    }
+    if (bv < 25) return p.mood > 55 ? 'joy' : 'calm';
+    return best;
+  }
+  function isNight() {
+    var h = new Date().getHours();
+    return h >= 23 || h < 6;
+  }
+
+  // Тик модели. Вызывается раз в минуту (и при загрузке — «догоняющий» тик за время отсутствия).
+  function catchUp(onLoad) {
+    var t = now();
+    var mins = (t - (S.lastTick || t)) / MIN;
+    if (mins < 0) mins = 0;
+    if (mins > 60 * 24 * 14) mins = 60 * 24 * 14;
+    S.lastTick = t;
+    var away = onLoad ? (t - (S.lastSeen || t)) / MIN : 0;
+    var asleep = S.sleepUntil > t;
+    for (var i = 0; i < S.pets.length; i++) {
+      var p = S.pets[i];
+      var isActive = p.id === S.activeId;
+      var k = isActive ? 1 : 0.35;
+      var e = p.emotions;
+      // Голод: ~50 сытости в сутки. За время отсутствия не опускается ниже 12 — питомец не «умирает».
+      var floor = onLoad ? 12 : 0;
+      if (p.fullness > floor) p.fullness = Math.max(floor, p.fullness - 0.035 * mins * k);
+      // Энергия: днём тратится, во сне и офлайн восстанавливается
+      if (asleep || onLoad) p.energy = clamp(p.energy + 0.5 * mins, 0, 100);else p.energy = clamp(p.energy - 0.06 * mins * k, 0, 100);
+      p.affection = clamp(p.affection - 0.01 * mins, 5, 100);
+      // Затухание переходных эмоций (период полураспада ~12 минут)
+      var decay = Math.pow(0.5, mins / 12);
+      e.joy *= decay;
+      e.surprise *= Math.pow(0.5, mins / 3);
+      e.anger *= decay;
+      e.fear *= decay;
+      e.love *= Math.pow(0.5, mins / 30);
+      e.sadness *= Math.pow(0.5, mins / 30);
+      e.brave *= Math.pow(0.5, mins / 30);
+      // Любопытство и игривость стремятся к уровню характера
+      var cur = 25 + p.traits.curious * 50;
+      var pl = 20 + p.traits.playful * 55 * (p.energy / 100);
+      e.curiosity += (cur - e.curiosity) * (1 - Math.pow(0.5, mins / 20));
+      e.playful += (pl - e.playful) * (1 - Math.pow(0.5, mins / 20));
+      // Обида: копится без внимания больше 12 часов (с учётом отсутствия пользователя)
+      var noAttention = (t - (p.lastInteraction || t)) / 3600000;
+      if (noAttention > 12 && isActive) e.resentment = clamp(e.resentment + 0.05 * mins * k, 0, 85);else e.resentment *= Math.pow(0.5, mins / 240);
+      // Общая шкала настроения стремится к «целевому» значению
+      var target = 25 + p.fullness * 0.3 + p.affection * 0.3 + p.energy * 0.1 + e.joy * 0.2 - e.resentment * 0.5 - e.sadness * 0.2;
+      target = clamp(target, 0, 100);
+      p.mood += (target - p.mood) * (1 - Math.pow(0.5, mins / 15));
+      p.mood = clamp(p.mood, 0, 100);
+      if (p.genreMood && p.genreMood.until < t) p.genreMood = null;
+    }
+    if (S.sleepUntil && S.sleepUntil < t) S.sleepUntil = 0;
+    if (S.hiddenUntil && S.hiddenUntil < t) S.hiddenUntil = 0;
+    if (onLoad && away > 60 * 12) {
+      var ap = active();
+      if (ap) {
+        emote(ap, {
+          resentment: Math.min(60, (away / 60 - 12) * 2.5),
+          sadness: 15
+        });
+        bus.emit('long-absence', {
+          hours: Math.round(away / 60)
+        });
+      }
+    }
+    S.lastSeen = t;
+  }
+
+  // ---------- Взаимодействие ----------
+
+  function touch(p) {
+    p.lastInteraction = now();
+  }
+  function dayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+  function petPet(p) {
+    p = p || active();
+    touch(p);
+    var day = dayKey();
+    if (p.petsDay !== day) {
+      p.petsDay = day;
+      p.petsToday = 0;
+    }
+    p.petsToday++;
+    S.stats.pets++;
+    var wasOffended = p.emotions.resentment > 30;
+    var tooMuch = p.petsToday > 25 && p.species === 'cat' && p.traits.affection < 0.5;
+    if (tooMuch) emote(p, {
+      anger: 15,
+      mood: -2
+    });else emote(p, {
+      joy: 18,
+      love: 6,
+      affection: 5,
+      mood: 4,
+      resentment: -22,
+      sadness: -10
+    });
+    addXp(p, 1, true);
+    checkAchievements();
+    save();
+    var res = {
+      pet: p,
+      forgiven: wasOffended && p.emotions.resentment <= 30,
+      annoyed: tooMuch
+    };
+    bus.emit('petted', res);
+    return res;
+  }
+
+  // Бесплатная миска корма (не чаще раза в 3 часа) — дополнительное кормление пользователем
+  function kibbleReadyIn(p) {
+    p = p || active();
+    return Math.max(0, (p.lastKibble || 0) + KIBBLE_COOLDOWN - now());
+  }
+  function feedKibble(p) {
+    p = p || active();
+    if (kibbleReadyIn(p) > 0) return null;
+    p.lastKibble = now();
+    return applyFood(p, {
+      id: 'tr_kibble',
+      kind: 'kibble',
+      food: 10,
+      mood: 3,
+      xp: 1
+    });
+  }
+  function feedTreat(id, p) {
+    p = p || active();
+    var tr = treat(id);
+    if (!tr || !S.inventory.treats[id]) return null;
+    S.inventory.treats[id]--;
+    if (S.inventory.treats[id] <= 0) delete S.inventory.treats[id];
+    S.stats.treatsFed++;
+    return applyFood(p, {
+      id: id,
+      kind: 'treat',
+      food: tr.food,
+      mood: tr.mood,
+      xp: tr.xp
+    });
+  }
+  function applyFood(p, f) {
+    touch(p);
+    var wasHungry = p.fullness < 35;
+    p.fullness = clamp(p.fullness + f.food, 0, 100);
+    emote(p, {
+      joy: 15 + f.mood,
+      mood: f.mood,
+      affection: 3,
+      resentment: -10
+    });
+    addXp(p, f.xp, f.kind !== 'view');
+    logFood({
+      ts: now(),
+      petId: p.id,
+      kind: f.kind,
+      id: f.id,
+      title: f.title || '',
+      food: f.food,
+      xp: f.xp,
+      genre: f.genre || null,
+      loot: f.loot || []
+    });
+    checkAchievements();
+    save(true);
+    var res = {
+      pet: p,
+      food: f.food,
+      kind: f.kind,
+      id: f.id,
+      wasHungry: wasHungry,
+      loot: f.loot || []
+    };
+    bus.emit('fed', res);
+    return res;
+  }
+  function logFood(entry) {
+    S.feedLog.unshift(entry);
+    if (S.feedLog.length > 60) S.feedLog.length = 60;
+  }
+  function played(p, toyId) {
+    p = p || active();
+    touch(p);
+    S.stats.games++;
+    emote(p, {
+      joy: 20,
+      playful: -25,
+      energy: -6,
+      affection: 4,
+      mood: 6,
+      resentment: -12
+    });
+    addXp(p, 3, true);
+    checkAchievements();
+    save();
+  }
+  function putToSleep(minutes) {
+    S.sleepUntil = now() + (minutes || 60) * MIN;
+    save(true);
+    bus.emit('sleep', {
+      until: S.sleepUntil
+    });
+  }
+  function wakeUp() {
+    S.sleepUntil = 0;
+    save(true);
+    bus.emit('wake', {});
+  }
+  function isSleeping() {
+    return S.sleepUntil > now();
+  }
+  function hideFor(minutes) {
+    S.hiddenUntil = minutes ? now() + minutes * MIN : 0;
+    save(true);
+    bus.emit('visibility', {});
+  }
+  function isHidden() {
+    return !S.settings.enabled || S.hiddenUntil > now();
+  }
+
+  // ---------- Просмотры: главное питание ----------
+  // info: { key, title, kind: 'movie'|'episode'|'short', minutes, genres: [], card }
+
+  var VIEW_FOOD = {
+    movie: 45,
+    episode: 25,
+    short: 10
+  };
+  var VIEW_XP = {
+    movie: 30,
+    episode: 18,
+    short: 6
+  };
+  function isCounted(key) {
+    return !!S.counted[key];
+  }
+  function countView(info) {
+    if (!info || !info.key) return null;
+    if (S.counted[info.key]) return null; // защита от повторного начисления
+    var t = now();
+    S.counted[info.key] = t;
+    pruneCounted();
+    var p = active();
+    var st = S.stats;
+    st.views++;
+    st.watchMinutes += Math.round(info.minutes || 0);
+    if (info.kind === 'movie') st.movies++;else if (info.kind === 'episode') st.episodes++;else st.shorts++;
+    var day = dayKey();
+    if (st.dayKey !== day) {
+      st.dayKey = day;
+      st.dayViews = 0;
+    }
+    st.dayViews++;
+    if (st.dayViews > st.bestDayViews) st.bestDayViews = st.dayViews;
+    if (isNight()) st.nightViews++;
+    var g = info.genres && info.genres.length ? info.genres[0] : null;
+    if (g) {
+      st['genre_' + g] = (st['genre_' + g] || 0) + 1;
+      p.genreViews[g] = (p.genreViews[g] || 0) + 1;
+      var def = genre(g);
+      if (def && S.settings.allowGenre) {
+        p.genreMood = {
+          id: g,
+          until: t + 3 * 3600000,
+          strength: info.kind === 'movie' ? 1 : 0.7
+        };
+        if (def.emotion) emote(p, def.emotion);
+      }
+    }
+    p.views++;
+    history(p, 'view', {
+      title: info.title || '',
+      kind: info.kind,
+      genre: g
+    });
+    var loot = rollViewLoot(info, g);
+    var res = applyFood(p, {
+      id: 'view',
+      kind: 'view',
+      title: info.title,
+      food: VIEW_FOOD[info.kind] || 10,
+      mood: 8,
+      xp: VIEW_XP[info.kind] || 5,
+      genre: g,
+      loot: loot
+    });
+
+    // Компаньоны тоже немного подкрепляются
+    for (var i = 0; i < S.pets.length; i++) {
+      if (S.pets[i] !== p && shownIds[S.pets[i].id]) S.pets[i].fullness = clamp(S.pets[i].fullness + (VIEW_FOOD[info.kind] || 10) * 0.4, 0, 100);
+    }
+    updateStage(p);
+    checkAchievements();
+    save(true);
+    bus.emit('view', {
+      pet: p,
+      info: info,
+      loot: loot,
+      result: res
+    });
+    return res;
+  }
+  function pruneCounted() {
+    var list = [];
+    for (var k in S.counted) list.push([k, S.counted[k]]);
+    if (list.length <= 500) return;
+    list.sort(function (a, b) {
+      return a[1] - b[1];
+    });
+    for (var i = 0; i < list.length - 500; i++) delete S.counted[list[i][0]];
+  }
+  function trailerWatched() {
+    S.stats.trailers++;
+    var p = active();
+    emote(p, {
+      joy: 8,
+      curiosity: 10
+    });
+    checkAchievements();
+    save();
+  }
+
+  // ---------- Лут ----------
+
+  function rarityRoll(bonus) {
+    return weighted(RARITIES, function (r) {
+      var w = r.weight;
+      if (bonus && rarityIndex(r.id) >= 2) w *= 1 + bonus;
+      return w;
+    }).id;
+  }
+  function poolByRarity(list, rar, filter) {
+    var out = [];
+    for (var i = 0; i < list.length; i++) if (list[i].rarity === rar && (!filter || filter(list[i]))) out.push(list[i]);
+    return out;
+  }
+
+  // Выдать предмет: шмот/игрушка/угощение. Возвращает запись лута.
+  function grant(id, count) {
+    count = count || 1;
+    var inv = S.inventory;
+    var entry = {
+      id: id,
+      count: count,
+      dup: false
+    };
+    if (item(id)) {
+      if (inv.items[id]) {
+        // Дубликат шмотки превращается в угощение по редкости
+        entry.dup = true;
+        var it = item(id);
+        var tr = poolByRarity(TREATS, it.rarity, function (x) {
+          return x.id !== 'tr_kibble';
+        });
+        var t = tr.length ? tr[0].id : 'tr_fish';
+        inv.treats[t] = (inv.treats[t] || 0) + 1;
+        entry.converted = t;
+      } else {
+        inv.items[id] = now();
+        if (item(id).rarity === 'legendary') S.stats.legendaries++;
+      }
+      entry.type = 'item';
+    } else if (id.indexOf('toy_') === 0) {
+      inv.toys[id] = (inv.toys[id] || 0) + count;
+      entry.type = 'toy';
+    } else if (id.indexOf('tr_') === 0) {
+      inv.treats[id] = (inv.treats[id] || 0) + count;
+      entry.type = 'treat';
+    } else if (id.indexOf('trinket_') === 0) {
+      inv.trinkets[id] = (inv.trinkets[id] || 0) + count;
+      S.stats.trinkets += count;
+      entry.type = 'trinket';
+    } else if (id === 'capsule') {
+      inv.capsules += count;
+      entry.type = 'capsule';
+    }
+    return entry;
+  }
+  function randomLootId(bonus, genreId) {
+    // Жанровый предмет
+    if (genreId && chance(0.35)) {
+      var def = genre(genreId);
+      if (def && def.items && def.items.length) {
+        var gid = pick(def.items);
+        if (!item(gid) || !S.inventory.items[gid] || chance(0.3)) return gid;
+      }
+    }
+    var rar = rarityRoll(bonus);
+    var r = Math.random();
+    var pool;
+    if (r < 0.5) pool = poolByRarity(TREATS, rar, function (x) {
+      return x.id !== 'tr_kibble';
+    });else if (r < 0.85) pool = poolByRarity(ITEMS, rar);else pool = poolByRarity(TOYS, rar);
+    if (!pool.length) pool = poolByRarity(TREATS, 'common', function (x) {
+      return x.id !== 'tr_kibble';
+    });
+    return pick(pool).id;
+  }
+  function rollViewLoot(info, g) {
+    var loot = [];
+    var rolls = 0;
+    if (info.kind === 'movie') rolls = 1 + (chance(0.4) ? 1 : 0);else if (info.kind === 'episode') rolls = chance(0.7) ? 1 : 0;else rolls = chance(0.25) ? 1 : 0;
+    if (S.stats.views % 3 === 0 && rolls === 0) rolls = 1; // каждый 3-й просмотр — гарантированный подарок
+    var bonus = info.kind === 'movie' ? 0.5 : 0;
+    for (var i = 0; i < rolls; i++) loot.push(grant(randomLootId(bonus, g)));
+    // Капсула с новым питомцем: на 5-м просмотре и далее каждые 10
+    if (S.stats.views === 5 || S.stats.views > 5 && (S.stats.views - 5) % 10 === 0) loot.push(grant('capsule'));
+    for (i = 0; i < loot.length; i++) bus.emit('loot', loot[i]);
+    return loot;
+  }
+
+  // Случайная находка питомца (событие мира)
+  function findTrinket() {
+    var p = active();
+    var id;
+    if (chance(0.12)) id = randomLootId(0, null);else if (chance(0.006)) id = 'capsule';else id = pick(TRINKETS);
+    var entry = grant(id);
+    emote(p, {
+      joy: 10,
+      curiosity: -10
+    });
+    history(p, 'found', {
+      item: id
+    });
+    checkAchievements();
+    save();
+    bus.emit('loot', entry);
+    return entry;
+  }
+
+  // ---------- Гардероб ----------
+
+  function owns(id) {
+    return !!S.inventory.items[id];
+  }
+  function equip(petId, id) {
+    var p = pet(petId);
+    var it = item(id);
+    if (!p || !it || !owns(id)) return false;
+    p.equipped[it.slot] = p.equipped[it.slot] === id ? null : id;
+    touch(p);
+    if (p.equipped[it.slot]) emote(p, {
+      joy: 8
+    });
+    save(true);
+    bus.emit('equip', {
+      pet: p
+    });
+    return true;
+  }
+  function unequip(petId, slot) {
+    var p = pet(petId);
+    if (!p) return;
+    p.equipped[slot] = null;
+    save(true);
+    bus.emit('equip', {
+      pet: p
+    });
+  }
+  function selectToy(id) {
+    if (!S.inventory.toys[id]) return;
+    S.selectedToy = id;
+    save();
+  }
+
+  // ---------- Дружба питомцев ----------
+
+  function pairKey(a, b) {
+    return a < b ? a + '|' + b : b + '|' + a;
+  }
+  function friendship(a, b) {
+    return S.friendships[pairKey(a, b)] || 0;
+  }
+  function addFriendship(a, b, d) {
+    var k = pairKey(a, b);
+    S.friendships[k] = clamp((S.friendships[k] || 0) + d, -50, 100);
+    checkAchievements();
+    save();
+  }
+
+  // ---------- Достижения ----------
+
+  function statsSnapshot() {
+    var s = extend({}, S.stats);
+    s.maxLevel = 1;
+    for (var i = 0; i < S.pets.length; i++) if (S.pets[i].level > s.maxLevel) s.maxLevel = S.pets[i].level;
+    s.petCount = S.pets.length;
+    var n = 0;
+    for (var k in S.inventory.items) n++;
+    s.itemsOwned = n;
+    var best = 0;
+    for (k in S.friendships) if (S.friendships[k] > best) best = S.friendships[k];
+    s.bestFriendship = best;
+    return s;
+  }
+  function achievementProgress(a, snap) {
+    snap = snap || statsSnapshot();
+    var v = 0;
+    try {
+      v = a.value(snap) || 0;
+    } catch (e) {}
+    return {
+      value: Math.min(v, a.goal),
+      goal: a.goal,
+      done: !!S.achievements[a.id]
+    };
+  }
+  function checkAchievements() {
+    if (!S) return;
+    var snap = statsSnapshot();
+    for (var i = 0; i < ACHIEVEMENTS.length; i++) {
+      var a = ACHIEVEMENTS[i];
+      if (S.achievements[a.id]) continue;
+      var v = 0;
+      try {
+        v = a.value(snap) || 0;
+      } catch (e) {}
+      if (v >= a.goal) {
+        S.achievements[a.id] = now();
+        var rewards = [];
+        var r = a.reward || {};
+        if (r.item) rewards.push(grant(r.item));
+        if (r.toy) rewards.push(grant(r.toy));
+        if (r.treat) rewards.push(grant(r.treat, r.count || 1));
+        if (r.capsule) rewards.push(grant('capsule', r.capsule));
+        bus.emit('achievement', {
+          id: a.id,
+          rewards: rewards
+        });
+        snap = statsSnapshot();
+      }
+    }
+  }
+
+  // ---------- Импорт/сброс ----------
+
+  function replaceState(newState) {
+    if (!validate(newState)) return false;
+    S = repair(newState);
+    saveNow(S);
+    bus.emit('active', {
+      id: S.activeId
+    });
+    bus.emit('change', {});
+    return true;
+  }
+  function resetAll() {
+    wipe();
+    S = freshState();
+    S.firstRun = true;
+    saveNow(S);
+    bus.emit('active', {
+      id: S.activeId
+    });
+    bus.emit('change', {});
+  }
+  function debugLog() {
+    log('state', S);
+  }
+
+  var state = /*#__PURE__*/Object.freeze({
+    __proto__: null,
+    DEFAULT_SETTINGS: DEFAULT_SETTINGS,
+    KIBBLE_COOLDOWN: KIBBLE_COOLDOWN,
+    MAX_PETS: MAX_PETS,
+    STAGE_VIEWS: STAGE_VIEWS,
+    VIEW_FOOD: VIEW_FOOD,
+    VIEW_XP: VIEW_XP,
+    achievementProgress: achievementProgress,
+    active: active,
+    addFriendship: addFriendship,
+    addPet: addPet,
+    addXp: addXp,
+    bus: bus,
+    catchUp: catchUp,
+    checkAchievements: checkAchievements,
+    countView: countView,
+    debugLog: debugLog,
+    dominantEmotion: dominantEmotion,
+    emote: emote,
+    emotionMap: emotionMap,
+    equip: equip,
+    feedKibble: feedKibble,
+    feedTreat: feedTreat,
+    findTrinket: findTrinket,
+    flush: flush,
+    friendship: friendship,
+    get: get,
+    grant: grant,
+    hideFor: hideFor,
+    history: history,
+    init: init$4,
+    isCounted: isCounted,
+    isHidden: isHidden,
+    isSleeping: isSleeping,
+    kibbleReadyIn: kibbleReadyIn,
+    openCapsule: openCapsule,
+    owns: owns,
+    pet: pet,
+    petPet: petPet,
+    pets: pets,
+    played: played,
+    putToSleep: putToSleep,
+    removePet: removePet,
+    rename: rename,
+    replaceState: replaceState,
+    resetAll: resetAll,
+    save: save,
+    selectToy: selectToy,
+    setActive: setActive,
+    setSetting: setSetting,
+    settings: settings,
+    shownIds: shownIds,
+    stageFor: stageFor,
+    statsSnapshot: statsSnapshot,
+    trailerWatched: trailerWatched,
+    unequip: unequip,
+    wakeUp: wakeUp,
+    xpForNext: xpForNext
+  });
+
+  // Звуки питомца: синтез через Web Audio API (без аудиофайлов — плагин остаётся одним .js).
+  // Громкость и включение — в настройках. Звук не играет во время воспроизведения видео.
+  // Реакция на голос: по согласию пользователя (настройка выключена по умолчанию) анализируется
+  // только громкость сигнала микрофона, ничего не записывается и никуда не отправляется.
+
+  var ctx = null;
+  var settingsRef = null;
+  var muted = false;
+  var lastPlay = {};
+  function ac() {
+    if (ctx) return ctx;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    } catch (e) {
+      ctx = null;
+    }
+    return ctx;
+  }
+  function init$3(settings) {
+    settingsRef = settings;
+    // Контекст разрешено «будить» только после действия пользователя (пульт тоже считается)
+    var wake = function wake() {
+      var c = ac();
+      if (c && c.state === 'suspended' && c.resume) {
+        try {
+          c.resume();
+        } catch (e) {}
+      }
+    };
+    window.addEventListener('keydown', wake, true);
+    window.addEventListener('click', wake, true);
+  }
+  function vol() {
+    if (!settingsRef || !settingsRef().sounds || muted) return 0;
+    return Math.max(0, Math.min(1, (settingsRef().volume || 0) / 100)) * 0.35;
+  }
+  function env(g, t, a, d, peak) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+  }
+  function tone(type, f0, f1, dur, peak, delay) {
+    var c = ac();
+    if (!c) return;
+    var t = c.currentTime + (delay || 0);
+    var o = c.createOscillator();
+    var g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    env(g, t, Math.min(0.03, dur / 4), dur, peak);
+    o.connect(g);
+    g.connect(c.destination);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+  function noise$1(dur, peak, filterF, delay) {
+    var c = ac();
+    if (!c) return;
+    var t = c.currentTime + (delay || 0);
+    var len = Math.floor(c.sampleRate * dur);
+    var buf = c.createBuffer(1, len, c.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    var src = c.createBufferSource();
+    src.buffer = buf;
+    var f = c.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = filterF || 1200;
+    var g = c.createGain();
+    env(g, t, 0.01, dur, peak);
+    src.connect(f);
+    f.connect(g);
+    g.connect(c.destination);
+    src.start(t);
+  }
+
+  // Мяу: «вой» с вибрато и спадом частоты
+  function meow(v, pitch) {
+    var c = ac();
+    if (!c) return;
+    var t = c.currentTime;
+    var o = c.createOscillator();
+    var lfo = c.createOscillator();
+    var lg = c.createGain();
+    var g = c.createGain();
+    var f = c.createBiquadFilter();
+    o.type = 'sawtooth';
+    f.type = 'lowpass';
+    f.frequency.setValueAtTime(1800 * pitch, t);
+    o.frequency.setValueAtTime(520 * pitch, t);
+    o.frequency.linearRampToValueAtTime(820 * pitch, t + 0.12);
+    o.frequency.exponentialRampToValueAtTime(420 * pitch, t + 0.42);
+    lfo.frequency.value = 7;
+    lg.gain.value = 18;
+    lfo.connect(lg);
+    lg.connect(o.frequency);
+    env(g, t, 0.04, 0.45, v * 0.6);
+    o.connect(f);
+    f.connect(g);
+    g.connect(c.destination);
+    o.start(t);
+    lfo.start(t);
+    o.stop(t + 0.55);
+    lfo.stop(t + 0.55);
+  }
+  function bark(v, pitch) {
+    tone('square', 380 * pitch, 180 * pitch, 0.12, v * 0.5);
+    noise$1(0.1, v * 0.5, 900 * pitch);
+  }
+
+  // pet: { species, stage } — малыши звучат выше
+  function play(name, pet) {
+    var v = vol();
+    if (!v) return;
+    var now = Date.now();
+    if (lastPlay[name] && now - lastPlay[name] < 250) return;
+    lastPlay[name] = now;
+    var pitch = pet ? pet.stage === 0 ? 1.35 : pet.stage === 1 ? 1.15 : 1 : 1;
+    var cat = !pet || pet.species === 'cat';
+    try {
+      switch (name) {
+        case 'ask':
+        case 'hello':
+          if (cat) meow(v, pitch);else bark(v, pitch);
+          break;
+        case 'happy':
+          if (cat) meow(v * 0.8, pitch * 1.2);else {
+            bark(v * 0.7, pitch * 1.2);
             setTimeout(function () {
-                if (paw.parentNode) paw.parentNode.removeChild(paw);
-                activePawCount = Math.max(0, activePawCount - 1);
-            }, 3250);
+              bark(v * 0.6, pitch * 1.25);
+            }, 160);
+          }
+          break;
+        case 'purr':
+          for (var i = 0; i < 6; i++) tone('triangle', 38, 0, 0.09, v * 0.5, i * 0.11);
+          break;
+        case 'eat':
+          for (var j = 0; j < 4; j++) noise$1(0.05, v * 0.6, 2500, j * 0.13);
+          break;
+        case 'hiss':
+          noise$1(0.5, v * 0.5, 4000);
+          break;
+        case 'bark':
+          bark(v, pitch);
+          break;
+        case 'yelp':
+          tone('square', 900 * pitch, 1500 * pitch, 0.12, v * 0.35);
+          break;
+        case 'jump':
+          tone('square', 300, 700, 0.08, v * 0.18);
+          break;
+        case 'land':
+          tone('triangle', 160, 80, 0.06, v * 0.2);
+          break;
+        case 'scratch':
+          noise$1(0.25, v * 0.4, 3000);
+          noise$1(0.2, v * 0.4, 2800, 0.3);
+          break;
+        case 'pew':
+          tone('square', 1400, 300, 0.09, v * 0.2);
+          break;
+        case 'zap':
+          tone('sawtooth', 200, 1800, 0.18, v * 0.25);
+          break;
+        case 'warp':
+          tone('sine', 200, 1200, 0.5, v * 0.3);
+          break;
+        case 'bonk':
+          tone('triangle', 500, 120, 0.2, v * 0.4);
+          break;
+        case 'pop':
+          tone('sine', 600, 1200, 0.07, v * 0.3);
+          break;
+        case 'grow':
+          tone('square', 523, 0, 0.12, v * 0.25);
+          tone('square', 659, 0, 0.12, v * 0.25, 0.12);
+          tone('square', 784, 0, 0.12, v * 0.25, 0.24);
+          tone('square', 1046, 0, 0.3, v * 0.25, 0.36);
+          break;
+        case 'loot':
+          tone('triangle', 880, 0, 0.08, v * 0.3);
+          tone('triangle', 1320, 0, 0.12, v * 0.3, 0.08);
+          break;
+      }
+    } catch (e) {}
+  }
+
+  // ---------- Голос (опционально) ----------
+
+  var mic = null;
+  function voiceStart(onLoud) {
+    voiceStop();
+    var md = navigator.mediaDevices;
+    if (!md || !md.getUserMedia) return false;
+    var c = ac();
+    if (!c || !c.createAnalyser) return false;
+    try {
+      md.getUserMedia({
+        audio: true
+      }).then(function (stream) {
+        var src = c.createMediaStreamSource(stream);
+        var an = c.createAnalyser();
+        an.fftSize = 512;
+        src.connect(an);
+        var data = new Uint8Array(an.fftSize);
+        var last = 0;
+        var timer = setInterval(function () {
+          an.getByteTimeDomainData(data);
+          var sum = 0;
+          for (var i = 0; i < data.length; i++) {
+            var x = (data[i] - 128) / 128;
+            sum += x * x;
+          }
+          var rms = Math.sqrt(sum / data.length);
+          var t = Date.now();
+          if (rms > 0.12 && t - last > 4000) {
+            last = t;
+            onLoud(rms);
+          }
+        }, 200);
+        mic = {
+          stream: stream,
+          timer: timer
+        };
+      }).catch(function () {});
+    } catch (e) {
+      return false;
+    }
+    return true;
+  }
+  function voiceStop() {
+    if (!mic) return;
+    clearInterval(mic.timer);
+    try {
+      var tracks = mic.stream.getTracks();
+      for (var i = 0; i < tracks.length; i++) tracks[i].stop();
+    } catch (e) {}
+    mic = null;
+  }
+  function voiceSupported() {
+    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext));
+  }
+
+  // Учёт просмотров — главный источник питания питомца.
+  //
+  // Источники (проверены по исходникам Lampa):
+  //  - Lampa.Player.listener: 'start' (data: {url, title, card, timeline, youtube, ...}), 'destroy', 'external'
+  //  - Lampa.PlayerVideo.listener: 'timeupdate' ({duration, current}), 'ended'
+  //  - Lampa.Listener 'full' (type 'complite', data.movie — карточка TMDB) — последняя открытая карточка
+  //
+  // Просмотр засчитывается только по реально проигранному времени: суммируются приращения
+  // currentTime между событиями timeupdate, если они меньше 3 с (перемотка не считается).
+  // Пороги: фильм (≥ 60 мин) — 40 мин или 60%; эпизод (20–60 мин) — 60%; короткое видео (5–20 мин) — 70%.
+  // Видео короче 5 минут (трейлеры, клипы) не кормят. Внешний плеер не засчитывается: Lampa не
+  // получает от него прогресс воспроизведения, а имитировать просмотр мы не будем.
+  // Повторное начисление исключено: ключ просмотра (timeline.hash / id карточки + сезон/серия)
+  // запоминается в state.counted.
+
+  var session = null;
+  var lastCard = null;
+  var handlers = {
+    onReturn: null,
+    onTrailer: null,
+    onStart: null,
+    onCount: null
+  };
+  function on(name, fn) {
+    handlers[name] = fn;
+  }
+  function setLastCard(card) {
+    if (card && typeof card === 'object') lastCard = card;
+  }
+  function isTrailer(data) {
+    if (!data) return false;
+    if (data.youtube === true) return true;
+    var u = String(data.url || '');
+    if (/youtube\.com|youtu\.be|youtube-nocookie/i.test(u)) return true;
+    var tt = String(data.title || '').toLowerCase();
+    return /трейлер|trailer|тизер|teaser/.test(tt);
+  }
+  function keyFor(data, card) {
+    if (data.timeline && data.timeline.hash) return 'tl:' + data.timeline.hash;
+    var id = card && card.id ? card.id : '';
+    var se = (data.season != null ? 's' + data.season : '') + (data.episode != null ? 'e' + data.episode : '');
+    if (id) return 'c:' + id + ':' + se + ':' + hash32(data.title || '');
+    return 'u:' + hash32(String(data.url || '') + '|' + (data.title || ''));
+  }
+  function kindFor(durationSec) {
+    var m = durationSec / 60;
+    if (m >= 60) return 'movie';
+    if (m >= 20) return 'episode';
+    if (m >= 5) return 'short';
+    return null;
+  }
+  function qualifies(s) {
+    var d = s.duration;
+    if (!d || !isFinite(d) || d <= 0) return false;
+    var k = kindFor(d);
+    if (!k) return false;
+    var w = s.watched;
+    if (k === 'movie') return w >= Math.min(40 * 60, d * 0.6);
+    if (k === 'episode') return w >= d * 0.6;
+    return w >= d * 0.7;
+  }
+  function startSession(data) {
+    if (session) finishSession(false);
+    var card = data && data.card && typeof data.card === 'object' ? data.card : null;
+    if (!card && lastCard) card = lastCard;
+    session = {
+      startedAt: now(),
+      data: data || {},
+      card: card,
+      trailer: isTrailer(data),
+      watched: 0,
+      lastCur: null,
+      duration: 0,
+      counted: false,
+      result: null,
+      key: keyFor(data || {}, card)
+    };
+    if (session.trailer) {
+      if (handlers.onTrailer) handlers.onTrailer(true, session);
+    } else if (handlers.onStart) handlers.onStart(session);
+  }
+  function onTime(e) {
+    if (!session || !e) return;
+    var cur = +e.current;
+    var dur = +e.duration;
+    if (dur && isFinite(dur)) session.duration = dur;
+    if (!isFinite(cur)) return;
+    if (session.lastCur != null) {
+      var d = cur - session.lastCur;
+      if (d > 0 && d < 3) session.watched += d;
+    }
+    session.lastCur = cur;
+    tryCount();
+  }
+  function tryCount() {
+    var s = session;
+    if (!s || s.counted || s.trailer) return;
+    if (!qualifies(s)) return;
+    if (isCounted(s.key)) {
+      s.counted = true;
+      s.duplicate = true;
+      return;
+    }
+    var card = s.card;
+    var genres = detectGenres(card);
+    var title = card && (card.title || card.name) || s.data.title || '';
+    var info = {
+      key: s.key,
+      title: title,
+      kind: kindFor(s.duration),
+      minutes: s.watched / 60,
+      genres: genres,
+      cardId: card && card.id
+    };
+    s.counted = true;
+    s.result = countView(info);
+    s.info = info;
+    log('view counted', info.kind, info.title);
+    if (handlers.onCount) handlers.onCount(s);
+  }
+  function finishSession(returning) {
+    var s = session;
+    session = null;
+    if (!s) return;
+    tryCount();
+    if (s.trailer) {
+      if (s.watched > 20) trailerWatched();
+      if (handlers.onTrailer) handlers.onTrailer(false, s);
+    }
+    if (returning && handlers.onReturn) handlers.onReturn(s);
+  }
+  function init$2() {
+    var L = window.Lampa;
+    if (!L) return;
+    try {
+      if (L.Listener && L.Listener.follow) {
+        L.Listener.follow('full', function (e) {
+          if (e && e.type === 'complite' && e.data && e.data.movie) lastCard = e.data.movie;
+        });
+      }
+      if (L.Player && L.Player.listener) {
+        L.Player.listener.follow('start', function (data) {
+          startSession(data);
+        });
+        L.Player.listener.follow('destroy', function () {
+          finishSession(true);
+        });
+        L.Player.listener.follow('external', function () {
+          // Внешний плеер: прогресс недоступен — просмотр не засчитывается
+          if (session) session.external = true;
+        });
+      }
+      if (L.PlayerVideo && L.PlayerVideo.listener) {
+        L.PlayerVideo.listener.follow('timeupdate', onTime);
+        L.PlayerVideo.listener.follow('ended', function () {
+          if (session && session.duration) {
+            tryCount();
+          }
+        });
+      }
+    } catch (e) {
+      log('viewing init error', e);
+    }
+  }
+
+  // Пиксельная «холст-сетка» с семантическими слоями. Каждый пиксель хранит:
+  //  tok — токен ('fur' — шерсть, окрашивается узором позже; иначе готовый цвет '#rrggbb'),
+  //  part — часть тела (для узоров), lu/lv — локальные координаты части (-1..1).
+  // После рисования: окраска шерсти → объёмный шейдинг → контур → ImageData.
+
+  function Grid(w, h) {
+    this.w = w;
+    this.h = h;
+    var n = w * h;
+    this.tok = new Array(n);
+    this.part = new Array(n);
+    this.lu = new Float32Array(n);
+    this.lv = new Float32Array(n);
+    this.col = new Array(n);
+    this.alpha = new Float32Array(n);
+    this.noOutline = new Uint8Array(n);
+    for (var i = 0; i < n; i++) this.alpha[i] = 1;
+  }
+  Grid.prototype.inside = function (x, y) {
+    return x >= 0 && y >= 0 && x < this.w && y < this.h;
+  };
+  Grid.prototype.set = function (x, y, tok, part, lu, lv) {
+    x = Math.round(x);
+    y = Math.round(y);
+    if (!this.inside(x, y)) return;
+    var i = y * this.w + x;
+    this.tok[i] = tok;
+    this.part[i] = part || null;
+    this.lu[i] = lu || 0;
+    this.lv[i] = lv || 0;
+    this.alpha[i] = 1;
+  };
+  Grid.prototype.get = function (x, y) {
+    if (!this.inside(x, y)) return null;
+    return this.tok[y * this.w + x] || null;
+  };
+  Grid.prototype.clear = function (x, y) {
+    x = Math.round(x);
+    y = Math.round(y);
+    if (!this.inside(x, y)) return;
+    var i = y * this.w + x;
+    this.tok[i] = null;
+    this.part[i] = null;
+  };
+
+  // Эллипс с поворотом (angle в радианах). Записывает локальные координаты (u вдоль оси, v поперёк).
+  Grid.prototype.ellipse = function (cx, cy, rx, ry, tok, part, angle) {
+    angle = angle || 0;
+    var ca = Math.cos(angle);
+    var sa = Math.sin(angle);
+    var R = Math.ceil(Math.max(rx, ry)) + 1;
+    for (var y = Math.floor(cy - R); y <= Math.ceil(cy + R); y++) {
+      for (var x = Math.floor(cx - R); x <= Math.ceil(cx + R); x++) {
+        var dx = x + 0.5 - cx - 0.5;
+        var dy = y + 0.5 - cy - 0.5;
+        var u = (dx * ca + dy * sa) / rx;
+        var v = (-dx * sa + dy * ca) / ry;
+        if (u * u + v * v <= 1.02) this.set(x, y, tok, part, u, v);
+      }
+    }
+  };
+  Grid.prototype.rect = function (x, y, w, h, tok, part) {
+    for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) this.set(x + i, y + j, tok, part, w > 1 ? i / (w - 1) * 2 - 1 : 0, h > 1 ? j / (h - 1) * 2 - 1 : 0);
+  };
+
+  // Толстая линия (для лап, хвоста). v — доля длины (0..1) пишется в lu.
+  Grid.prototype.line = function (x0, y0, x1, y1, thick, tok, part) {
+    var dx = x1 - x0;
+    var dy = y1 - y0;
+    var len = Math.max(Math.abs(dx), Math.abs(dy), 1);
+    var r = thick / 2;
+    for (var s = 0; s <= len; s++) {
+      var t = s / len;
+      var x = x0 + dx * t;
+      var y = y0 + dy * t;
+      if (thick <= 1) this.set(x, y, tok, part, t * 2 - 1, 0);else {
+        for (var oy = -r; oy < r; oy++) for (var ox = -r; ox < r; ox++) if (ox * ox + oy * oy <= r * r + 0.25) this.set(x + ox + 0.5, y + oy + 0.5, tok, part, t * 2 - 1, 0);
+      }
+    }
+  };
+  Grid.prototype.tri = function (ax, ay, bx, by, cx, cy, tok, part) {
+    var minx = Math.floor(Math.min(ax, bx, cx));
+    var maxx = Math.ceil(Math.max(ax, bx, cx));
+    var miny = Math.floor(Math.min(ay, by, cy));
+    var maxy = Math.ceil(Math.max(ay, by, cy));
+    function sgn(px, py, x1, y1, x2, y2) {
+      return (px - x2) * (y1 - y2) - (x1 - x2) * (py - y2);
+    }
+    for (var y = miny; y <= maxy; y++) {
+      for (var x = minx; x <= maxx; x++) {
+        var px = x + 0.5;
+        var py = y + 0.5;
+        var d1 = sgn(px, py, ax, ay, bx, by);
+        var d2 = sgn(px, py, bx, by, cx, cy);
+        var d3 = sgn(px, py, cx, cy, ax, ay);
+        var neg = d1 < 0 || d2 < 0 || d3 < 0;
+        var pos = d1 > 0 || d2 > 0 || d3 > 0;
+        if (!(neg && pos)) this.set(x, y, tok, part, 0, (y - miny) / Math.max(1, maxy - miny) * 2 - 1);
+      }
+    }
+  };
+
+  // Окраска шерсти: colorFn(part, u, v, x, y) -> '#hex'
+  Grid.prototype.colorize = function (colorFn) {
+    for (var y = 0; y < this.h; y++) {
+      for (var x = 0; x < this.w; x++) {
+        var i = y * this.w + x;
+        var t = this.tok[i];
+        if (!t) continue;
+        if (t === 'fur') this.col[i] = colorFn(this.part[i], this.lu[i], this.lv[i], x, y);else this.col[i] = t;
+      }
+    }
+  };
+
+  // Объёмный шейдинг: верхние кромки светлее, нижние темнее (только для шерсти и одежды)
+  Grid.prototype.shadeVolume = function () {
+    var w = this.w;
+    var out = this.col.slice();
+    for (var y = 0; y < this.h; y++) {
+      for (var x = 0; x < w; x++) {
+        var i = y * w + x;
+        if (!this.tok[i] || this.tok[i] !== 'fur') continue;
+        var up = y > 0 ? this.tok[i - w] : null;
+        var down = y < this.h - 1 ? this.tok[i + w] : null;
+        var down2 = y < this.h - 2 ? this.tok[i + 2 * w] : null;
+        var c = this.col[i];
+        if (!up) out[i] = shade(c, 0.22);else if (!down) out[i] = shade(c, -0.22);else if (!down2 && this.part[i] !== 'leg') out[i] = shade(c, -0.1);
+      }
+    }
+    this.col = out;
+  };
+
+  // Контур: пустой пиксель рядом с заполненным получает тёмный оттенок соседа
+  Grid.prototype.outline = function (outlineColor) {
+    var w = this.w;
+    var h = this.h;
+    var add = [];
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var i = y * w + x;
+        if (this.tok[i]) continue;
+        var src = -1;
+        if (x > 0 && this.tok[i - 1] && !this.noOutline[i - 1]) src = i - 1;else if (x < w - 1 && this.tok[i + 1] && !this.noOutline[i + 1]) src = i + 1;else if (y > 0 && this.tok[i - w] && !this.noOutline[i - w]) src = i - w;else if (y < h - 1 && this.tok[i + w] && !this.noOutline[i + w]) src = i + w;
+        if (src !== -1) add.push(i, src);
+      }
+    }
+    for (var k = 0; k < add.length; k += 2) {
+      var idx = add[k];
+      this.tok[idx] = 'outline';
+      this.col[idx] = outlineColor ? typeof outlineColor === 'function' ? outlineColor(this.col[add[k + 1]]) : outlineColor : shade(this.col[add[k + 1]], -0.72);
+      this.alpha[idx] = this.alpha[add[k + 1]];
+    }
+  };
+  Grid.prototype.toImageData = function (ctx, ox, oy) {
+    var img = ctx.createImageData(this.w, this.h);
+    var d = img.data;
+    var cache = {};
+    for (var i = 0; i < this.w * this.h; i++) {
+      var c = this.col[i];
+      if (!this.tok[i] || !c) continue;
+      var rgb = cache[c] || (cache[c] = hexToRgb(c));
+      d[i * 4] = rgb[0];
+      d[i * 4 + 1] = rgb[1];
+      d[i * 4 + 2] = rgb[2];
+      d[i * 4 + 3] = Math.round(255 * this.alpha[i]);
+    }
+    return img;
+  };
+
+  // Пиксельные предметы гардероба. Рисуются поверх (или позади) питомца по «якорям» кадра:
+  // макушка, глаза, шея, спина, лапа. Одежда дополнительно перекрашивает шерсть тела (clothesColor).
+
+
+  // Мини-спрайт из строк: '.' — прозрачный пиксель, остальные символы — ключи палитры.
+  // ax, ay — точка привязки внутри арта (доля ширины/высоты), x, y — куда её поставить.
+  function art(G, rows, pal, x, y, ax, ay, flip) {
+    var h = rows.length;
+    var w = 0;
+    for (var i = 0; i < h; i++) if (rows[i].length > w) w = rows[i].length;
+    var ox = Math.round(x - w * (ax == null ? 0.5 : ax));
+    var oy = Math.round(y - h * (ay == null ? 1 : ay));
+    for (var r = 0; r < h; r++) {
+      for (var c = 0; c < rows[r].length; c++) {
+        var ch = rows[r].charAt(c);
+        if (ch === '.' || ch === ' ') continue;
+        var col = pal[ch];
+        if (col) G.set(ox + c, oy + r, col, 'gear');
+      }
+    }
+  }
+  var HATS = {
+    hat_cap: {
+      rows: ['..rrrr...', '.rRrrrr..', 'rrrrrrrbbb'],
+      pal: {
+        r: '#e94b4b',
+        R: '#ff9a9a',
+        b: '#a8263a'
+      },
+      dx: 1,
+      sink: 1
+    },
+    hat_beanie: {
+      rows: ['...ww...', '..kkkk..', '.kKkkkk.', 'kkkkkkkk', 'wkwkwkwk'],
+      pal: {
+        k: '#4f7cff',
+        K: '#9db6ff',
+        w: '#f4f6ff'
+      },
+      dx: 0,
+      sink: 2
+    },
+    hat_bow: {
+      rows: ['pp.pp', 'pPpPp', 'pp.pp'],
+      pal: {
+        p: '#ff5fa2',
+        P: '#ffd0e4'
+      },
+      dx: 4,
+      sink: -1
+    },
+    hat_flower: {
+      rows: ['.y.', 'yoy', '.y.', '.g.'],
+      pal: {
+        y: '#ffe066',
+        o: '#ff8a3d',
+        g: '#4caf50'
+      },
+      dx: 3,
+      sink: -1
+    },
+    hat_party: {
+      rows: ['...y...', '...a...', '..aba..', '..bab..', '.ababa.', '.babab.', 'abababa'],
+      pal: {
+        a: '#3bd5ff',
+        b: '#ff6fae',
+        y: '#ffe066'
+      },
+      dx: 0,
+      sink: 1
+    },
+    hat_chef: {
+      rows: ['.wwwww.', 'wwWwwww', 'wwwwwww', '.wwwww.', '.sssss.'],
+      pal: {
+        w: '#ffffff',
+        W: '#e9edf5',
+        s: '#cfd5e2'
+      },
+      dx: 0,
+      sink: 1
+    },
+    hat_santa: {
+      rows: ['......w', '....rr.', '..rrrr.', '.rrRrr.', 'wwwwwww'],
+      pal: {
+        r: '#e23b3b',
+        R: '#ff7d7d',
+        w: '#ffffff'
+      },
+      dx: 0,
+      sink: 1
+    },
+    hat_cowboy: {
+      rows: ['..bbbb...', '.bbBbbb..', '.bbbbbb..', 'dbbbbbbbd', '.ddddddd.'],
+      pal: {
+        b: '#9a5d2e',
+        B: '#c98a52',
+        d: '#6b3d1c'
+      },
+      dx: 0,
+      sink: 1
+    },
+    hat_top: {
+      rows: ['.kkkkk.', '.kKkkk.', '.kkkkk.', '.rrrrr.', 'kkkkkkk'],
+      pal: {
+        k: '#26222e',
+        K: '#4a4458',
+        r: '#d63a4a'
+      },
+      dx: 0,
+      sink: 1
+    },
+    hat_wizard: {
+      rows: ['....p...', '...pp...', '...pPp..', '..ppyp..', '..pppp..', '.pppppp.', 'pppppppp'],
+      pal: {
+        p: '#6a3fd1',
+        P: '#9b7bff',
+        y: '#ffe066'
+      },
+      dx: 0,
+      sink: 1
+    },
+    hat_viking: {
+      rows: ['h.......h', 'h.......h', '.h.sss.h.', '..sSsss..', '.sssssss.', 'yyyyyyyyy'],
+      pal: {
+        h: '#f3ead2',
+        s: '#9aa3b5',
+        S: '#d5dbe6',
+        y: '#c9a24a'
+      },
+      dx: 0,
+      sink: 2
+    },
+    hat_horns: {
+      rows: ['r.....r', 'rr...rr'],
+      pal: {
+        r: '#d9283f'
+      },
+      dx: 0,
+      sink: 0
+    },
+    hat_crown: {
+      rows: ['y.y.y.y', 'yyyyyyy', 'yrybyry', 'yyyyyyy'],
+      pal: {
+        y: '#ffcc33',
+        r: '#ff3b5c',
+        b: '#3bb9ff'
+      },
+      dx: 0,
+      sink: 1
+    },
+    hat_halo: {
+      rows: ['.yyyyy.', 'y.....y', '.yyyyy.'],
+      pal: {
+        y: '#ffe680'
+      },
+      dx: 0,
+      sink: -4
+    }
+  };
+  function drawHat(G, id, A) {
+    var h = A.head;
+    if (id === 'hat_headband') {
+      var y = Math.round(h.y - h.ry * 0.45);
+      for (var x = Math.round(h.x - h.rx + 1); x <= Math.round(h.x + h.rx - 1); x++) G.set(x, y, '#e8302f', 'gear');
+      var bx = Math.round(h.x - h.rx);
+      G.set(bx, y, '#e8302f', 'gear');
+      G.set(bx - 1, y + 1, '#e8302f', 'gear');
+      G.set(bx - 2, y + 1, '#e8302f', 'gear');
+      G.set(bx - 1, y + 2, '#b0201f', 'gear');
+      G.set(bx - 3, y + 2, '#b0201f', 'gear');
+      return;
+    }
+    if (id === 'hat_space') {
+      var r = Math.max(h.rx, h.ry) + 2;
+      for (var a = 0; a < 360; a += 6) {
+        var rad = a * Math.PI / 180;
+        var px = h.x + Math.cos(rad) * r;
+        var py = h.y + Math.sin(rad) * r;
+        if (py > h.y + h.ry) continue;
+        G.set(px, py, a > 200 && a < 260 ? '#ffffff' : '#bfe9ff', 'gear');
+      }
+      G.set(h.x + r * 0.4, h.y - r * 0.6, '#ffffff', 'gear');
+      for (x = Math.round(h.x - h.rx); x <= Math.round(h.x + h.rx); x++) G.set(x, Math.round(h.y + h.ry), '#9aa3b5', 'gear');
+      return;
+    }
+    var def = HATS[id];
+    if (!def) return;
+    var top = h.y - h.ry;
+    art(G, def.rows, def.pal, h.x + 0.5 + (def.dx || 0), top + (def.sink || 0) + 1, 0.5, 1);
+  }
+  function drawGlasses(G, id, A) {
+    if (A.backView) return;
+    var l = A.eyeL;
+    var r = A.eyeR;
+    var y = l[1];
+    var x0 = l[0];
+    var x1 = r[0];
+    var K = '#26222e';
+    var i;
+    if (id === 'gl_round') {
+      var ring = ['.kkk.', 'k...k', 'k...k', '.kkk.'];
+      art(G, ring, {
+        k: '#5a4632'
+      }, x0 + 1, y - 2, 0.5, 0);
+      art(G, ring, {
+        k: '#5a4632'
+      }, x1 + 1, y - 2, 0.5, 0);
+      for (i = x0 + 3; i <= x1 - 2; i++) G.set(i, y - 1, '#5a4632', 'gear');
+    } else if (id === 'gl_sun') {
+      var lens = ['kkkk', 'kWkk', 'kkkk'];
+      art(G, lens, {
+        k: K,
+        W: '#7f8aa8'
+      }, x0 + 1, y - 1, 0.5, 0);
+      art(G, lens, {
+        k: K,
+        W: '#7f8aa8'
+      }, x1 + 1, y - 1, 0.5, 0);
+      for (i = x0 + 2; i <= x1 - 1; i++) G.set(i, y - 1, K, 'gear');
+    } else if (id === 'gl_heart') {
+      var heart = ['p.p', 'ppp', '.p.'];
+      art(G, heart, {
+        p: '#ff3f86'
+      }, x0 + 1, y - 1, 0.5, 0);
+      art(G, heart, {
+        p: '#ff3f86'
+      }, x1 + 1, y - 1, 0.5, 0);
+      for (i = x0 + 2; i <= x1 - 1; i++) G.set(i, y - 1, '#ff3f86', 'gear');
+    } else if (id === 'gl_3d') {
+      for (i = x0 - 1; i <= x1 + 3; i++) G.set(i, y - 2, '#ffffff', 'gear');
+      art(G, ['rrr', 'rrr'], {
+        r: '#ff3b3b'
+      }, x0 + 1, y - 1, 0.5, 0);
+      art(G, ['ccc', 'ccc'], {
+        c: '#29d3ff'
+      }, x1 + 1, y - 1, 0.5, 0);
+    } else if (id === 'gl_ski') {
+      var h = A.head;
+      for (i = Math.round(h.x - h.rx); i <= Math.round(h.x + h.rx); i++) G.set(i, y - 1, '#3a3a48', 'gear');
+      for (i = x0 - 1; i <= x1 + 3; i++) {
+        G.set(i, y - 1, '#ff9a2e', 'gear');
+        G.set(i, y, '#ffcf5e', 'gear');
+        G.set(i, y + 1, '#e06a12', 'gear');
+      }
+    } else if (id === 'gl_monocle') {
+      art(G, ['.yyy.', 'y...y', 'y...y', '.yyy.'], {
+        y: '#e8b83a'
+      }, x1 + 1, y - 2, 0.5, 0);
+      G.set(x1 + 1, y + 2, '#e8b83a', 'gear');
+      G.set(x1, y + 3, '#e8b83a', 'gear');
+      G.set(x1, y + 4, '#e8b83a', 'gear');
+    } else if (id === 'gl_visor') {
+      for (i = x0 - 2; i <= x1 + 4; i++) {
+        G.set(i, y - 1, '#21e6ff', 'gear');
+        G.set(i, y, i % 3 === 0 ? '#ffffff' : '#0fb3d8', 'gear');
+      }
+    } else if (id === 'gl_pixel') {
+      for (i = x0 - 1; i <= x1 + 3; i++) G.set(i, y - 1, K, 'gear');
+      art(G, ['kkkk', 'kwkk', '.kk.'], {
+        k: K,
+        w: '#ffffff'
+      }, x0 + 1, y - 1, 0.5, 0);
+      art(G, ['kkkk', 'kwkk', '.kk.'], {
+        k: K,
+        w: '#ffffff'
+      }, x1 + 1, y - 1, 0.5, 0);
+    }
+  }
+
+  // Перекраска тела одеждой
+  var CLOTHES_COLOR = {
+    cl_sweater: function cl_sweater(u, v, x, y) {
+      return Math.floor((v + 1) * 2.5) % 2 ? '#3fae6a' : '#f2f2e6';
+    },
+    cl_hoodie: function cl_hoodie() {
+      return '#7c8597';
+    },
+    cl_raincoat: function cl_raincoat(u, v) {
+      return v > 0.6 ? '#e0b21c' : '#ffd23d';
+    },
+    cl_tuxedo: function cl_tuxedo(u, v) {
+      return u > 0.45 ? '#ffffff' : '#26222e';
+    },
+    cl_spacesuit: function cl_spacesuit(u, v, x, y) {
+      return u > -0.1 && u < 0.15 || v > 0.6 ? '#b9c2d3' : '#f3f5fa';
+    },
+    cl_ghost: function cl_ghost(u, v, x, y) {
+      return '#f4f6ff';
+    },
+    cl_armor: function cl_armor(u, v, x, y) {
+      return v < -0.6 || Math.abs(u) < 0.08 ? '#e8c14a' : (x + y) % 4 === 0 ? '#d7dde8' : '#a8b1c2';
+    }
+  };
+  function clothesColor(look, part, u, v, x, y) {
+    var id = look.equipped && look.equipped.clothes;
+    if (!id || !CLOTHES_COLOR[id]) return null;
+    if (part === 'body' || part === 'haunch') return CLOTHES_COLOR[id](u, v, x, y);
+    if (id === 'cl_ghost' && part === 'leg' && u < 0.3) return '#f4f6ff';
+    if ((id === 'cl_spacesuit' || id === 'cl_armor') && part === 'leg' && u < 0.2) return CLOTHES_COLOR[id](0.5, 0, x, y);
+    return null;
+  }
+  function drawClothesFront(G, id, A) {
+    var n = A.neck;
+    var b = A.body;
+    if (id === 'cl_scarf') {
+      for (var i = -3; i <= 3; i++) G.set(n[0] + i, n[1], (i + 10) % 2 ? '#e23b3b' : '#ffffff', 'gear');
+      for (i = -3; i <= 3; i++) G.set(n[0] + i, n[1] + 1, (i + 11) % 2 ? '#e23b3b' : '#ffffff', 'gear');
+      G.set(n[0] - 3, n[1] + 2, '#e23b3b', 'gear');
+      G.set(n[0] - 4, n[1] + 3, '#ffffff', 'gear');
+      G.set(n[0] - 4, n[1] + 4, '#e23b3b', 'gear');
+    } else if (id === 'cl_bandana') {
+      art(G, ['rrrrrrr', '.rwrrr.', '..rrw..', '...r...'], {
+        r: '#d8323c',
+        w: '#ffffff'
+      }, n[0], n[1], 0.5, 0);
+    } else if (id === 'cl_tie') {
+      art(G, ['bb', 'bb', '.b', 'bb', 'bb', '.b'], {
+        b: '#3456d1'
+      }, n[0] + 1, n[1], 0.5, 0);
+    } else if (id === 'cl_tuxedo') {
+      art(G, ['k.k', 'kkk', 'k.k'], {
+        k: '#26222e'
+      }, n[0] + 1, n[1], 0.5, 0);
+    } else if (id === 'cl_hoodie') {
+      for (i = -2; i <= 2; i++) G.set(n[0] + i, n[1] + 1, '#5d6577', 'gear');
+    } else if (id === 'cl_spacesuit') {
+      G.set(b.x, b.y, '#ff4f4f', 'gear');
+      G.set(b.x + 1, b.y, '#4f9bff', 'gear');
+    }
+  }
+  function drawClothesBack(G, id, A) {
+    var n = A.neck;
+    var b = A.body;
+    if (id === 'cl_cape') {
+      var bottom = Math.round(b.y + b.ry + 1);
+      for (var y = n[1] - 1; y <= bottom; y++) {
+        var t = (y - n[1] + 1) / Math.max(1, bottom - n[1] + 1);
+        var x0 = Math.round(n[0] - 1 - t * (b.rx * 1.3 + 3));
+        var x1 = Math.round(n[0] + 1 - t * 2);
+        for (var x = x0; x <= x1; x++) G.set(x, y, x === x0 ? '#8f1424' : '#d62839', 'gear');
+      }
+    } else if (id === 'cl_hoodie' && !A.backView) {
+      var h = A.head;
+      G.ellipse(h.x - h.rx * 0.6, h.y + h.ry * 0.3, 3, 3.5, '#5d6577', 'gear');
+    }
+  }
+  function drawAccessory(G, id, A, layer) {
+    var n = A.neck;
+    A.body;
+    var h = A.head;
+    if (layer === 'back') {
+      if (id === 'ac_backpack') {
+        var bx = A.back[0];
+        var by = A.back[1];
+        art(G, ['.oooo.', 'oOoooo', 'oooooo', 'obbbbo', 'oooooo'], {
+          o: '#e87a2c',
+          O: '#ffad66',
+          b: '#8a4517'
+        }, bx - 1, by + 2, 0.5, 1);
+      } else if (id === 'ac_bat_wings') {
+        art(G, ['p......', 'pp....p', 'ppp..pp', 'pppPppp', '.ppppp.', '..p.p..'], {
+          p: '#4b2a6e',
+          P: '#7a4fb0'
+        }, A.back[0] - 1, A.back[1] + 2, 0.6, 1);
+      } else if (id === 'ac_angel_wings') {
+        art(G, ['ww.....', 'wwww...', 'wWwww..', 'wwwwwww', '.wwwww.', '..www..'], {
+          w: '#ffffff',
+          W: '#dfe8ff'
+        }, A.back[0] - 1, A.back[1] + 2, 0.7, 1);
+      }
+      return;
+    }
+    if (id === 'ac_bell') {
+      for (var i = -3; i <= 3; i++) G.set(n[0] + i, n[1], '#d63a4a', 'gear');
+      art(G, ['yy', 'yY', '.k'], {
+        y: '#ffcc33',
+        Y: '#fff1a6',
+        k: '#7a5a12'
+      }, n[0] + 1, n[1] + 1, 0.5, 0);
+    } else if (id === 'ac_bowtie') {
+      art(G, ['r.r', 'rRr', 'r.r'], {
+        r: '#d63a4a',
+        R: '#ff8a8a'
+      }, n[0] + 1, n[1], 0.5, 0);
+    } else if (id === 'ac_headphones') {
+      var r = h.ry + 1;
+      for (var a = 200; a <= 340; a += 8) {
+        var rad = a * Math.PI / 180;
+        G.set(h.x + Math.cos(rad) * (h.rx + 1), h.y + Math.sin(rad) * r, '#2f2b3a', 'gear');
+      }
+      art(G, ['kk', 'kR', 'kk'], {
+        k: '#2f2b3a',
+        R: '#ff4f86'
+      }, h.x - h.rx, h.y - 1, 0.5, 0.5);
+      art(G, ['kk', 'Rk', 'kk'], {
+        k: '#2f2b3a',
+        R: '#ff4f86'
+      }, h.x + h.rx, h.y - 1, 0.5, 0.5);
+    } else if (id === 'ac_medal') {
+      G.set(n[0] - 1, n[1], '#3b7bff', 'gear');
+      G.set(n[0], n[1] + 1, '#3b7bff', 'gear');
+      G.set(n[0] + 1, n[1], '#ff4f4f', 'gear');
+      art(G, ['.yy.', 'yYyy', 'yyyy', '.yy.'], {
+        y: '#f0b52a',
+        Y: '#fff1a6'
+      }, n[0] + 1, n[1] + 2, 0.5, 0);
+    } else if (id === 'ac_rose') {
+      if (A.backView) return;
+      var m = A.nose || [h.x + h.rx * 0.4, h.y + 2];
+      art(G, ['.rr', 'rRr', '.rr'], {
+        r: '#e8233f',
+        R: '#ff7f95'
+      }, m[0] + 3, m[1] + 1, 0.5, 0.5);
+      G.set(m[0] + 1, m[1] + 2, '#3fa34d', 'gear');
+      G.set(m[0], m[1] + 2, '#3fa34d', 'gear');
+      G.set(m[0] - 1, m[1] + 3, '#3fa34d', 'gear');
+    } else if (id === 'ac_blaster') {
+      drawBlaster(G, A);
+    } else if (id === 'ac_raygun') {
+      drawRaygun(G, A);
+    }
+  }
+  function drawBlaster(G, A) {
+    var p = A.paw;
+    art(G, ['..oooob', 'ooOoooo', 'oo.bb..', 'oo.....'], {
+      o: '#ff8c1a',
+      O: '#ffc27a',
+      b: '#2f6bff'
+    }, p[0] + 3, p[1] - 3, 0.3, 0.5);
+  }
+  function drawRaygun(G, A) {
+    var p = A.paw;
+    art(G, ['.cc.....', 'ccCcccgg', 'cc.cc...', 'cc......'], {
+      c: '#9aa3b5',
+      C: '#e6ecf5',
+      g: '#4dffb0'
+    }, p[0] + 3, p[1] - 3, 0.3, 0.5);
+  }
+  function drawGearBack(G, look, A) {
+    var e = look.equipped || {};
+    if (e.clothes) drawClothesBack(G, e.clothes, A);
+    if (e.accessory) drawAccessory(G, e.accessory, A, 'back');
+  }
+  function drawGearFront(G, look, A, pose) {
+    var e = look.equipped || {};
+    if (e.clothes) drawClothesFront(G, e.clothes, A);
+    if (e.accessory && e.accessory !== 'ac_blaster' && e.accessory !== 'ac_raygun') drawAccessory(G, e.accessory, A, 'front');
+    if (e.glasses) drawGlasses(G, e.glasses, A);
+    if (e.hat) drawHat(G, e.hat, A);
+    // Предмет в лапах: по позе (жанровые сценки) или экипированный бластер в стойке
+    if (pose && pose.hold === 'gun') drawBlaster(G, A);else if (pose && pose.hold === 'ray') drawRaygun(G, A);else if ((e.accessory === 'ac_blaster' || e.accessory === 'ac_raygun') && pose && (pose.kind === 'stand' || pose.kind === 'sit')) {
+      // экипированное оружие носим на спине
+      var b = A.back;
+      art(G, e.accessory === 'ac_blaster' ? ['ooooob', 'oo....'] : ['cccccg', 'cc....'], {
+        o: '#ff8c1a',
+        b: '#2f6bff',
+        c: '#9aa3b5',
+        g: '#4dffb0'
+      }, b[0] - 1, b[1] + 1, 0.5, 1);
+    }
+  }
+
+  // Процедурный пиксель-арт питомцев. Питомец собирается из частей (тело, голова 3/4, уши, лапы,
+  // хвост, морда) по параметрам позы, затем окрашивается узором породы, получает объём и контур.
+  // Один и тот же набор поз используется для всех стадий: малыш/подросток/взрослый отличаются
+  // размерами и пропорциями (большая голова и короткие лапки у малыша).
+
+  var FW = 48; // ширина кадра в «пикселях»
+  var FH = 40; // высота кадра
+  var GROUND = FH - 2;
+  var INK = '#1d1a26';
+  var WHITE = '#ffffff';
+
+  // ---------- Внешность → палитра и размеры ----------
+
+  function lookOf(pet) {
+    var b = breed(pet.breed);
+    var coat = COATS[pet.coat] || COATS.grey;
+    var skin = pet.equipped && pet.equipped.skin ? SKINS[pet.equipped.skin] : null;
+    var pal = {
+      base: coat.base,
+      second: coat.second,
+      light: coat.light,
+      eyes: [EYES[pet.eyes[0]] || EYES.green, EYES[pet.eyes[1]] || EYES.green],
+      nose: pet.species === 'cat' ? '#f08ca0' : '#2a2430',
+      inner: '#f4a3b4',
+      fx: null
+    };
+    if (b.patterns && pet.pattern === 'points') pal.second = shade(coat.base, -0.62);
+    if (pet.pattern === 'points_mitten') pal.second = shade(coat.base, -0.55);
+    if (pet.breed === 'cat_sphynx') pal.inner = '#e88f9c';
+    if (skin) {
+      pal.base = skin.base;
+      pal.second = skin.second;
+      pal.light = skin.light;
+      if (skin.eye) pal.eyes = [skin.eye, skin.eye];
+      pal.fx = skin.fx || null;
+      if (skin.fx === 'shadow' || skin.fx === 'neon') pal.nose = skin.second;
+    }
+    return {
+      pet: pet,
+      breed: b,
+      species: pet.species,
+      pattern: pet.pattern,
+      features: pet.features || [],
+      pal: pal,
+      seed: pet.seed,
+      equipped: pet.equipped || {},
+      size: pet.size || 1
+    };
+  }
+  function dims(look, stage) {
+    var b = look.breed;
+    var s = look.size;
+    var base = [{
+      bodyL: 11,
+      bodyH: 7,
+      headW: 13,
+      headH: 12,
+      legL: 3,
+      legW: 2,
+      ear: 4,
+      tail: 6,
+      eye: 3
+    }, {
+      bodyL: 15,
+      bodyH: 8,
+      headW: 13,
+      headH: 12,
+      legL: 4,
+      legW: 2,
+      ear: 4,
+      tail: 8,
+      eye: 2
+    }, {
+      bodyL: 19,
+      bodyH: 10,
+      headW: 14,
+      headH: 12,
+      legL: 5,
+      legW: 3,
+      ear: 5,
+      tail: 10,
+      eye: 2
+    }][stage];
+    var d = {
+      bodyL: Math.round(base.bodyL * b.body * s),
+      bodyH: Math.round(base.bodyH * (0.9 + 0.1 * b.body) * s + (b.fluff > 0 ? 1 : 0)),
+      headW: Math.round(base.headW * b.head * (look.species === 'dog' ? 0.95 : 1)),
+      headH: Math.round(base.headH * b.head * (look.species === 'dog' ? 0.92 : 1)),
+      legL: Math.max(2, Math.round(base.legL * b.leg * s)),
+      legW: base.legW,
+      ear: base.ear,
+      tail: Math.round(base.tail * s),
+      eye: base.eye,
+      snout: b.snout ? Math.max(1, Math.round(b.snout * (stage === 0 ? 0.6 : stage === 1 ? 0.85 : 1))) : 0,
+      stage: stage
+    };
+    if (d.headW % 2 === 0) d.headW++;
+    return d;
+  }
+
+  // ---------- Узоры шерсти ----------
+
+  function noise(seed, x, y) {
+    return hash32(seed + ':' + x + ':' + y) % 1000 / 1000;
+  }
+  function smooth(seed, u, v, scale) {
+    var x = u * scale;
+    var y = v * scale;
+    var x0 = Math.floor(x);
+    var y0 = Math.floor(y);
+    var fx = x - x0;
+    var fy = y - y0;
+    var a = noise(seed, x0, y0);
+    var b = noise(seed, x0 + 1, y0);
+    var c = noise(seed, x0, y0 + 1);
+    var d = noise(seed, x0 + 1, y0 + 1);
+    var sx = fx * fx * (3 - 2 * fx);
+    var sy = fy * fy * (3 - 2 * fy);
+    return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+  }
+  var PART_ID = {
+    body: 1,
+    head: 2,
+    leg: 3,
+    tail: 4,
+    ear: 5,
+    snout: 6,
+    haunch: 7,
+    paw: 8,
+    back: 9
+  };
+  function furColorFn(look, g) {
+    var pal = look.pal;
+    var pat = look.pattern;
+    var f = look.features;
+    var seed = look.seed;
+    var has = function has(id) {
+      return f.indexOf(id) !== -1;
+    };
+    g.d.stage;
+    return function (part, u, v, x, y) {
+      var flop = part === 'flop';
+      if (flop) part = 'ear';
+      var c = pal.base;
+      var pid = PART_ID[part] || 0;
+      var isPaw = part === 'leg' && u > 0.45;
+      var chest = part === 'body' && u > 0.45 && v > -0.2 || part === 'body' && g.pose.kind === 'sit' && v > 0.2 && u > -0.2;
+      var belly = part === 'body' && v > 0.55;
+      var muzzle = part === 'snout' || part === 'head' && v > 0.25 && u > -0.25 && u < 0.75;
+      switch (pat) {
+        case 'stripes':
+        case 'stripes_socks':
+          {
+            if (part === 'body' || part === 'haunch') {
+              var band = Math.floor((u + 1) * 3.2 + v * 0.8);
+              if (band % 2 === 0 && v < 0.5) c = pal.second;
+              if (belly) c = mix(pal.base, pal.light, 0.5);
+            } else if (part === 'head') {
+              if (v < -0.35 && Math.round(u * 5) % 2 === 0) c = pal.second;
+              if (v > 0.2 && u > -0.1 && u < 0.7) c = mix(pal.base, pal.light, 0.55);
+            } else if (part === 'tail') {
+              if (Math.floor((u + 1) * 3) % 2 === 1) c = pal.second;
+            } else if (part === 'leg' && !isPaw) {
+              if (Math.floor((u + 1) * 2.5) % 2 === 1) c = pal.second;
+            }
+            if (pat === 'stripes_socks' && isPaw) c = pal.light;
+            break;
+          }
+        case 'tuxedo':
+          if (chest || belly || isPaw || part === 'head' && v > 0.3 && u > -0.3 && u < 0.8) c = pal.light;
+          break;
+        case 'calico':
+          {
+            c = pal.light;
+            var n = smooth(seed + pid, u + pid * 3, v, 1.6);
+            if (n > 0.62) c = pal.base;else if (n < 0.3) c = '#3a3940';
+            if (muzzle || belly || isPaw) c = pal.light;
+            if (part === 'ear') c = u < 0 ? pal.base : '#3a3940';
+            break;
+          }
+        case 'points':
+        case 'points_mitten':
+          {
+            var pt = false;
+            if (part === 'ear' || part === 'tail') pt = true;
+            if (part === 'leg' && u > -0.2) pt = true;
+            if (part === 'head' && (u - 0.25) * (u - 0.25) + (v - 0.25) * (v - 0.25) < 0.28) pt = true;
+            if (part === 'snout') pt = true;
+            if (pt) c = mix(pal.base, pal.second, part === 'head' ? 0.75 : 0.9);
+            if (pat === 'points_mitten' && (isPaw || chest)) c = '#fbf6ee';
+            break;
+          }
+        case 'spots':
+          {
+            if (part !== 'head' || v < 0.2) {
+              var sp = noise(seed + pid, Math.round(u * 6), Math.round(v * 4));
+              if (sp > 0.78 && (x + y) % 2 === 0) c = pal.second;
+            }
+            if (belly || muzzle) c = mix(pal.base, pal.light, 0.6);
+            break;
+          }
+        case 'wrinkles':
+          if (part === 'head' && v < -0.2 && Math.round(v * 8) % 3 === 0 || part === 'body' && u > 0.5 && Math.round(u * 9) % 3 === 0) c = shade(pal.base, -0.12);
+          break;
+        case 'corgi':
+          if (chest || belly || part === 'leg' || muzzle || part === 'head' && u > -0.05 && u < 0.35 && v < 0.2) c = pal.light;
+          if (part === 'ear') c = pal.base;
+          break;
+        case 'saddle':
+          if (part === 'body' && v < 0.15 && u > -0.75 && u < 0.45) c = '#2f2a2e';
+          if (part === 'leg' || belly || chest || muzzle) c = pal.light;
+          if (part === 'tail' && u > 0.4) c = pal.light;
+          if (part === 'head' && u > -0.05 && u < 0.3 && v < 0.2) c = pal.light;
+          break;
+        case 'saddle_black':
+          if (part === 'body' && v < 0.2 && u < 0.55 || part === 'tail' && u < 0.5) c = pal.second;
+          if (part === 'snout' || part === 'head' && v > 0.35 && u > 0.2) c = pal.second;
+          break;
+        case 'urajiro':
+          if (belly || chest || part === 'leg' && u > 0 || part === 'head' && v > 0.15 && u > -0.4 || part === 'snout' || part === 'tail' && v > 0.3) c = pal.light;
+          break;
+        case 'tan_points':
+          if (part === 'leg' && u > 0 || part === 'snout' || part === 'head' && v > -0.05 && v < 0.15 && (Math.abs(u - 0.05) < 0.12 || Math.abs(u - 0.6) < 0.12) || belly) c = '#b8743f';
+          break;
+        case 'mask':
+          if (part === 'snout' || part === 'ear' || part === 'head' && v > 0.15 && u > 0.05 && u < 0.85) c = pal.second;
+          break;
+        case 'dalmatian':
+          {
+            c = pal.base;
+            var dn = noise(seed + pid * 7, Math.round(u * 5 + v), Math.round(v * 4));
+            if (dn > 0.72 && part !== 'snout') c = '#26232b';
+            if (part === 'ear' && u < 0) c = '#26232b';
+            break;
+          }
+        case 'husky':
+          if (belly || chest || part === 'leg' && u > -0.3 || part === 'snout' || part === 'head' && (v > 0.0 || v > -0.45 && Math.abs(u - 0.3) < 0.2)) c = pal.light;
+          if (part === 'tail' && v > 0) c = pal.light;
+          break;
+        case 'curly':
+          if ((x + y * 2) % 3 === 0 && part !== 'snout') c = shade(pal.base, -0.1);
+          if ((x * 2 + y) % 5 === 0) c = shade(pal.base, 0.12);
+          break;
+        case 'patch':
+          {
+            var pn = smooth(seed + 3, u + pid, v, 1.3);
+            if (pn > 0.6 && part !== 'snout') c = pal.light;
+            break;
+          }
+        case 'socks':
+          if (isPaw) c = pal.light;
+          if (part === 'snout') c = mix(pal.base, pal.light, 0.5);
+          break;
+        default:
+          if (part === 'snout') c = mix(pal.base, pal.light, 0.35);
+      }
+      if (flop && pal.fx !== 'rainbow') c = shade(c, -0.16);
+      // Особенности внешности
+      if (has('white_socks') && isPaw) c = pal.light;
+      if (has('white_chest') && chest) c = pal.light;
+      if (has('tail_tip') && part === 'tail' && u > 0.55) c = pal.light;
+      if (has('eye_patch') && part === 'head' && (u - 0.55) * (u - 0.55) + (v + 0.05) * (v + 0.05) < 0.07) c = pal.second === pal.base ? shade(pal.base, -0.4) : pal.second;
+      if (has('star_mark') && part === 'head' && Math.abs(u - 0.15) < 0.09 && v > -0.62 && v < -0.38) c = '#fff6b0';
+
+      // Одежда перекрашивает тело
+      var cc = clothesColor(look, part, u, v, x, y);
+      if (cc) c = cc;
+
+      // Эффекты скинов
+      var fx = pal.fx;
+      if (fx === 'rainbow') c = hsl((x * 9 + y * 4 + (part === 'tail' ? 40 : 0)) % 360, 85, 66);else if (fx === 'galaxy') {
+        var gs = noise(seed, x, y);
+        if (gs > 0.93) c = '#ffffff';else if (gs > 0.82) c = pal.light;else c = mix(pal.base, pal.second, smooth(seed, x / 6, y / 6, 1));
+      } else if (fx === 'lava') {
+        if (noise(seed + 5, x, Math.floor(y / 2)) > 0.8) c = pal.second;
+        if (noise(seed + 9, x, y) > 0.95) c = pal.light;
+      } else if (fx === 'gold') {
+        if ((x + y) % 7 === 0 && noise(seed, x, y) > 0.6) c = '#fffbe0';
+      } else if (fx === 'retro') {
+        // 4 оттенка «старой портативной консоли»
+        var l = lum(c);
+        c = l > 0.7 ? '#cadc9f' : l > 0.45 ? '#8bac0f' : l > 0.25 ? '#306230' : '#0f380f';
+      }
+      return c;
+    };
+  }
+  function lum(hex) {
+    var n = parseInt(hex.slice(1), 16);
+    return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255;
+  }
+
+  // ---------- Позы ----------
+  // kind: stand | sit | lie | sleep | rear | jump | back | fall
+  // legs: смещения лап [ближняя передняя, дальняя передняя, ближняя задняя, дальняя задняя] (dx, lift)
+
+  var DEF_POSE = {
+    kind: 'stand',
+    by: 0,
+    bx: 0,
+    hdx: 0,
+    hdy: 0,
+    tail: 0,
+    eyes: 'open',
+    mouth: 'none',
+    ears: 'up',
+    legs: null,
+    paws: 0,
+    shake: 0,
+    blush: false,
+    tear: false,
+    tongue: false,
+    breathe: 0
+  };
+  function P$1(o) {
+    var r = {};
+    for (var k in DEF_POSE) r[k] = DEF_POSE[k];
+    for (k in o) r[k] = o[k];
+    return r;
+  }
+
+  // Набор анимаций. fps — скорость, loop — зацикленность.
+  var ANIMS = {
+    idle: {
+      fps: 3,
+      frames: [P$1({}), P$1({
+        tail: 8
+      }), P$1({}), P$1({
+        tail: 8,
+        eyes: 'closed'
+      })]
+    },
+    walk: {
+      fps: 8,
+      frames: [P$1({
+        legs: [[2, 0], [-1, 1], [-2, 0], [1, 1]],
+        by: 0
+      }), P$1({
+        legs: [[1, 1], [0, 0], [-1, 1], [0, 0]],
+        by: -1,
+        tail: 6
+      }), P$1({
+        legs: [[-1, 0], [2, 0], [1, 0], [-2, 0]],
+        by: 0
+      }), P$1({
+        legs: [[0, 0], [1, 1], [0, 0], [-1, 1]],
+        by: -1,
+        tail: 6
+      })]
+    },
+    run: {
+      fps: 12,
+      frames: [P$1({
+        legs: [[3, 0], [2, 1], [-3, 1], [-2, 0]],
+        by: 0,
+        ears: 'back',
+        tail: -10
+      }), P$1({
+        legs: [[1, 2], [0, 2], [-1, 2], [0, 2]],
+        by: -2,
+        ears: 'back',
+        tail: -6
+      }), P$1({
+        legs: [[-2, 0], [-1, 1], [2, 1], [3, 0]],
+        by: 0,
+        ears: 'back',
+        tail: -10
+      }), P$1({
+        legs: [[0, 1], [1, 1], [0, 1], [-1, 1]],
+        by: -1,
+        ears: 'back',
+        tail: -6
+      })]
+    },
+    sit: {
+      fps: 2,
+      frames: [P$1({
+        kind: 'sit'
+      }), P$1({
+        kind: 'sit',
+        tail: 10
+      }), P$1({
+        kind: 'sit'
+      }), P$1({
+        kind: 'sit',
+        tail: 10,
+        eyes: 'closed'
+      })]
+    },
+    lie: {
+      fps: 2,
+      frames: [P$1({
+        kind: 'lie'
+      }), P$1({
+        kind: 'lie',
+        tail: 8
+      })]
+    },
+    sleep: {
+      fps: 1.2,
+      frames: [P$1({
+        kind: 'sleep',
+        eyes: 'closed',
+        ears: 'down'
+      }), P$1({
+        kind: 'sleep',
+        eyes: 'closed',
+        ears: 'down',
+        breathe: 1
+      })]
+    },
+    yawn: {
+      fps: 3,
+      frames: [P$1({
+        kind: 'sit',
+        eyes: 'closed',
+        mouth: 'open'
+      }), P$1({
+        kind: 'sit',
+        eyes: 'closed',
+        mouth: 'open',
+        hdy: -1
+      })]
+    },
+    crouch: {
+      fps: 6,
+      frames: [P$1({
+        by: 2,
+        hdy: 1,
+        ears: 'back',
+        legs: [[1, -1], [1, -1], [-1, -1], [-1, -1]]
+      })]
+    },
+    jump: {
+      fps: 6,
+      frames: [P$1({
+        kind: 'jump',
+        ears: 'back'
+      })]
+    },
+    land: {
+      fps: 8,
+      frames: [P$1({
+        by: 1,
+        hdy: 1
+      })]
+    },
+    scratch: {
+      fps: 6,
+      frames: [P$1({
+        kind: 'rear',
+        paws: 0,
+        eyes: 'angry'
+      }), P$1({
+        kind: 'rear',
+        paws: 1,
+        eyes: 'angry'
+      }), P$1({
+        kind: 'rear',
+        paws: 2,
+        eyes: 'angry'
+      }), P$1({
+        kind: 'rear',
+        paws: 1,
+        eyes: 'angry'
+      })]
+    },
+    eat: {
+      fps: 4,
+      frames: [P$1({
+        hdy: 4,
+        hdx: 2,
+        eyes: 'happy',
+        mouth: 'open'
+      }), P$1({
+        hdy: 5,
+        hdx: 2,
+        eyes: 'happy'
+      })]
+    },
+    happy: {
+      fps: 6,
+      frames: [P$1({
+        eyes: 'happy',
+        mouth: 'smile',
+        tail: 15,
+        blush: true
+      }), P$1({
+        by: -2,
+        eyes: 'happy',
+        mouth: 'open',
+        tail: -5,
+        blush: true
+      })]
+    },
+    scared: {
+      fps: 10,
+      frames: [P$1({
+        by: 2,
+        shake: -1,
+        eyes: 'wide',
+        ears: 'back',
+        tail: -25,
+        hdy: 1
+      }), P$1({
+        by: 2,
+        shake: 1,
+        eyes: 'wide',
+        ears: 'back',
+        tail: -25,
+        hdy: 1
+      })]
+    },
+    angry: {
+      fps: 5,
+      frames: [P$1({
+        by: -1,
+        eyes: 'angry',
+        mouth: 'open',
+        ears: 'back',
+        tail: 30
+      }), P$1({
+        by: -2,
+        eyes: 'angry',
+        mouth: 'open',
+        ears: 'back',
+        tail: 35
+      })]
+    },
+    sad: {
+      fps: 1.5,
+      frames: [P$1({
+        kind: 'sit',
+        eyes: 'sad',
+        ears: 'down',
+        hdy: 2,
+        tail: -10
+      }), P$1({
+        kind: 'sit',
+        eyes: 'sad',
+        ears: 'down',
+        hdy: 2,
+        tail: -10,
+        tear: true
+      })]
+    },
+    love: {
+      fps: 3,
+      frames: [P$1({
+        kind: 'sit',
+        eyes: 'heart',
+        blush: true,
+        tail: 12
+      }), P$1({
+        kind: 'sit',
+        eyes: 'heart',
+        blush: true,
+        tail: 4,
+        hdy: -1
+      })]
+    },
+    dance: {
+      fps: 6,
+      frames: [P$1({
+        kind: 'rear',
+        paws: 3,
+        eyes: 'happy',
+        mouth: 'open',
+        shake: -1
+      }), P$1({
+        kind: 'rear',
+        paws: 4,
+        eyes: 'happy',
+        mouth: 'smile',
+        shake: 0,
+        by: -1
+      }), P$1({
+        kind: 'rear',
+        paws: 3,
+        eyes: 'happy',
+        mouth: 'open',
+        shake: 1
+      }), P$1({
+        kind: 'rear',
+        paws: 4,
+        eyes: 'happy',
+        mouth: 'smile',
+        shake: 0,
+        by: -1
+      })]
+    },
+    fall: {
+      fps: 3,
+      frames: [P$1({
+        kind: 'fall',
+        eyes: 'dizzy',
+        mouth: 'open'
+      }), P$1({
+        kind: 'fall',
+        eyes: 'dizzy',
+        paws: 1
+      })]
+    },
+    beg: {
+      fps: 3,
+      frames: [P$1({
+        kind: 'sit',
+        paws: 1,
+        eyes: 'wide',
+        ears: 'up',
+        tail: 15
+      }), P$1({
+        kind: 'sit',
+        paws: 2,
+        eyes: 'wide',
+        tail: 5
+      })]
+    },
+    shoot: {
+      fps: 8,
+      frames: [P$1({
+        eyes: 'angry',
+        hold: 'gun',
+        by: 0
+      }), P$1({
+        eyes: 'angry',
+        hold: 'gun',
+        shake: -1,
+        by: 0
+      })]
+    },
+    zap: {
+      fps: 6,
+      frames: [P$1({
+        kind: 'rear',
+        paws: 5,
+        eyes: 'wide',
+        hold: 'ray'
+      }), P$1({
+        kind: 'rear',
+        paws: 5,
+        eyes: 'open',
+        hold: 'ray',
+        shake: -1
+      })]
+    },
+    peek: {
+      fps: 2,
+      frames: [P$1({
+        eyes: 'wide',
+        ears: 'up',
+        hdy: -1
+      }), P$1({
+        eyes: 'open',
+        ears: 'up'
+      })]
+    },
+    back: {
+      fps: 1.5,
+      frames: [P$1({
+        kind: 'back'
+      }), P$1({
+        kind: 'back',
+        tail: 10
+      })]
+    },
+    hiss: {
+      fps: 6,
+      frames: [P$1({
+        by: -3,
+        eyes: 'angry',
+        mouth: 'open',
+        ears: 'back',
+        tail: 40,
+        legs: [[1, 0], [1, 0], [-1, 0], [-1, 0]]
+      }), P$1({
+        by: -3,
+        eyes: 'angry',
+        mouth: 'open',
+        ears: 'back',
+        tail: 45,
+        shake: 1
+      })]
+    },
+    bark: {
+      fps: 5,
+      frames: [P$1({
+        eyes: 'open',
+        mouth: 'open',
+        tail: 20,
+        hdy: -1
+      }), P$1({
+        eyes: 'open',
+        mouth: 'none',
+        tail: 10
+      })]
+    },
+    pet: {
+      fps: 3,
+      frames: [P$1({
+        kind: 'sit',
+        eyes: 'happy',
+        blush: true,
+        ears: 'down',
+        tail: 15
+      }), P$1({
+        kind: 'sit',
+        eyes: 'happy',
+        blush: true,
+        ears: 'down',
+        tail: 5,
+        hdy: 1
+      })]
+    },
+    sniff: {
+      fps: 4,
+      frames: [P$1({
+        hdy: 3,
+        hdx: 2,
+        eyes: 'open'
+      }), P$1({
+        hdy: 4,
+        hdx: 2,
+        eyes: 'closed'
+      })]
+    },
+    hold: {
+      fps: 3,
+      frames: [P$1({
+        kind: 'sit',
+        eyes: 'happy',
+        mouth: 'smile',
+        hold: 'item'
+      })]
+    }
+  };
+
+  // ---------- Геометрия кадра ----------
+
+  function layout(look, d, pose) {
+    var g = {
+      d: d,
+      pose: pose,
+      look: look
+    };
+    var cx = 22 + pose.bx + pose.shake;
+    var by = pose.by;
+    var k = pose.kind;
+    g.legs = [];
+    if (k === 'stand' || k === 'jump') {
+      g.body = {
+        x: cx,
+        y: GROUND - d.legL - d.bodyH / 2 + 1 + by,
+        rx: d.bodyL / 2,
+        ry: d.bodyH / 2,
+        a: k === 'jump' ? -0.22 : 0
+      };
+      var fx = g.body.x + g.body.rx - d.legW - 1;
+      var bxp = g.body.x - g.body.rx + 1;
+      var L = pose.legs || [[0, 0], [0, 0], [0, 0], [0, 0]];
+      var top = g.body.y + 1;
+      if (k === 'jump') {
+        g.legs = [{
+          x0: fx + 1,
+          y0: top - 1,
+          x1: fx + d.legL + 1,
+          y1: top + d.legL - 2,
+          far: false
+        }, {
+          x0: fx - 1,
+          y0: top,
+          x1: fx + d.legL - 1,
+          y1: top + d.legL - 1,
+          far: true
+        }, {
+          x0: bxp + 1,
+          y0: top,
+          x1: bxp - d.legL,
+          y1: top + d.legL - 1,
+          far: false
+        }, {
+          x0: bxp + 2,
+          y0: top,
+          x1: bxp - d.legL + 2,
+          y1: top + d.legL,
+          far: true
+        }];
+      } else {
+        var gy = GROUND;
+        g.legs = [{
+          x0: fx + L[0][0],
+          y0: top,
+          x1: fx + L[0][0],
+          y1: gy - L[0][1],
+          far: false
+        }, {
+          x0: fx - 2 + L[1][0],
+          y0: top,
+          x1: fx - 2 + L[1][0],
+          y1: gy - L[1][1],
+          far: true
+        }, {
+          x0: bxp + L[2][0],
+          y0: top,
+          x1: bxp + L[2][0],
+          y1: gy - L[2][1],
+          far: false
+        }, {
+          x0: bxp + 2 + L[3][0],
+          y0: top,
+          x1: bxp + 2 + L[3][0],
+          y1: gy - L[3][1],
+          far: true
+        }];
+      }
+      g.head = {
+        x: g.body.x + g.body.rx - 1 + pose.hdx,
+        y: g.body.y - g.body.ry - d.headH / 2 + 4 + pose.hdy + (k === 'jump' ? -1 : 0)
+      };
+      g.tailBase = {
+        x: g.body.x - g.body.rx + 1,
+        y: g.body.y - g.body.ry / 2
+      };
+      g.tailAngle = 55 + pose.tail;
+    } else if (k === 'sit') {
+      var sl = d.bodyL * 0.42 + 1;
+      var sa = -0.95;
+      g.body = {
+        x: cx - 1,
+        y: GROUND - d.legL * 0.35 - sl * 0.6 + by,
+        rx: sl,
+        ry: d.bodyH / 2 + 0.5,
+        a: sa
+      };
+      var hr = Math.max(3, d.legL / 2 + 2.5);
+      g.haunch = {
+        x: g.body.x - sl * 0.35,
+        y: GROUND - hr + 1.5,
+        r: hr
+      };
+      var chx = g.body.x + Math.cos(sa) * sl * 0.45;
+      var chy = g.body.y - Math.sin(-sa) * sl * 0.45;
+      var lx = Math.round(chx + 1);
+      var p1 = pose.paws === 1 ? -4 : pose.paws === 2 ? -2 : 0;
+      g.legs = [{
+        x0: lx,
+        y0: chy + 1,
+        x1: lx + (p1 ? 2 : 0),
+        y1: GROUND + p1 * 1.5,
+        far: false,
+        paw: !!p1
+      }, {
+        x0: lx - 2,
+        y0: chy + 1,
+        x1: lx - 2,
+        y1: GROUND,
+        far: true
+      }];
+      var topx = g.body.x + Math.cos(sa) * sl;
+      var topy = g.body.y - Math.sin(-sa) * sl;
+      g.head = {
+        x: topx + 1 + pose.hdx,
+        y: topy - d.headH / 2 + 4 + pose.hdy
+      };
+      g.tailBase = {
+        x: g.haunch.x - hr + 1,
+        y: GROUND - 1
+      };
+      g.tailAngle = -5 + pose.tail * 0.5;
+      g.tailFlat = true;
+    } else if (k === 'lie') {
+      g.body = {
+        x: cx - 2,
+        y: GROUND - d.bodyH / 2 + 1 + by,
+        rx: d.bodyL / 2 + 1,
+        ry: d.bodyH / 2 - 0.5,
+        a: 0
+      };
+      var chestX = g.body.x + g.body.rx - 2;
+      g.legs = [{
+        x0: chestX,
+        y0: GROUND - 1,
+        x1: chestX + d.legL + 2,
+        y1: GROUND - 1,
+        far: false,
+        horiz: true
+      }, {
+        x0: chestX - 2,
+        y0: GROUND - 2,
+        x1: chestX + d.legL,
+        y1: GROUND - 2,
+        far: true,
+        horiz: true
+      }];
+      g.head = {
+        x: g.body.x + g.body.rx + 1 + pose.hdx,
+        y: GROUND - d.headH / 2 - 1 + pose.hdy
+      };
+      g.tailBase = {
+        x: g.body.x - g.body.rx + 1,
+        y: GROUND - 2
+      };
+      g.tailAngle = 0 + pose.tail * 0.5;
+      g.tailFlat = true;
+    } else if (k === 'sleep') {
+      var r = d.bodyL * 0.42 + 1 + pose.breathe * 0.5;
+      g.body = {
+        x: cx,
+        y: GROUND - r + 1,
+        rx: r + 1,
+        ry: r - 0.5 + pose.breathe * 0.5,
+        a: 0
+      };
+      g.head = {
+        x: g.body.x + r * 0.55,
+        y: GROUND - d.headH / 2 + 1
+      };
+      g.tailBase = {
+        x: g.body.x - r + 1,
+        y: GROUND - 1
+      };
+      g.tailWrap = true;
+      g.tailAngle = 0;
+    } else if (k === 'rear') {
+      var len = d.bodyL * 0.48 + 1;
+      g.body = {
+        x: cx,
+        y: GROUND - d.legL - len * 0.75 + by,
+        rx: len,
+        ry: d.bodyH / 2,
+        a: -1.2
+      };
+      var hipY = g.body.y + len * 0.7;
+      g.legs = [{
+        x0: g.body.x + 1,
+        y0: hipY,
+        x1: g.body.x + 2,
+        y1: GROUND,
+        far: false
+      }, {
+        x0: g.body.x - 2,
+        y0: hipY,
+        x1: g.body.x - 2,
+        y1: GROUND,
+        far: true
+      }];
+      var chestY = g.body.y - len * 0.55;
+      var pw = [[[4, -1], [3, 1]],
+      // scratch 0
+      [[5, -4], [4, -2]],
+      // scratch 1
+      [[5, 2], [4, 0]],
+      // scratch 2
+      [[2, -6], [-3, -5]],
+      // dance: лапы вверх
+      [[4, 1], [-2, 2]],
+      // dance 2
+      [[6, -1], [5, 0]] // держит предмет перед собой
+      ][pose.paws || 0];
+      g.legs.push({
+        x0: g.body.x + 2,
+        y0: chestY + 1,
+        x1: g.body.x + 2 + pw[0][0],
+        y1: chestY + 1 + pw[0][1],
+        far: false,
+        arm: true
+      });
+      g.legs.push({
+        x0: g.body.x + 1,
+        y0: chestY + 2,
+        x1: g.body.x + 1 + pw[1][0],
+        y1: chestY + 2 + pw[1][1],
+        far: true,
+        arm: true
+      });
+      g.head = {
+        x: g.body.x + 2 + pose.hdx,
+        y: g.body.y - len - d.headH / 2 + 5 + pose.hdy
+      };
+      g.tailBase = {
+        x: g.body.x - 2,
+        y: hipY
+      };
+      g.tailAngle = 10 + pose.tail;
+    } else if (k === 'fall') {
+      g.body = {
+        x: cx - 1,
+        y: GROUND - d.bodyH / 2 + 1,
+        rx: d.bodyL / 2,
+        ry: d.bodyH / 2 - 0.5,
+        a: 0
+      };
+      var wig = pose.paws ? 1 : -1;
+      var ty = g.body.y - g.body.ry + 1;
+      g.legs = [{
+        x0: g.body.x + 3,
+        y0: ty,
+        x1: g.body.x + 4 + wig,
+        y1: ty - d.legL - 1,
+        far: false
+      }, {
+        x0: g.body.x + 1,
+        y0: ty,
+        x1: g.body.x + 1 - wig,
+        y1: ty - d.legL,
+        far: true
+      }, {
+        x0: g.body.x - 3,
+        y0: ty,
+        x1: g.body.x - 4 + wig,
+        y1: ty - d.legL - 1,
+        far: false
+      }, {
+        x0: g.body.x - 5,
+        y0: ty,
+        x1: g.body.x - 5 - wig,
+        y1: ty - d.legL,
+        far: true
+      }];
+      g.head = {
+        x: g.body.x + g.body.rx + 2,
+        y: GROUND - d.headH / 2
+      };
+      g.tailBase = {
+        x: g.body.x - g.body.rx + 1,
+        y: GROUND - 2
+      };
+      g.tailAngle = 20 + pose.tail;
+    } else if (k === 'back') {
+      var bry = d.bodyL * 0.38 + 1;
+      g.body = {
+        x: cx + 1,
+        y: GROUND - bry + 1,
+        rx: d.bodyH * 0.7 + 1,
+        ry: bry,
+        a: 0
+      };
+      g.head = {
+        x: g.body.x,
+        y: g.body.y - bry - d.headH / 2 + 4
+      };
+      g.tailBase = {
+        x: g.body.x + 2,
+        y: GROUND - 1
+      };
+      g.tailAngle = -15 + pose.tail * 0.5;
+      g.tailFlat = true;
+      g.backView = true;
+    }
+    g.head.rx = d.headW / 2;
+    g.head.ry = d.headH / 2;
+    return g;
+  }
+
+  // ---------- Части тела ----------
+
+  function drawTail(G, look, g) {
+    var d = g.d;
+    var t = look.breed.tail;
+    var sx = g.tailBase.x;
+    var sy = g.tailBase.y;
+    var thick = d.stage === 0 ? 2 : 2;
+    if (t === 'cat_thick' || t === 'otter') thick = 3;
+    if (t === 'fluffy' || t === 'fluffy_down') thick = d.stage === 0 ? 3 : 4;
+    if (t === 'cat_thin') thick = d.stage === 2 ? 2 : 1;
+    var len = d.tail;
+    if (t === 'stub') {
+      G.ellipse(sx - 1, sy, 1.5, 1.5, 'fur', 'tail');
+      return;
+    }
+    if (t === 'curl' || t === 'curl_fluffy') {
+      // Хвост-бублик над спиной
+      var rr = t === 'curl_fluffy' ? 3 : 2.5;
+      var ccx = sx + 1;
+      var ccy = g.tailFlat || g.tailWrap ? sy - 2 : g.body.y - g.body.ry - rr + 1;
+      if (g.kind === 'back' || g.backView) ccy = sy - 3;
+      var th = t === 'curl_fluffy' ? 3 : 2;
+      for (var a = 0; a < 330; a += 15) {
+        var rad = (a + (g.pose.tail || 0)) * Math.PI / 180;
+        G.ellipse(ccx + Math.cos(rad) * rr, ccy - Math.sin(rad) * rr, th / 2, th / 2, 'fur', 'tail');
+      }
+      return;
+    }
+    if (g.tailWrap) {
+      // Хвост обёрнут вокруг спящего клубочка
+      var R = g.body.rx - 0.5;
+      for (var s = 0; s <= 14; s++) {
+        var ang = Math.PI + s / 14 * Math.PI * 0.75;
+        var px = g.body.x + Math.cos(ang) * R;
+        var py = GROUND - 1 - Math.max(0, Math.sin(ang - Math.PI) * 2);
+        G.ellipse(px + s * 0.9 - 3, py, thick / 2, thick / 2, 'fur', 'tail');
+        G.lu[Math.round(py) * G.w + Math.round(px + s * 0.9 - 3)] = s / 14 * 2 - 1;
+      }
+      return;
+    }
+    // Цепочка сегментов с изгибом
+    var base = g.tailAngle * Math.PI / 180;
+    var curve = t === 'cat' || t === 'cat_thin' || t === 'cat_thick' || t === 'fluffy' ? 0.09 : t === 'fluffy_down' ? -0.06 : 0.02;
+    if (t === 'fluffy_down') base = (g.tailAngle - 70) * Math.PI / 180;
+    if (g.tailFlat) curve = 0.12;
+    var x = sx;
+    var y = sy;
+    var ang2 = base;
+    var steps = Math.max(3, Math.round(len));
+    for (var i = 0; i < steps; i++) {
+      var u = i / (steps - 1) * 2 - 1;
+      var th2 = thick;
+      if (t === 'otter' || t === 'cat_thin') th2 = Math.max(1, thick - Math.floor(i / steps * 2));
+      if (t === 'fluffy' || t === 'fluffy_down') th2 = thick + (i > steps * 0.3 && i < steps * 0.85 ? 1 : 0);
+      var hx = Math.round(x);
+      var hy = Math.round(y);
+      if (th2 <= 1) G.set(hx, hy, 'fur', 'tail', u, 0);else {
+        var r2 = th2 / 2;
+        for (var oy = -r2; oy < r2; oy++) for (var ox = -r2; ox < r2; ox++) if (ox * ox + oy * oy <= r2 * r2 + 0.3) G.set(hx + ox + 0.5, hy + oy + 0.5, 'fur', 'tail', u, oy / r2);
+      }
+      // направление: 0° — назад (влево), 90° — вверх
+      x -= Math.cos(ang2);
+      y -= Math.sin(ang2);
+      ang2 += curve * (g.tailFlat ? -1 : 1) * (i > steps * 0.5 ? 1.6 : 0.6);
+      if (y > GROUND) y = GROUND;
+    }
+    if (t === 'pom') G.ellipse(x, y, 2.2, 2.2, 'fur', 'tail', 0);
+  }
+  function drawLegs(G, look, g, far) {
+    var d = g.d;
+    for (var i = 0; i < g.legs.length; i++) {
+      var L = g.legs[i];
+      if (!!L.far !== far) continue;
+      var w = d.legW + (look.breed.fluff > 1 ? 1 : 0);
+      if (L.arm) w = Math.max(2, d.legW - (d.stage === 2 ? 1 : 0));
+      G.line(L.x0, L.y0, L.x1, L.y1, w, far ? 'fur' : 'fur', 'leg');
+      // подушечки/лапка чуть шире
+      if (!L.horiz && !L.arm) G.rect(Math.round(L.x1 - w / 2), Math.round(L.y1), w + 1, 1, 'fur', 'leg');
+    }
+  }
+  function drawEars(G, look, g, layer) {
+    var d = g.d;
+    var h = g.head;
+    var type = look.breed.ears;
+    var es = d.ear;
+    var down = g.pose.ears === 'down';
+    var back = g.pose.ears === 'back';
+    var crooked = look.features.indexOf('crooked_ear') !== -1;
+    var inner = look.pal.inner;
+    var topY = h.y - h.ry + 1;
+    var tilt = back ? -2 : 0;
+    var droop = down ? 2 : 0;
+    function catEar(cx, size, isFront, bend) {
+      var w = size + 1;
+      var tipX = cx + tilt + (isFront ? 1 : -1) * (down ? 2 : 0);
+      var tipY = topY - size + droop + (bend ? 2 : 0);
+      G.tri(cx - w / 2 - 0.5, topY + 2, cx + w / 2 + 0.5, topY + 2, tipX, tipY, 'fur', 'ear');
+      if (size >= 3 && !g.backView) G.tri(cx - w / 4, topY + 2, cx + w / 4 + 0.3, topY + 2, tipX, tipY + 2, inner, 'ear');
+      if (type === 'cat_tufts' && size >= 4) G.set(tipX, tipY - 1, 'fur', 'ear');
+    }
+    if (layer === 'back') {
+      // уши, которые рисуются ДО головы (частично ею перекрываются)
+      if (type === 'floppy' || type === 'long_floppy' || type === 'poodle') {
+        var len = type === 'long_floppy' ? es + 4 : type === 'poodle' ? es + 3 : es + 2;
+        G.ellipse(h.x + h.rx * 0.55, h.y - h.ry * 0.2 + len * 0.3 + droop, 2.2, len / 2 + 0.5, 'fur', 'ear', 0.25);
+      }
+      return;
+    }
+    if (type === 'floppy' || type === 'long_floppy' || type === 'poodle') {
+      if (layer !== 'over') return;
+      var ln = type === 'long_floppy' ? es + 4 : type === 'poodle' ? es + 3 : es + 2;
+      var ex = h.x - h.rx * 0.72 + (back ? -1 : 0);
+      G.ellipse(ex, h.y - h.ry * 0.25 + ln * 0.35 + droop, type === 'poodle' ? 3 : 2.3, ln / 2 + 0.5, 'fur', 'flop', -0.2);
+      if (g.backView) G.ellipse(h.x + h.rx * 0.72, h.y - h.ry * 0.25 + ln * 0.35, 2.3, ln / 2 + 0.5, 'fur', 'flop', 0.2);
+      return;
+    }
+    if (layer === 'over') return;
+    if (type === 'button' || type === 'fold') {
+      var sz = type === 'fold' ? 2 : 2;
+      G.tri(h.x - h.rx * 0.65, topY + 2, h.x - h.rx * 0.15, topY + 1, h.x - h.rx * 0.5, topY - sz + 1 + droop, 'fur', 'ear');
+      G.tri(h.x + h.rx * 0.05, topY + 1, h.x + h.rx * 0.6, topY + 2, h.x + h.rx * 0.45, topY - sz + 1 + droop, 'fur', 'ear');
+      return;
+    }
+    var size = es;
+    if (type === 'cat_small') size = es - 1;
+    if (type === 'cat_big' || type === 'big_pointy') size = es + 1;
+    if (type === 'cat_huge') size = es + 2;
+    if (type === 'pointy') size = es;
+    if (g.backView) {
+      catEar(h.x - h.rx * 0.5, size, false);
+      catEar(h.x + h.rx * 0.5, size, true);
+      return;
+    }
+    catEar(h.x - h.rx * 0.5, size, false, false);
+    catEar(h.x + h.rx * 0.35, size, true, crooked);
+  }
+  function drawHead(G, look, g) {
+    var h = g.head;
+    G.ellipse(h.x, h.y, h.rx, h.ry, 'fur', g.backView ? 'back' : 'head');
+    // щёчки у пушистых
+    if (look.breed.fluff > 0 && !g.backView) {
+      G.ellipse(h.x - h.rx + 1, h.y + h.ry * 0.35, 1.5, 1.5, 'fur', 'head');
+      G.ellipse(h.x + h.rx - 1, h.y + h.ry * 0.4, 1.5, 1.5, 'fur', 'head');
+    }
+  }
+  function drawMuzzle(G, look, g) {
+    var d = g.d;
+    if (!d.snout || g.backView) return null;
+    var h = g.head;
+    var len = d.snout;
+    var mx = h.x + h.rx * 0.45 + len * 0.6;
+    var my = h.y + h.ry * 0.38;
+    G.ellipse(mx, my, 1.8 + len * 0.8, 2.2 + (len > 2 ? 0.3 : 0), 'fur', 'snout');
+    return {
+      x: mx + 1 + len * 0.6,
+      y: my - 1
+    };
+  }
+  function drawFace(G, look, g, muzzleTip) {
+    if (g.backView) return null;
+    var d = g.d;
+    var h = g.head;
+    var pose = g.pose;
+    var pal = look.pal;
+    var eyeY = Math.round(h.y - (d.snout ? 1 : 0));
+    var gap = Math.round(h.rx * 0.95) + (d.stage === 0 ? 1 : 0);
+    var e1 = Math.round(h.x - gap / 2 + h.rx * 0.18);
+    var e2 = e1 + gap;
+    var es = d.eye;
+    var dark = INK;
+    function eye(x, color) {
+      var t = pose.eyes;
+      if (t === 'closed') {
+        G.set(x, eyeY + 1, dark);
+        G.set(x + 1, eyeY + 1, dark);
+        if (es > 2) G.set(x + 2, eyeY + 1, dark);
+        return;
+      }
+      if (t === 'happy') {
+        G.set(x, eyeY + 1, dark);
+        G.set(x + 1, eyeY, dark);
+        if (es > 2) G.set(x + 2, eyeY + 1, dark);else G.set(x + 2, eyeY + 1, dark);
+        return;
+      }
+      if (t === 'dizzy') {
+        G.set(x, eyeY - 1, dark);
+        G.set(x + 2, eyeY - 1, dark);
+        G.set(x + 1, eyeY, dark);
+        G.set(x, eyeY + 1, dark);
+        G.set(x + 2, eyeY + 1, dark);
+        return;
+      }
+      if (t === 'heart') {
+        var hc = '#ff4f86';
+        G.set(x, eyeY - 1, hc);
+        G.set(x + 2, eyeY - 1, hc);
+        G.set(x, eyeY, hc);
+        G.set(x + 1, eyeY, hc);
+        G.set(x + 2, eyeY, hc);
+        G.set(x + 1, eyeY + 1, hc);
+        return;
+      }
+      var w = es === 3 || t === 'wide' ? 3 : 2;
+      var hgt = es === 3 || t === 'wide' ? 3 : 3;
+      var y0 = eyeY - 1;
+      for (var yy = 0; yy < hgt; yy++) for (var xx = 0; xx < w; xx++) G.set(x + xx, y0 + yy, dark);
+      // радужка снизу, блик сверху
+      for (xx = 0; xx < w; xx++) G.set(x + xx, y0 + hgt - 1, color);
+      if (w === 3) G.set(x + 1, y0 + 1, color === dark ? dark : shade(color, -0.35));
+      G.set(x, y0, WHITE);
+      if (w === 3 && t === 'wide') G.set(x + 2, y0 + 1, WHITE);
+      if (t === 'angry') {
+        G.set(x - 1, y0 - 2, dark);
+        G.set(x, y0 - 2, dark);
+        G.set(x + 1, y0 - 1, dark);
+        G.clear(x + w - 1, y0);
+        G.set(x + w - 1, y0, 'fur', 'head', 0, -0.4);
+      }
+      if (t === 'sad') {
+        G.set(x + w - 1, y0 - 2, dark);
+        G.set(x, y0 - 1, dark);
+      }
+    }
+    eye(e1, pal.eyes[0]);
+    eye(e2, pal.eyes[1]);
+
+    // Нос и рот
+    var nx, ny;
+    if (muzzleTip) {
+      nx = Math.round(muzzleTip.x);
+      ny = Math.round(muzzleTip.y);
+      G.set(nx, ny, pal.nose);
+      G.set(nx - 1, ny, pal.nose);
+      G.set(nx, ny + 1, shade(pal.nose, -0.2));
+    } else {
+      nx = Math.round((e1 + e2) / 2 + 1);
+      ny = eyeY + 2;
+      G.set(nx, ny, pal.nose);
+      G.set(nx + 1, ny, pal.nose);
+    }
+    var my = ny + (muzzleTip ? 2 : 1);
+    var mxx = muzzleTip ? nx - 2 : nx;
+    if (pose.mouth === 'open') {
+      G.set(mxx, my, '#7a2436');
+      G.set(mxx + 1, my, '#7a2436');
+      G.set(mxx, my + 1, '#ff7f9a');
+      G.set(mxx + 1, my + 1, '#7a2436');
+    } else if (pose.mouth === 'smile') {
+      G.set(mxx - 1, my, dark);
+      G.set(mxx, my + 1, dark);
+      G.set(mxx + 1, my + 1, dark);
+      G.set(mxx + 2, my, dark);
+    } else if (!muzzleTip) {
+      G.set(mxx - 1, my, shade(pal.base, -0.5));
+      G.set(mxx + 2, my, shade(pal.base, -0.5));
+    } else {
+      G.set(mxx, my - 1, shade(pal.base, -0.45));
+    }
+    if (look.features.indexOf('tiny_fang') !== -1 && pose.mouth !== 'open') G.set(mxx + 1, my + 1, WHITE);
+    if (look.species === 'dog' && pose.tongue) G.set(mxx, my + 2, '#ff7f9a');
+    // Румянец
+    if (pose.blush || look.features.indexOf('blush') !== -1) {
+      var bc = '#ff8fa8';
+      G.set(e1 - 1, eyeY + 2, bc);
+      G.set(e2 + (es > 2 ? 3 : 2), eyeY + 2, bc);
+    }
+    if (look.features.indexOf('freckles') !== -1) {
+      G.set(nx - 2, ny + 1, shade(pal.base, -0.35));
+      G.set(nx + 3, ny + 1, shade(pal.base, -0.35));
+    }
+    if (pose.tear) G.set(e1, eyeY + 2, '#7fd3ff');
+    // Усы у кошек
+    if (look.species === 'cat' && !muzzleTip) {
+      var wc = shade(pal.light, 0.2);
+      var wx = Math.round(h.x + h.rx);
+      G.set(wx, ny, wc);
+      G.set(wx + 1, ny - 1, wc);
+    }
+    return {
+      e1: e1,
+      e2: e2,
+      eyeY: eyeY,
+      nose: [nx, ny],
+      mouth: [mxx, my]
+    };
+  }
+
+  // ---------- Сборка кадра ----------
+
+  function drawFrame(look, stage, pose, opts) {
+    var d = dims(look, stage);
+    var G = new Grid(FW, FH);
+    var g = layout(look, d, pose);
+    g.kind = pose.kind;
+    var anchors = makeAnchors(g);
+    drawGearBack(G, look, anchors);
+
+    // Дальние лапы — отдельным проходом с затемнением
+    var furBefore = G.tok.slice();
+    drawLegs(G, look, g, true);
+    var farMask = [];
+    for (var i = 0; i < G.tok.length; i++) if (G.tok[i] && !furBefore[i]) farMask.push(i);
+    if (g.pose.kind !== 'back') drawTail(G, look, g);
+    drawEars(G, look, g, 'back');
+    if (g.haunch) G.ellipse(g.haunch.x, g.haunch.y, g.haunch.r, g.haunch.r * 0.9, 'fur', 'haunch');
+    G.ellipse(g.body.x, g.body.y, g.body.rx, g.body.ry, 'fur', 'body', g.body.a);
+    if (look.breed.fluff > 1 && pose.kind !== 'sleep') G.ellipse(g.body.x + g.body.rx * 0.55, g.body.y + 1, 2.5, g.body.ry * 0.8, 'fur', 'body'); // пышная грудка
+    drawLegs(G, look, g, false);
+    if (g.pose.kind === 'back') drawTail(G, look, g);
+    drawEars(G, look, g, 'front');
+    drawHead(G, look, g);
+    if (g.pose.kind === 'back') drawEars(G, look, g, 'front');
+    drawEars(G, look, g, 'over');
+    var tip = drawMuzzle(G, look, g);
+    var face = drawFace(G, look, g, tip);
+    if (face) {
+      anchors.eyeL = [face.e1, face.eyeY];
+      anchors.eyeR = [face.e2, face.eyeY];
+      anchors.nose = face.nose;
+    }
+    drawGearFront(G, look, anchors, pose);
+
+    // Окраска, объём, затемнение дальних лап, контур
+    G.colorize(furColorFn(look, g));
+    G.shadeVolume();
+    innerEdges(G, farMask);
+    for (i = 0; i < farMask.length; i++) {
+      var idx = farMask[i];
+      if (G.tok[idx] === 'fur') G.col[idx] = shade(G.col[idx], -0.28);
+    }
+    var fx = look.pal.fx;
+    var oc = null;
+    if (fx === 'neon') oc = look.pal.light;else if (fx === 'shadow') oc = '#ff4d6d';else if (fx === 'retro') oc = '#0f380f';else if (fx === 'ghost') oc = function oc(c) {
+      return shade(c, -0.35);
+    };
+    G.outline(oc);
+    if (fx === 'ghost') for (i = 0; i < G.alpha.length; i++) if (G.tok[i]) G.alpha[i] = 0.78 - Math.max(0, (Math.floor(i / G.w) - (FH - 8)) * 0.06);
+    return {
+      grid: G,
+      anchors: anchors,
+      geom: g
+    };
+  }
+
+  // Порядок глубины частей: пиксель «задней» части рядом с «передней» затемняется —
+  // так читаются лапы на фоне тела, голова на фоне туловища и т.п.
+  var DEPTH = {
+    tail: 1,
+    haunch: 3,
+    body: 4,
+    leg: 5,
+    ear: 5.5,
+    head: 6,
+    back: 6,
+    flop: 6.5,
+    snout: 7
+  };
+  function innerEdges(G, farMask) {
+    var w = G.w;
+    var far = {};
+    for (var i = 0; i < farMask.length; i++) far[farMask[i]] = 1;
+    function depth(j) {
+      if (G.tok[j] !== 'fur') return 0;
+      return far[j] ? 2 : DEPTH[G.part[j]] || 0;
+    }
+    var dark = [];
+    for (var y = 1; y < G.h - 1; y++) {
+      for (var x = 1; x < w - 1; x++) {
+        var k = y * w + x;
+        var dk = depth(k);
+        if (!dk) continue;
+        if (depth(k - 1) > dk || depth(k + 1) > dk || depth(k - w) > dk) dark.push(k);
+      }
+    }
+    for (i = 0; i < dark.length; i++) G.col[dark[i]] = shade(G.col[dark[i]], -0.22);
+  }
+  function makeAnchors(g) {
+    var h = g.head;
+    return {
+      kind: g.pose.kind,
+      stage: g.d.stage,
+      head: {
+        x: h.x,
+        y: h.y,
+        rx: h.rx,
+        ry: h.ry
+      },
+      headTop: [Math.round(h.x), Math.round(h.y - h.ry)],
+      eyeL: [Math.round(h.x - h.rx * 0.3), Math.round(h.y)],
+      eyeR: [Math.round(h.x + h.rx * 0.6), Math.round(h.y)],
+      neck: [Math.round(h.x - h.rx * 0.2), Math.round(h.y + h.ry - 1)],
+      body: g.body,
+      back: [Math.round(g.body.x - g.body.rx * 0.2), Math.round(g.body.y - g.body.ry)],
+      paw: g.legs.length ? [Math.round(g.legs[0].x1), Math.round(g.legs[0].y1)] : [Math.round(g.body.x + g.body.rx), Math.round(g.body.y)],
+      backView: !!g.backView,
+      snout: g.d.snout
+    };
+  }
+
+  // ---------- Спрайт-лист ----------
+  // Рендерит все анимации питомца в один canvas с заданным целым масштабом.
+  // Результат: { canvas, frames: {anim: [ {x, y, w, h} ]}, fw, fh, scale }
+
+  function buildSheet(pet, stage, scale, only) {
+    var look = lookOf(pet);
+    var names = only;
+    if (!names) {
+      names = [];
+      for (var k in ANIMS) names.push(k);
+    }
+    var count = 0;
+    for (var i = 0; i < names.length; i++) count += ANIMS[names[i]].frames.length;
+    var cols = 8;
+    var rows = Math.ceil(count / cols);
+    var canvas = document.createElement('canvas');
+    canvas.width = FW * scale * cols;
+    canvas.height = FH * scale * rows;
+    var ctx = canvas.getContext('2d');
+    var tmp = document.createElement('canvas');
+    tmp.width = FW;
+    tmp.height = FH;
+    var tctx = tmp.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    try {
+      ctx.webkitImageSmoothingEnabled = false;
+    } catch (e) {}
+    var frames = {};
+    var n = 0;
+    var anchors = {};
+    for (i = 0; i < names.length; i++) {
+      var a = ANIMS[names[i]];
+      frames[names[i]] = [];
+      anchors[names[i]] = [];
+      for (var f = 0; f < a.frames.length; f++) {
+        var res = drawFrame(look, stage, a.frames[f]);
+        tctx.clearRect(0, 0, FW, FH);
+        tctx.putImageData(res.grid.toImageData(tctx), 0, 0);
+        var cx = n % cols * FW * scale;
+        var cy = Math.floor(n / cols) * FH * scale;
+        ctx.drawImage(tmp, 0, 0, FW, FH, cx, cy, FW * scale, FH * scale);
+        frames[names[i]].push({
+          x: cx,
+          y: cy,
+          w: FW * scale,
+          h: FH * scale
+        });
+        anchors[names[i]].push(res.anchors);
+        n++;
+      }
+    }
+    return {
+      canvas: canvas,
+      frames: frames,
+      anchors: anchors,
+      fw: FW * scale,
+      fh: FH * scale,
+      scale: scale
+    };
+  }
+
+  // Один кадр в отдельный canvas (для меню, превью гардероба, коллекции)
+  function renderPortrait(pet, stage, anim, frame, scale, overrideEquip) {
+    var p = pet;
+    if (overrideEquip) {
+      p = {};
+      for (var k in pet) p[k] = pet[k];
+      p.equipped = overrideEquip;
+    }
+    var look = lookOf(p);
+    var a = ANIMS[anim || 'sit'] || ANIMS.sit;
+    var res = drawFrame(look, stage, a.frames[(0) % a.frames.length]);
+    var c = document.createElement('canvas');
+    c.width = FW * scale;
+    c.height = FH * scale;
+    var tmp = document.createElement('canvas');
+    tmp.width = FW;
+    tmp.height = FH;
+    var tctx = tmp.getContext('2d');
+    tctx.putImageData(res.grid.toImageData(tctx), 0, 0);
+    var ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    try {
+      ctx.webkitImageSmoothingEnabled = false;
+    } catch (e) {}
+    ctx.drawImage(tmp, 0, 0, FW, FH, 0, 0, FW * scale, FH * scale);
+    return c;
+  }
+
+  // Поверхности интерфейса Lampa, с которыми взаимодействует питомец: постеры карточек,
+  // кнопки полной карточки, заголовки. Только чтение геометрии (getBoundingClientRect) —
+  // DOM Lampa не меняется (кроме кратких CSS-классов и следов когтей с pointer-events: none).
+  // Скан выполняется лениво и не чаще раза в ~700 мс.
+
+  var cache$1 = null;
+  var cacheAt = 0;
+  var TTL = 700;
+  function vw$1() {
+    return window.innerWidth || document.documentElement.clientWidth;
+  }
+  function vh() {
+    return window.innerHeight || document.documentElement.clientHeight;
+  }
+  function viewport() {
+    return {
+      w: vw$1(),
+      h: vh()
+    };
+  }
+  function visible$1(r, minW, minH) {
+    if (!r || r.width < (minW || 20) || r.height < (minH || 10)) return false;
+    if (r.bottom < 40 || r.top > vh() - 20 || r.right < 10 || r.left > vw$1() - 10) return false;
+    return true;
+  }
+
+  // Активный экран Lampa (чтобы не цеплять элементы скрытых activity)
+  function activeRoot() {
+    var a = document.querySelector('.activity--active');
+    return a || document.body;
+  }
+  function hiddenByAncestor(el) {
+    // Карточки в неактивных activity скрыты родителем — offsetParent === null
+    return !el.offsetParent && el.style.position !== 'fixed';
+  }
+  function scan(force) {
+    var t = new Date().getTime();
+    if (cache$1 && t - cacheAt < TTL) return cache$1;
+    var root = activeRoot();
+    var res = {
+      cards: [],
+      buttons: [],
+      titles: [],
+      at: t
+    };
+    var i, el, r;
+    var cards = root.querySelectorAll('.card');
+    var max = Math.min(cards.length, 80);
+    for (i = 0; i < max; i++) {
+      el = cards[i];
+      var view = el.querySelector('.card__view') || el;
+      if (hiddenByAncestor(view)) continue;
+      r = view.getBoundingClientRect();
+      if (!visible$1(r, 60, 60)) continue;
+      if (r.top < 60) continue; // не залезаем под шапку
+      res.cards.push({
+        el: el,
+        view: view,
+        rect: r,
+        focus: el.classList.contains('focus'),
+        title: el.querySelector('.card__title')
+      });
+    }
+    // Полная карточка: постер и кнопки
+    var poster = root.querySelector('.full-start-new__poster, .full-start__poster');
+    if (poster && !hiddenByAncestor(poster)) {
+      r = poster.getBoundingClientRect();
+      if (visible$1(r, 60, 60) && r.top >= 60) res.cards.push({
+        el: poster,
+        view: poster,
+        rect: r,
+        focus: false,
+        title: root.querySelector('.full-start-new__title, .full-start__title'),
+        poster: true
+      });
+    }
+    var btns = root.querySelectorAll('.full-start__button.selector');
+    for (i = 0; i < btns.length && i < 12; i++) {
+      el = btns[i];
+      if (el.classList.contains('hide') || hiddenByAncestor(el)) continue;
+      r = el.getBoundingClientRect();
+      if (visible$1(r, 30, 20) && r.top > 70) res.buttons.push({
+        el: el,
+        rect: r,
+        focus: el.classList.contains('focus')
+      });
+    }
+    var titles = root.querySelectorAll('.full-start-new__title, .full-start__title');
+    for (i = 0; i < titles.length; i++) {
+      r = titles[i].getBoundingClientRect();
+      if (visible$1(r, 40, 16)) res.titles.push({
+        el: titles[i],
+        rect: r
+      });
+    }
+    cache$1 = res;
+    cacheAt = t;
+    return res;
+  }
+  function invalidate() {
+    cache$1 = null;
+  }
+
+  // Актуальный прямоугольник элемента (для «якоря» — питомец сидит на элементе и двигается вместе с ним)
+  function rectOf(el) {
+    if (!el || !el.getBoundingClientRect || !document.body.contains(el)) return null;
+    if (hiddenByAncestor(el)) return null;
+    var r = el.getBoundingClientRect();
+    if (!visible$1(r, 10, 8)) return null;
+    return r;
+  }
+  function floorY() {
+    return vh() - Math.max(6, Math.round(vh() * 0.012));
+  }
+
+  // Фокусированный элемент Lampa (класс .focus ставит контроллер навигации)
+  function focused() {
+    var root = activeRoot();
+    var el = root.querySelector('.selector.focus') || document.querySelector('.selector.focus');
+    if (!el) return null;
+    var r = el.getBoundingClientRect();
+    if (!visible$1(r, 10, 10)) return null;
+    return {
+      el: el,
+      rect: r
+    };
+  }
+
+  // Актор — питомец на экране: спрайт-лист, позиция, прыжки по дуге, «якорь» на элементе
+  // интерфейса (сидит на постере и едет вместе с прокруткой), обрезка «за постером»,
+  // и исполнитель сценариев поведения (последовательность шагов).
+
+  var GROUND_ROW = FH - 2;
+  function equipKey(p) {
+    var e = p.equipped || {};
+    return [e.skin, e.hat, e.glasses, e.clothes, e.accessory].join(',');
+  }
+  function Actor(world, pet) {
+    this.world = world;
+    this.pet = pet;
+    this.ps = world.ps;
+    this.x = 0;
+    this.y = 0;
+    this.facing = 1;
+    this.anim = 'idle';
+    this.frame = 0;
+    this.frameT = 0;
+    this.surface = 'floor';
+    this.anchor = null; // { el, dx, dy, kind }
+    this.jumpState = null;
+    this.script = null;
+    this.step = 0;
+    this.stepT = 0;
+    this.stepData = null;
+    this.clip = null;
+    this.rot = 0;
+    this.alpha = 1;
+    this.squash = 1;
+    this.hidden = false;
+    this.busy = false;
+    this.priority = 0;
+    this.dirty = true;
+    this.lastDraw = '';
+    this.lastStyle = '';
+    this.speed = 1;
+    var el = document.createElement('div');
+    el.className = 'lpet-actor';
+    var inner = document.createElement('div');
+    inner.className = 'lpet-actor__inner';
+    var canvas = document.createElement('canvas');
+    canvas.className = 'lpet-actor__canvas';
+    inner.appendChild(canvas);
+    el.appendChild(inner);
+    this.el = el;
+    this.inner = inner;
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.rebuild();
+  }
+  Actor.prototype.rebuild = function () {
+    var p = this.pet;
+    var key = p.stage + '|' + equipKey(p) + '|' + this.ps + '|' + p.coat + p.breed;
+    if (this.sheetKey === key) return;
+    this.sheetKey = key;
+    this.sheet = buildSheet(p, p.stage, this.ps);
+    this.canvas.width = this.sheet.fw;
+    this.canvas.height = this.sheet.fh;
+    this.canvas.style.width = this.sheet.fw + 'px';
+    this.canvas.style.height = this.sheet.fh + 'px';
+    this.inner.style.width = this.sheet.fw + 'px';
+    this.inner.style.height = this.sheet.fh + 'px';
+    this.lastDraw = '';
+    this.dirty = true;
+  };
+  Actor.prototype.setScale = function (ps) {
+    if (ps === this.ps) return;
+    this.ps = ps;
+    this.rebuild();
+  };
+  Actor.prototype.setAnim = function (name, keepFrame) {
+    if (!ANIMS[name]) name = 'idle';
+    if (this.anim === name) return;
+    this.anim = name;
+    if (!keepFrame) {
+      this.frame = 0;
+      this.frameT = 0;
+    }
+    this.dirty = true;
+  };
+
+  // Высота питомца над «полом» кадра в экранных пикселях (для эффектов над головой)
+  Actor.prototype.headY = function () {
+    var a = this.sheet.anchors[this.anim];
+    var an = a ? a[this.frame % a.length] : null;
+    var hy = an ? an.headTop[1] : FH * 0.4;
+    return this.y - (GROUND_ROW - hy + 2) * this.ps;
+  };
+  Actor.prototype.headX = function () {
+    var a = this.sheet.anchors[this.anim];
+    var an = a ? a[this.frame % a.length] : null;
+    var hx = an ? an.headTop[0] : 30;
+    return this.x + (hx - 23) * this.ps * this.facing;
+  };
+  Actor.prototype.width = function () {
+    return 22 * this.ps;
+  };
+
+  // ---------- Сценарии ----------
+
+  Actor.prototype.run = function (steps, priority) {
+    this.script = steps || null;
+    this.step = 0;
+    this.stepT = 0;
+    this.stepData = null;
+    this.priority = priority || 0;
+    this.busy = !!steps;
+    this.clip = null;
+    this.rot = 0;
+  };
+  Actor.prototype.stop = function () {
+    this.run(null, 0);
+  };
+  Actor.prototype.idle = function () {
+    return !this.script;
+  };
+  Actor.prototype.nextStep = function () {
+    this.step++;
+    this.stepT = 0;
+    this.stepData = null;
+    if (!this.script || this.step >= this.script.length) {
+      var done = this.script && this.script.onDone;
+      this.script = null;
+      this.busy = false;
+      this.priority = 0;
+      if (done) done();
+    }
+  };
+  Actor.prototype.runStep = function (dt) {
+    var s = this.script[this.step];
+    if (!s) return this.nextStep();
+    this.stepT += dt;
+    if (s.call) {
+      try {
+        s.call(this);
+      } catch (e) {}
+      return this.nextStep();
+    }
+    if (s.face != null) {
+      this.facing = s.face === 'center' ? this.x < viewport().w / 2 ? 1 : -1 : typeof s.face === 'function' ? s.face(this) : s.face;
+      this.dirty = true;
+      return this.nextStep();
+    }
+    if (s.wait != null) {
+      if (s.anim) this.setAnim(s.anim);
+      if (this.stepT >= s.wait) this.nextStep();
+      return;
+    }
+    if (s.anim && s.dur != null) {
+      this.setAnim(s.anim);
+      if (s.tick) s.tick(this, this.stepT);
+      if (this.stepT >= s.dur) this.nextStep();
+      return;
+    }
+    if (s.until) {
+      if (s.anim) this.setAnim(s.anim);
+      if (s.until(this) || this.stepT > (s.max || 15000)) this.nextStep();
+      return;
+    }
+    if (s.walk != null) {
+      var tx = typeof s.walk === 'function' ? s.walk(this) : s.walk;
+      if (tx == null) return this.nextStep();
+      var range = this.surfaceRange();
+      tx = clamp(tx, range[0], range[1]);
+      var dir = tx > this.x ? 1 : -1;
+      var v = (s.speed || (s.anim === 'run' ? 260 : 95)) * (this.ps / 4) * this.speed;
+      this.facing = dir;
+      this.setAnim(s.anim || 'walk', true);
+      var nx = this.x + dir * v * (dt / 1000);
+      if (dir > 0 && nx >= tx || dir < 0 && nx <= tx || this.stepT > 12000) {
+        this.x = tx;
+        this.syncAnchorOffset();
+        return this.nextStep();
+      }
+      this.x = nx;
+      this.syncAnchorOffset();
+      this.dirty = true;
+      return;
+    }
+    if (s.jump) {
+      if (!this.stepData) {
+        var target = typeof s.jump === 'function' ? s.jump(this) : s.jump;
+        if (!target) return this.nextStep();
+        this.anchor = null;
+        var dx = target.x - this.x;
+        var dist = Math.sqrt(dx * dx + (target.y - this.y) * (target.y - this.y));
+        this.stepData = {
+          x0: this.x,
+          y0: this.y,
+          tx: target.x,
+          ty: target.y,
+          dur: s.dur || clamp(320 + dist * 0.9, 380, 1100),
+          h: s.h != null ? s.h : Math.max(30 * (this.ps / 4), Math.min(160, dist * 0.35)) + Math.max(0, this.y - target.y) * 0.25,
+          target: target,
+          flip: !!s.flip
+        };
+        if (Math.abs(dx) > 2) this.facing = dx > 0 ? 1 : -1;
+        this.surface = 'air';
+        this.world.sound('jump', this);
+      }
+      var d = this.stepData;
+      var t = clamp(this.stepT / d.dur, 0, 1);
+      // цель могла уехать (прокрутка) — пересчитываем по якорю цели
+      if (d.target.el) {
+        var r = rectOf(d.target.el);
+        if (r) {
+          d.tx = d.target.relX != null ? r.left + d.target.relX : clamp(d.target.x, r.left + 6, r.right - 6);
+          d.ty = r.top + (d.target.dy || 0);
         }
-    
-        function spawnPosterScratchMarks(cardRect) {
-            if (!stageEl || !cardRect) return;
-            var fx = document.createElement('div');
-            fx.className = 'lp-scratch-fx';
-            fx.innerHTML = lpBuildScratchMarksSVG();
-            fx.style.left = Math.max(12, Math.round(cardRect.right - 84)) + 'px';
-            fx.style.top = Math.max(60, Math.round(cardRect.bottom - 90)) + 'px';
-            stageEl.appendChild(fx);
-            setTimeout(function () { if (fx.parentNode) fx.parentNode.removeChild(fx); }, 4250);
+      }
+      this.x = lerp(d.x0, d.tx, t);
+      this.y = lerp(d.y0, d.ty, t) - d.h * 4 * t * (1 - t);
+      this.setAnim(t < 0.85 ? 'jump' : 'land', true);
+      this.rot = d.flip ? t * 360 * this.facing : 0;
+      this.dirty = true;
+      if (t >= 1) {
+        this.rot = 0;
+        this.x = d.tx;
+        this.y = d.ty;
+        var tg = d.target;
+        if (tg.el) {
+          this.anchor = {
+            el: tg.el,
+            kind: tg.kind || 'card',
+            dx: this.x - (rectOf(tg.el) || {
+              left: this.x
+            }).left,
+            dy: tg.dy || 0
+          };
+          this.surface = tg.kind || 'card';
+        } else {
+          this.anchor = null;
+          this.surface = 'floor';
         }
-    
-        function removeProps() {
-            if (butterflyEl && butterflyEl.parentNode) butterflyEl.parentNode.removeChild(butterflyEl);
-            if (laserEl && laserEl.parentNode) laserEl.parentNode.removeChild(laserEl);
-            butterflyEl = null;
-            laserEl = null;
+        this.world.sound('land', this);
+        this.nextStep();
+      }
+      return;
+    }
+    if (s.fall) {
+      // падение на пол (якорь пропал)
+      if (!this.stepData) this.stepData = {
+        y0: this.y,
+        v: 0
+      };
+      this.anchor = null;
+      this.stepData.v += 2400 * (dt / 1000) * (this.ps / 4);
+      this.y += this.stepData.v * (dt / 1000);
+      this.setAnim('jump', true);
+      var fy = floorY();
+      if (this.y >= fy) {
+        this.y = fy;
+        this.surface = 'floor';
+        this.nextStep();
+      }
+      this.dirty = true;
+      return;
+    }
+    this.nextStep();
+  };
+
+  // Допустимый диапазон X на текущей поверхности
+  Actor.prototype.surfaceRange = function () {
+    var vw = viewport().w;
+    var m = 12 * this.ps;
+    if (this.anchor) {
+      var r = rectOf(this.anchor.el);
+      if (r) return [r.left + 4 * this.ps, r.right - 4 * this.ps];
+    }
+    return [m, vw - m];
+  };
+  Actor.prototype.syncAnchorOffset = function () {
+    if (!this.anchor) return;
+    var r = rectOf(this.anchor.el);
+    if (r) this.anchor.dx = this.x - r.left;
+  };
+
+  // ---------- Кадр ----------
+
+  Actor.prototype.update = function (dt) {
+    // Якорь: питомец едет вместе с элементом
+    if (this.anchor && !(this.script && this.script[this.step] && this.script[this.step].jump)) {
+      var r = rectOf(this.anchor.el);
+      if (!r) {
+        // элемент исчез/уехал — питомец спрыгивает
+        this.anchor = null;
+        this.run([{
+          fall: true
+        }, {
+          anim: 'land',
+          dur: 200
+        }, {
+          anim: 'scared',
+          dur: 500
+        }], 3);
+      } else {
+        this.x = r.left + this.anchor.dx;
+        this.y = r.top + this.anchor.dy;
+        this.dirty = true;
+      }
+    }
+    if (this.script) this.runStep(dt);
+
+    // Анимация
+    var a = ANIMS[this.anim];
+    if (a) {
+      this.frameT += dt;
+      var fdur = 1000 / (a.fps || 4);
+      if (this.frameT >= fdur) {
+        this.frameT = this.frameT % fdur;
+        this.frame = (this.frame + 1) % a.frames.length;
+        this.dirty = true;
+      }
+    }
+  };
+  Actor.prototype.render = function () {
+    if (!this.dirty) return;
+    this.dirty = false;
+    var fr = this.sheet.frames[this.anim] || this.sheet.frames.idle;
+    var f = fr[this.frame % fr.length];
+    var key = this.anim + ':' + this.frame % fr.length;
+    if (key !== this.lastDraw) {
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      this.ctx.drawImage(this.sheet.canvas, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
+      this.lastDraw = key;
+    }
+    var ps = this.ps;
+    var left = Math.round(this.x - 23 * ps);
+    var top = Math.round(this.y - (GROUND_ROW + 1) * ps);
+    var tr = 'translate3d(' + left + 'px,' + top + 'px,0)';
+    var itr = 'scaleX(' + this.facing + ')' + (this.rot ? ' rotate(' + Math.round(this.rot) + 'deg)' : '') + (this.squash !== 1 ? ' scale(' + this.squash + ')' : '');
+    var clip = '';
+    if (this.clip) {
+      // Видна только часть спрайта (питомец «за постером»): clip в координатах актора
+      var cx = Math.round(this.clip.x - left);
+      if (this.clip.side === 'left') clip = 'inset(0px 0px 0px ' + Math.max(0, cx) + 'px)';else clip = 'inset(0px ' + Math.max(0, FW * ps - cx) + 'px 0px 0px)';
+    }
+    var style = tr + '|' + itr + '|' + clip + '|' + this.alpha + '|' + this.hidden;
+    if (style === this.lastStyle) return;
+    this.lastStyle = style;
+    this.el.style.transform = tr;
+    this.el.style.webkitTransform = tr;
+    this.inner.style.transform = itr;
+    this.inner.style.webkitTransform = itr;
+    this.el.style.clipPath = clip;
+    this.el.style.webkitClipPath = clip;
+    this.el.style.opacity = this.alpha;
+    this.el.style.display = this.hidden ? 'none' : '';
+  };
+  Actor.prototype.destroy = function () {
+    if (this.el.parentNode) this.el.parentNode.removeChild(this.el);
+  };
+
+  // Пиксельные иконки: эффекты (сердечки, Zzz, ноты...), игрушки, угощения, находки, капсула.
+  // Рисуются из строк в canvas и кешируются как dataURL (используются и в мире, и в меню).
+
+  var P = {
+    k: '#1d1a26',
+    w: '#ffffff',
+    r: '#ff4f6d',
+    R: '#ff9fb2',
+    p: '#ff6fae',
+    y: '#ffd23d',
+    Y: '#fff1a6',
+    o: '#ff8c1a',
+    b: '#4f9bff',
+    B: '#a8d3ff',
+    g: '#4caf50',
+    G: '#9be37a',
+    s: '#9aa3b5',
+    S: '#d5dbe6',
+    n: '#9a5d2e',
+    N: '#c98a52',
+    c: '#3bd5ff',
+    v: '#9b6bff',
+    V: '#c9b0ff',
+    l: '#f4e9d8',
+    d: '#6b3d1c',
+    m: '#7a2436',
+    e: '#e8e2f5',
+    t: '#2f2b3a'
+  };
+  var ICONS = {
+    heart: ['.rr.rr.', 'rRrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'],
+    note: ['...kk', '..kkk', '..k..', '..k..', 'kkk..', 'kkk..'],
+    zzz: ['bbbb', '..b.', '.b..', 'bbbb'],
+    star: ['...y...', '...y...', '.yyYyy.', '..yyy..', '.yy.yy.', 'y.....y'],
+    sparkle: ['..w..', '..w..', 'wwYww', '..w..', '..w..'],
+    sweat: ['.b.', 'bBb', 'bbb', '.b.'],
+    tear: ['.c', 'cc', 'cc'],
+    exclaim: ['rr', 'rr', 'rr', 'rr', '..', 'rr'],
+    question: ['.yyy.', 'y...y', '...y.', '..y..', '.....', '..y..'],
+    anger: ['r.r', '.r.', 'r.r'],
+    scratch: ['w......', '.w...w.', '..w...w', 'w..w...', '.w..w..', '..w..w.', '...w..w', '....w..'],
+    flash: ['..y..', '.yYy.', 'yYwYy', '.yYy.', '..y..'],
+    pellet: ['oo', 'oo'],
+    beam: ['gggggggg', 'GGGGGGGG'],
+    portal: ['..vvvv..', '.vVVVVv.', 'vV....Vv', 'vV....Vv', 'vV....Vv', 'vV....Vv', '.vVVVVv.', '..vvvv..'],
+    flame: ['.o.', 'oyo', 'oYo', '.y.'],
+    cloud: ['..ss..', '.sSSs.', 'sSSSSs', '.b.b.b', 'b.b.b.'],
+    bowl: ['.nNnNn.', 'sSsSsSs', 'ssssss', '.ssss.'],
+    dust: ['.s.', 'sSs', '.s.'],
+    // Игрушки
+    toy_ball: ['.rrr.', 'rRrrr', 'rrrrr', 'rrrrr', '.rrr.'],
+    toy_yarn: ['.ppp.', 'pRpRp', 'ppRpp', 'pRpRp', '.ppp.', '....p'],
+    toy_bone: ['ll...ll', 'lllllll', 'll...ll'],
+    toy_mouse: ['..s....', '.sss...', 'ssssssr', '.k.k...'],
+    toy_frisbee: ['.bbbb.', 'bBBBBb', '.bbbb.'],
+    toy_feather: ['....v', '...vV', '..vV.', '.vV..', 'n....'],
+    toy_duck: ['.yy..', 'yykyo', '.yyy.', 'yyyyy', '.yyy.'],
+    toy_laser: ['.r.', 'rRr', '.r.'],
+    toy_robot: ['.k.k.', 'sssss', 'scsss', 'sssss', '.k.k.'],
+    toy_golden_ball: ['.yyy.', 'yYyyy', 'yyYyy', 'yyyyy', '.yyy.'],
+    // Угощения
+    tr_kibble: ['.nN.', 'nNnN', '.nn.'],
+    tr_fish: ['....b.', '.bbbbb', 'bkbBbb', '.bbbbb', '....b.'],
+    tr_bone: ['ll...ll', 'lllllll', 'll...ll'],
+    tr_milk: ['.ww.', '.bb.', 'wwww', 'wBww', 'wwww'],
+    tr_cookie: ['.NNN.', 'NdNdN', 'NNNdN', 'NdNNN', '.NNN.'],
+    tr_sushi: ['.www.', 'wrrrw', 'wwwww', 'kkkkk'],
+    tr_steak: ['.rrr.', 'rRrlr', 'rrrrr', '.rrr.'],
+    tr_cake: ['..r..', '.ppp.', 'wwwww', 'ppppp', 'nnnnn'],
+    tr_golden_fish: ['....y.', '.yyyyy', 'ykyYyy', '.yyyyy', '....y.'],
+    // Находки
+    trinket_sock: ['.ww', '.rr', '.ww', 'rrw', 'ww.'],
+    trinket_leaf: ['..gG', '.gGg', 'gGg.', 'n...'],
+    trinket_coin: ['.yy.', 'yYyy', 'yyYy', '.yy.'],
+    trinket_button: ['.bbb.', 'bkbkb', 'bbbbb', 'bkbkb', '.bbb.'],
+    trinket_popcorn: ['.YwY.', 'wYwYw', 'rwrwr', 'rwrwr', 'rwrwr'],
+    trinket_remote: ['.kk.', 'krbk', 'kwwk', 'kwwk', 'kkkk'],
+    trinket_ticket: ['yyyyyy', 'y.yy.y', 'yyyyyy'],
+    trinket_star: ['..Y..', '.YYY.', 'YYYYY', '.Y.Y.'],
+    capsule: ['.vvv.', 'vVwVv', 'vvvvv', 'eeeee', 'eweee', '.eee.'],
+    gift: ['.r.r.', '..r..', 'pprpp', 'pprpp', 'pprpp'],
+    paw: ['.k.k.', 'k...k', '.kkk.', 'kkkkk', '.kkk.'],
+    trophy: ['y...y', 'yyyyy', '.yYy.', '..y..', '.yyy.'],
+    lock: ['.sss.', 's...s', 'yyyyy', 'yykyy', 'yyyyy']
+  };
+  var cache = {};
+  function iconCanvas(id, scale) {
+    var rows = ICONS[id] || ICONS.star;
+    var h = rows.length;
+    var w = 0;
+    for (var i = 0; i < h; i++) if (rows[i].length > w) w = rows[i].length;
+    // +1 пиксель контура со всех сторон
+    var W = w + 2;
+    var H = h + 2;
+    var c = document.createElement('canvas');
+    c.width = W * scale;
+    c.height = H * scale;
+    var ctx = c.getContext('2d');
+    var grid = [];
+    for (var y = 0; y < H; y++) {
+      grid.push([]);
+      for (var x = 0; x < W; x++) {
+        var ch = y > 0 && y <= h && x > 0 ? rows[y - 1].charAt(x - 1) : '';
+        grid[y].push(ch && ch !== '.' && P[ch] ? P[ch] : null);
+      }
+    }
+    // контур
+    var outline = id === 'scratch' || id === 'beam' ? null : 'rgba(20,16,30,0.85)';
+    for (y = 0; y < H; y++) {
+      for (x = 0; x < W; x++) {
+        var col = grid[y][x];
+        if (!col && outline) {
+          var near = x > 0 && grid[y][x - 1] || x < W - 1 && grid[y][x + 1] || y > 0 && grid[y - 1][x] || y < H - 1 && grid[y + 1][x];
+          if (near) {
+            ctx.fillStyle = outline;
+            ctx.fillRect(x * scale, y * scale, scale, scale);
+          }
+          continue;
         }
-    
-        function spawnButterflyNear(tx, ty) {
-            if (!stageEl || progression.getSettings().lowPower) return;
-            removeProps();
-            butterflyEl = document.createElement('div');
-            butterflyEl.className = 'lp-butterfly';
-            butterflyEl.innerHTML = lpBuildButterflySVG();
-            butterflyEl.style.left = Math.round(tx) + 'px';
-            butterflyEl.style.top = Math.max(64, Math.round(ty - 24)) + 'px';
-            stageEl.appendChild(butterflyEl);
-            setTimeout(removeProps, 4200);
+        if (!col) continue;
+        ctx.fillStyle = col;
+        ctx.fillRect(x * scale, y * scale, scale, scale);
+      }
+    }
+    return c;
+  }
+  function iconURL(id, scale) {
+    var key = id + '@' + scale;
+    if (cache[key]) return cache[key];
+    try {
+      cache[key] = iconCanvas(id, scale).toDataURL();
+    } catch (e) {
+      cache[key] = '';
+    }
+    return cache[key];
+  }
+  function iconSize(id) {
+    var rows = ICONS[id] || ICONS.star;
+    var w = 0;
+    for (var i = 0; i < rows.length; i++) if (rows[i].length > w) w = rows[i].length;
+    return [w + 2, rows.length + 2];
+  }
+  function iconHTML(id, scale, cls) {
+    var s = iconSize(id);
+    return '<img class="' + (cls || 'lpet-icon') + '" src="' + iconURL(id, scale) + '" width="' + s[0] * scale + '" height="' + s[1] * scale + '" alt="" />';
+  }
+
+  // Эффекты мира: частицы (сердечки, ноты, Zzz, звёзды, пот...), снаряды, порталы, следы когтей,
+  // облачка-реплики. Движение — CSS-анимации (дёшево для ТВ), DOM-узлы удаляются по таймеру.
+
+  var root = null;
+  var scale = 3;
+  var live = 0;
+  var MAX = 36;
+  function init$1(container) {
+    root = container;
+  }
+  function setScale(s) {
+    scale = s;
+  }
+  function node(id, x, y, cls, life, extra) {
+    if (!root || live >= MAX) return null;
+    var sz = iconSize(id);
+    var s = extra && extra.scale ? extra.scale : Math.max(2, scale - 1);
+    var el = document.createElement('img');
+    el.className = 'lpet-fx ' + (cls || '');
+    el.src = iconURL(id, s);
+    el.width = sz[0] * s;
+    el.height = sz[1] * s;
+    el.style.left = Math.round(x - sz[0] * s / 2) + 'px';
+    el.style.top = Math.round(y - sz[1] * s / 2) + 'px';
+    if (extra && extra.style) for (var k in extra.style) el.style[k] = extra.style[k];
+    root.appendChild(el);
+    live++;
+    setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+      live--;
+    }, life || 1600);
+    return el;
+  }
+
+  // Всплывающая частица (heart, note, zzz, star, sparkle, sweat, exclaim, question, anger...)
+  function pop(id, x, y, opts) {
+    opts = opts || {};
+    var el = node(id, x + (opts.spread ? rand(-opts.spread, opts.spread) : 0), y, 'lpet-fx--' + (opts.motion || 'float'), opts.life || 1600, opts);
+    if (el && opts.delay) el.style.animationDelay = opts.delay + 'ms';
+    return el;
+  }
+  function burst(id, x, y, n, opts) {
+    for (var i = 0; i < n; i++) pop(id, x, y, {
+      spread: opts && opts.spread || 24,
+      motion: opts && opts.motion || 'float',
+      delay: i * 120,
+      life: (opts && opts.life || 1600) + i * 120
+    });
+  }
+
+  // Объект, летящий из точки A в точку B (пули, лазер, мяч)
+  function projectile(id, x0, y0, x1, y1, ms, opts) {
+    var el = node(id, x0, y0, 'lpet-fx--fly', ms + 50, opts);
+    if (!el) return null;
+    el.style.transition = 'transform ' + ms + 'ms ' + ('linear');
+    var dx = Math.round(x1 - x0);
+    var dy = Math.round(y1 - y0);
+    // запуск перехода в следующем кадре
+    setTimeout(function () {
+      el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    }, 20);
+    return el;
+  }
+
+  // Статичный предмет на время (миска, игрушка, портал)
+  function prop(id, x, y, ms, cls, opts) {
+    return node(id, x, y, 'lpet-fx--prop ' + (cls || ''), ms, opts);
+  }
+  function moveProp(el, x, y, ms) {
+    if (!el) return;
+    el.style.transition = 'left ' + ms + 'ms ease-out, top ' + ms + 'ms ease-out';
+    el.style.left = Math.round(x - el.width / 2) + 'px';
+    el.style.top = Math.round(y - el.height / 2) + 'px';
+  }
+  function removeEl(el) {
+    // счётчик live уменьшит таймер, созданный в node()
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  // Следы когтей прямо на постере: добавляются внутрь карточки, поэтому скроллятся вместе с ней.
+  // pointer-events: none — на навигацию не влияют. Исчезают через ~25 секунд.
+  function scratchMarks(cardView) {
+    if (!cardView || !cardView.appendChild) return;
+    var old = cardView.querySelector ? cardView.querySelector('.lpet-scratch') : null;
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var el = document.createElement('img');
+    var s = Math.max(2, scale);
+    el.className = 'lpet-scratch';
+    el.src = iconURL('scratch', s);
+    el.style.left = Math.round(rand(10, 55)) + '%';
+    el.style.top = Math.round(rand(15, 55)) + '%';
+    cardView.appendChild(el);
+    setTimeout(function () {
+      el.className += ' lpet-scratch--fade';
+    }, 22000);
+    setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, 25000);
+  }
+
+  // Реплика-облачко над питомцем (иконка внутри)
+  function bubble(id, x, y, ms) {
+    if (!root) return null;
+    var b = document.createElement('div');
+    b.className = 'lpet-bubble';
+    var s = Math.max(2, scale - 1);
+    var sz = iconSize(id);
+    b.innerHTML = '<img src="' + iconURL(id, s) + '" width="' + sz[0] * s + '" height="' + sz[1] * s + '" />';
+    b.style.left = Math.round(x) + 'px';
+    b.style.top = Math.round(y) + 'px';
+    root.appendChild(b);
+    setTimeout(function () {
+      if (b.parentNode) b.parentNode.removeChild(b);
+    }, ms || 2200);
+    return b;
+  }
+
+  // Короткая подпись над питомцем (имя предмета, «+45 🍖» и т.п.)
+  function label(text, x, y, ms, cls) {
+    if (!root) return null;
+    var b = document.createElement('div');
+    b.className = 'lpet-label ' + (cls || '');
+    b.textContent = text;
+    b.style.left = Math.round(x) + 'px';
+    b.style.top = Math.round(y) + 'px';
+    root.appendChild(b);
+    setTimeout(function () {
+      if (b.parentNode) b.parentNode.removeChild(b);
+    }, ms || 2600);
+    return b;
+  }
+
+  // Кратковременный CSS-класс на элементе интерфейса (дрожание названия, «толчок» карточки, вспышка попадания)
+  function poke(el, cls, ms) {
+    if (!el || !el.classList) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+    setTimeout(function () {
+      el.classList.remove(cls);
+    }, ms || 900);
+  }
+  function clearAll() {
+    if (!root) return;
+    var list = root.querySelectorAll('.lpet-fx, .lpet-bubble, .lpet-label');
+    for (var i = 0; i < list.length; i++) if (list[i].parentNode) list[i].parentNode.removeChild(list[i]);
+    live = 0;
+  }
+
+  // Библиотека поведений. Каждое поведение:
+  //   weight(c) — желание выполнить его сейчас (0 — невозможно), c — контекст (эмоции, черты, жанр, настройки)
+  //   build(a, c) — сценарий (массив шагов для Actor.run) или null
+  // Новые поведения можно добавить через registerBehavior() (в т.ч. из других плагинов).
+
+  var BEHAVIORS = {};
+  function registerBehavior(id, def) {
+    def.id = id;
+    BEHAVIORS[id] = def;
+  }
+
+  // ---------- Помощники ----------
+
+  function vw() {
+    return viewport().w;
+  }
+  function floorTarget(x) {
+    return {
+      x: x,
+      y: floorY()
+    };
+  }
+
+  // Спуститься на пол (если сидим на элементе)
+  function descend(a, x) {
+    if (!a.anchor && a.surface !== 'air') return [];
+    var tx = x != null ? x : clamp(a.x + rand(-80, 80), 40, vw() - 40);
+    return [{
+      anim: 'crouch',
+      dur: 160
+    }, {
+      jump: function jump() {
+        return floorTarget(tx);
+      }
+    }];
+  }
+
+  // Дойти по полу до X
+  function goFloor(a, x, run) {
+    var s = descend(a, null);
+    s.push({
+      walk: x,
+      anim: run ? 'run' : 'walk'
+    });
+    return s;
+  }
+
+  // Цель-якорь на элементе: точка на верхней кромке (dy=0) или ниже (dy>0)
+  function onEl(el, rect, frac, dy, kind) {
+    var relX = rect.width * frac;
+    return {
+      x: rect.left + relX,
+      y: rect.top + (dy || 0),
+      el: el,
+      relX: relX,
+      dy: dy || 0,
+      kind: kind || 'card'
+    };
+  }
+
+  // Подойти к элементу и запрыгнуть на него
+  function climbOnto(a, el, rect, frac, kind, dy) {
+    var t = onEl(el, rect, frac, dy, kind);
+    var s = [];
+    if (a.anchor && a.anchor.el === el) return s;
+    // с пола подходим ближе, с другого постера прыгаем сразу
+    if (!a.anchor) s.push({
+      walk: clamp(t.x + (a.x < t.x ? -60 : 60) * (a.ps / 4), 30, vw() - 30)
+    });
+    s.push({
+      anim: 'crouch',
+      dur: 220
+    });
+    s.push({
+      jump: t
+    });
+    return s;
+  }
+  function pickCard(c, filter) {
+    var list = [];
+    for (var i = 0; i < c.scan.cards.length; i++) {
+      var cd = c.scan.cards[i];
+      if (cd.focus && !c.allowFocused) continue; // не мешаем выбранной карточке
+      if (filter && !filter(cd)) continue;
+      list.push(cd);
+    }
+    return pick(list);
+  }
+  function above(a) {
+    return a.headY() - 6 * a.ps;
+  }
+  function sayStep(id, ms) {
+    return {
+      call: function call(a) {
+        bubble(id, a.headX(), above(a) - 10, ms || 2000);
+      }
+    };
+  }
+  function soundStep(name) {
+    return {
+      call: function call(a) {
+        a.world.sound(name, a);
+      }
+    };
+  }
+  var M = function M(c) {
+    return c.mischief;
+  };
+
+  // ---------- Базовые ----------
+
+  registerBehavior('idle_sit', {
+    weight: function weight(c) {
+      return 6 + c.traits.lazy * 6;
+    },
+    build: function build(a) {
+      return [{
+        anim: 'sit',
+        dur: randInt(3000, 8000)
+      }];
+    }
+  });
+  registerBehavior('wander', {
+    weight: function weight(c) {
+      return c.settings.allowRoam ? 9 + c.e.curiosity * 0.05 + c.energy * 0.04 : 0;
+    },
+    build: function build(a) {
+      var r = a.surfaceRange();
+      var x = rand(r[0], r[1]);
+      var s = [{
+        walk: x
+      }];
+      if (chance(0.5)) s.push({
+        anim: 'idle',
+        dur: randInt(800, 2500)
+      });
+      if (chance(0.3)) s.push({
+        anim: 'sniff',
+        dur: 1200
+      });
+      return s;
+    }
+  });
+  registerBehavior('zoomies', {
+    weight: function weight(c) {
+      return c.settings.allowRoam ? c.e.playful > 55 && c.energy > 40 ? 4 + c.e.playful * 0.06 : 0 : 0;
+    },
+    build: function build(a) {
+      var w = vw();
+      var s = descend(a);
+      for (var i = 0; i < 3; i++) s.push({
+        walk: rand(w * 0.1, w * 0.9),
+        anim: 'run'
+      });
+      s.push({
+        anim: 'happy',
+        dur: 900
+      });
+      return s;
+    }
+  });
+  registerBehavior('nap', {
+    weight: function weight(c) {
+      return c.sleepy > 55 ? (c.sleepy - 40) * 0.35 : 0;
+    },
+    build: function build(a, c) {
+      // любимое место — постер, иначе пол
+      var s = [];
+      if (c.settings.allowClimb && chance(0.6)) {
+        var cd = pickCard(c);
+        if (cd) s = s.concat(climbOnto(a, cd.view, cd.rect, rand(0.3, 0.7)));
+      }
+      s.push({
+        anim: 'yawn',
+        dur: 1300
+      });
+      s.push({
+        anim: 'sleep',
+        dur: randInt(15000, 40000),
+        tick: zzzTick
+      });
+      s.push({
+        anim: 'sit',
+        dur: 1200
+      });
+      return s;
+    }
+  });
+  function zzzTick(a, t) {
+    if (!a._zt || t - a._zt > 1800 || t < a._zt) {
+      a._zt = t;
+      pop('zzz', a.headX() + 8 * a.facing, above(a) + 6, {
+        motion: 'zzz',
+        life: 2200
+      });
+    }
+  }
+  registerBehavior('look_focus', {
+    // Любопытство: подходит к выбранному пользователем элементу и смотрит на него
+    weight: function weight(c) {
+      return c.focus ? 3 + c.e.curiosity * 0.08 : 0;
+    },
+    build: function build(a, c) {
+      var f = c.focus;
+      if (!f) return null;
+      var tx = f.rect.left + f.rect.width / 2;
+      var s = goFloor(a, clamp(tx + (a.x < tx ? -40 : 40), 30, vw() - 30));
+      s.push({
+        face: function face(b) {
+          return tx > b.x ? 1 : -1;
         }
-    
-        /* Original Feature: Interactive Red Laser Dot Hunt! */
-        function chaseLaserDot() {
-            if (!stageEl || progression.getSettings().lowPower) return false;
-            removeProps();
-            var b = getSafeBounds();
-            var lx1 = b.minX + 40 + Math.random() * Math.max(60, b.maxX - b.minX - 80);
-            var ly1 = b.maxY - Math.random() * 50;
-    
-            laserEl = document.createElement('div');
-            laserEl.className = 'lp-laser-dot';
-            laserEl.style.left = Math.round(lx1 + 28) + 'px';
-            laserEl.style.top = Math.round(ly1 + b.boxH - 18) + 'px';
-            stageEl.appendChild(laserEl);
-    
-            showBubble('Красная точка! Поймаю!', 2200);
-            moveTo(lx1, ly1, 'running', function () {
-                /* Laser jumps to a second spot! */
-                var lx2 = (lx1 < b.viewportW * 0.5) ? (b.maxX - 48) : (b.minX + 48);
-                if (laserEl) {
-                    laserEl.style.left = Math.round(lx2 + 28) + 'px';
-                    laserEl.style.top = Math.round(b.maxY + b.boxH - 18) + 'px';
-                }
-                moveTo(lx2, b.maxY, 'running', function () {
-                    removeProps();
-                    transition('jumping', 1700, { pose: 'stand', bubble: 'Убежала точка! Мяу!' });
-                });
+      });
+      s.push({
+        anim: 'peek',
+        dur: 1800
+      });
+      if (chance(0.4)) s.push(sayStep('question', 1600));
+      return s;
+    }
+  });
+
+  // ---------- Постеры и элементы интерфейса ----------
+
+  registerBehavior('climb_card', {
+    weight: function weight(c) {
+      return c.settings.allowClimb && c.scan.cards.length ? 6 + c.e.curiosity * 0.05 : 0;
+    },
+    build: function build(a, c) {
+      var cd = pickCard(c);
+      if (!cd) return null;
+      var s = climbOnto(a, cd.view, cd.rect, rand(0.25, 0.75));
+      s.push({
+        anim: pick(['sit', 'idle', 'lie']),
+        dur: randInt(3000, 9000)
+      });
+      if (chance(0.4)) s.push({
+        walk: function walk(b) {
+          var r = b.surfaceRange();
+          return rand(r[0], r[1]);
+        }
+      });
+      s.push({
+        anim: 'sit',
+        dur: randInt(1500, 4000)
+      });
+      return s;
+    }
+  });
+  registerBehavior('scratch_card', {
+    weight: function weight(c) {
+      return c.settings.allowScratch && c.scan.cards.length ? (c.species === 'cat' ? 3 : 1) * M(c) * (1 + c.traits.mischief) + c.e.anger * 0.05 : 0;
+    },
+    build: function build(a, c) {
+      var cd = pickCard(c, function (x) {
+        return !x.poster || chance(0.5);
+      });
+      if (!cd) return null;
+      var left = chance(0.5);
+      var r = cd.rect;
+      // повиснуть сбоку постера, встав на задние лапы
+      var t = onEl(cd.view, r, left ? 0.02 : 0.98, r.height * 0.8, 'cling');
+      t.relX = left ? -6 * a.ps : r.width + 6 * a.ps;
+      t.x = r.left + t.relX;
+      var s = descend(a);
+      s.push({
+        walk: clamp(t.x + (left ? -50 : 50), 30, vw() - 30)
+      });
+      s.push({
+        jump: t
+      });
+      s.push({
+        face: left ? 1 : -1
+      });
+      s.push(soundStep('scratch'));
+      s.push({
+        anim: 'scratch',
+        dur: 1800,
+        tick: function tick(b, tt) {
+          if (!b._st || tt - b._st > 600 || tt < b._st) {
+            b._st = tt;
+            pop('dust', b.x + (left ? 14 : -14) * b.ps, b.headY() + 6 * b.ps, {
+              motion: 'drop',
+              life: 700
             });
-            return true;
+          }
         }
-    
-        function clearStateClasses() {
-            if (!petEl) return;
-            for (var i = 0; i < LP_FSM_STATES.length; i++) petEl.classList.remove('lp-state-' + LP_FSM_STATES[i]);
-            petEl.classList.remove('lp-sub-groom', 'lp-sub-scratch', 'lp-sub-wave', 'lp-sub-chase_tail', 'lp-hiding');
+      });
+      s.push({
+        call: function call() {
+          scratchMarks(cd.view);
         }
-    
-        function transition(nextState, durationMs, opts) {
-            if (!petEl) return;
-            var o = opts || {};
-            clearStateClasses();
-            clearInterval(fxTimer);
-            fxTimer = null;
-    
-            currentState = nextState;
-            currentSub = o.sub || '';
-            petEl.classList.add('lp-state-' + currentState);
-            if (currentSub) petEl.classList.add('lp-sub-' + currentSub);
-            if (o.hiding) petEl.classList.add('lp-hiding');
-    
-            var targetPose = o.pose || (
-                currentState === 'sleeping' ? 'sleep' :
-                (currentState === 'sitting' || currentState === 'watching' ? 'sit' :
-                (currentState === 'playing' && currentSub === 'yarn' ? 'play' : 'stand'))
-            );
-            if (targetPose !== currentPose) renderCharacterSvg(targetPose);
-    
-            stateHistory.push(currentState + (currentSub ? ':' + currentSub : ''));
-            if (stateHistory.length > 5) stateHistory.shift();
-    
-            if (currentState === 'sleeping') {
-                spawnParticle(isNightTime() ? '✦' : 'z');
-                fxTimer = setInterval(function () { spawnParticle(Math.random() > 0.5 ? 'Z' : 'z'); }, 1300);
-            } else if (currentState === 'celebrating') {
-                spawnParticle('♥');
-                fxTimer = setInterval(function () {
-                    var syms = ['♥', '★', '🍿', '✦'];
-                    spawnParticle(syms[Math.floor(Math.random() * syms.length)]);
-                }, 720);
-            } else if (currentState === 'curious') {
-                spawnParticle('?');
-            } else if (currentState === 'scared') {
-                spawnParticle('!');
-            } else if (o.particle) {
-                spawnParticle(o.particle);
-            }
-    
-            if (o.bubble) showBubble(o.bubble, o.bubbleMs || 2900);
-            if (durationMs && durationMs > 0) scheduleNextDecision(durationMs, o.after);
+      });
+      s.push({
+        anim: 'happy',
+        dur: 800
+      });
+      s = s.concat([{
+        anim: 'crouch',
+        dur: 150
+      }, {
+        jump: function jump(b) {
+          return floorTarget(clamp(b.x + (left ? -50 : 50), 30, vw() - 30));
         }
-    
-        function scheduleNextDecision(delayMs, afterFn) {
-            clearTimeout(stateTimer);
-            var mult = progression.getSettings().lowPower ? 1.45 : 1.0;
-            stateTimer = setTimeout(function () {
-                if (!isVisible || isPaused) return;
-                if (typeof afterFn === 'function') afterFn();
-                else decideNextBehavior();
-            }, Math.round(delayMs * mult));
+      }]);
+      return s;
+    }
+  });
+  registerBehavior('hide_behind', {
+    weight: function weight(c) {
+      return c.scan.cards.length ? 2 + c.traits.mischief * 3 + c.e.fear * 0.1 + c.e.playful * 0.02 : 0;
+    },
+    build: function build(a, c) {
+      var cd = pickCard(c);
+      if (!cd) return null;
+      return hideSteps(a, cd, randInt(4000, 9000), false);
+    }
+  });
+  function hideSteps(a, cd, ms, scared) {
+    var r = cd.rect;
+    var left = chance(0.5);
+    // ноги у нижнего края постера, тело — «за» постером, видна только голова
+    var relX = left ? 7 * a.ps : r.width - 7 * a.ps;
+    var t = {
+      x: r.left + relX,
+      y: r.bottom - 2,
+      el: cd.view,
+      relX: relX,
+      dy: r.height - 2,
+      kind: 'hide'
+    };
+    var s = descend(a);
+    s.push({
+      walk: clamp(t.x + (left ? -70 : 70), 30, vw() - 30),
+      anim: scared ? 'run' : 'walk'
+    });
+    s.push({
+      jump: t,
+      h: 20
+    });
+    s.push({
+      face: left ? -1 : 1
+    });
+    s.push({
+      call: function call(b) {
+        var rr = rectOf(cd.view) || r;
+        b.clip = {
+          side: left ? 'right' : 'left',
+          x: left ? rr.left : rr.right,
+          el: cd.view
+        };
+      }
+    });
+    s.push({
+      anim: scared ? 'scared' : 'peek',
+      dur: ms,
+      tick: scared ? sweatTick : null
+    });
+    if (!scared && chance(0.6)) s.push(sayStep('exclaim', 1200));
+    s.push({
+      call: function call(b) {
+        b.clip = null;
+      }
+    });
+    s.push({
+      anim: 'crouch',
+      dur: 150
+    });
+    s.push({
+      jump: function jump(b) {
+        return floorTarget(clamp(b.x + (left ? -60 : 60), 30, vw() - 30));
+      }
+    });
+    if (!scared) s.push({
+      anim: 'happy',
+      dur: 900
+    });
+    return s;
+  }
+  function sweatTick(a, t) {
+    if (!a._sw || t - a._sw > 900 || t < a._sw) {
+      a._sw = t;
+      pop('sweat', a.headX() - 6 * a.facing, above(a) + 10, {
+        motion: 'drop',
+        life: 900
+      });
+    }
+  }
+  registerBehavior('peek_edge', {
+    // Выглядывает из-за края экрана
+    weight: function weight(c) {
+      return c.settings.allowRoam ? 1.5 + c.traits.mischief * 2 : 0;
+    },
+    build: function build(a) {
+      var left = a.x < vw() / 2;
+      var edge = left ? 0 : vw();
+      var s = goFloor(a, left ? 20 : vw() - 20, true);
+      s.push({
+        call: function call(b) {
+          b.x = left ? -8 * b.ps : vw() + 8 * b.ps;
+          b.facing = left ? 1 : -1;
+          b.clip = {
+            side: left ? 'left' : 'right',
+            x: edge
+          };
         }
-    
-        function stopMovement() {
-            if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      });
+      s.push({
+        wait: 1500,
+        anim: 'idle'
+      });
+      s.push({
+        walk: left ? 4 * a.ps : vw() - 4 * a.ps,
+        speed: 40
+      });
+      s.push({
+        anim: 'peek',
+        dur: 2500
+      });
+      s.push({
+        call: function call(b) {
+          b.clip = null;
         }
-    
-        function moveTo(tx, ty, mode, onArrive) {
-            var clamped = clampPosition(tx, ty);
-            targetX = clamped.x;
-            targetY = clamped.y;
-            var dx = targetX - x;
-            if (Math.abs(dx) > 4) direction = dx >= 0 ? 'right' : 'left';
-            applyTransform();
-    
-            var isRun = (mode === 'running');
-            transition(mode || 'walking', 0, { pose: 'stand' });
-    
-            stopMovement();
-            lastFrameTs = Date.now();
-            pawDistAccum = 0;
-    
-            function step() {
-                if (!isVisible || isPaused || (currentState !== 'walking' && currentState !== 'running' && currentState !== 'exploring' && currentState !== 'climbing')) {
-                    rafId = null;
-                    return;
-                }
-                var now = Date.now();
-                var dt = Math.min(0.08, (now - lastFrameTs) / 1000);
-                lastFrameTs = now;
-    
-                var remX = targetX - x;
-                var remY = targetY - y;
-                var dist = Math.sqrt(remX * remX + remY * remY);
-                var stepDist = getSpeedPxPerSec(isRun) * dt;
-    
-                if (dist <= stepDist + 2) {
-                    x = targetX; y = targetY; applyTransform(); rafId = null;
-                    if (typeof onArrive === 'function') onArrive();
-                    return;
-                }
-                x += (remX / dist) * stepDist;
-                y += (remY / dist) * stepDist;
-                pawDistAccum += stepDist;
-                if (pawDistAccum >= (isRun ? 54 : 42)) { pawDistAccum = 0; spawnPawPrint(); }
-                applyTransform();
-                rafId = requestAnimationFrame(step);
-            }
-            rafId = requestAnimationFrame(step);
+      });
+      s.push({
+        walk: left ? 80 : vw() - 80
+      });
+      return s;
+    }
+  });
+  registerBehavior('jump_button', {
+    weight: function weight(c) {
+      return c.settings.allowClimb && c.scan.buttons.length ? 4 + c.e.playful * 0.04 : 0;
+    },
+    build: function build(a, c) {
+      var list = [];
+      for (var i = 0; i < c.scan.buttons.length; i++) if (!c.scan.buttons[i].focus) list.push(c.scan.buttons[i]);
+      var b = pick(list);
+      if (!b) return null;
+      var s = climbOnto(a, b.el, b.rect, 0.5, 'button');
+      s.push({
+        anim: 'happy',
+        dur: 700
+      });
+      s.push({
+        anim: 'sit',
+        dur: randInt(2500, 6000)
+      });
+      if (list.length > 1 && chance(0.5)) {
+        var b2 = pick(list);
+        if (b2 !== b) s = s.concat([{
+          anim: 'crouch',
+          dur: 160
+        }, {
+          jump: function jump() {
+            var r = rectOf(b2.el);
+            return r ? onEl(b2.el, r, 0.5, 0, 'button') : null;
+          }
+        }, {
+          anim: 'sit',
+          dur: 2500
+        }]);
+      }
+      s = s.concat(descend(a));
+      return s;
+    }
+  });
+  registerBehavior('play_title', {
+    weight: function weight(c) {
+      return c.settings.allowTitles && (c.scan.titles.length || c.scan.cards.length) ? 2.5 * M(c) + c.e.playful * 0.03 : 0;
+    },
+    build: function build(a, c) {
+      var title = null;
+      var tr = null;
+      if (c.scan.titles.length && chance(0.7)) {
+        title = c.scan.titles[0].el;
+        tr = c.scan.titles[0].rect;
+      } else {
+        var cd = pickCard(c, function (x) {
+          return !!x.title;
+        });
+        if (!cd || !cd.title) return null;
+        title = cd.title;
+        tr = title.getBoundingClientRect();
+        if (tr.width < 10) return null;
+      }
+      var t = {
+        x: tr.left + Math.min(tr.width, 300) * rand(0.2, 0.8),
+        y: tr.top,
+        el: title,
+        relX: Math.min(tr.width, 300) * rand(0.2, 0.8),
+        dy: 0,
+        kind: 'title'
+      };
+      var s = descend(a);
+      s.push({
+        walk: clamp(t.x - 60, 30, vw() - 30)
+      });
+      s.push({
+        anim: 'crouch',
+        dur: 260
+      });
+      s.push({
+        jump: t
+      });
+      for (var i = 0; i < 3; i++) {
+        s.push({
+          anim: 'scratch',
+          dur: 500
+        });
+        s.push({
+          call: function call() {
+            poke(title, 'lpet-wobble', 700);
+          }
+        });
+      }
+      s.push({
+        anim: 'happy',
+        dur: 900
+      });
+      s = s.concat([{
+        anim: 'crouch',
+        dur: 150
+      }, {
+        jump: function jump(b) {
+          return floorTarget(clamp(b.x + 40, 30, vw() - 30));
         }
-    
-        function detectUIContext() {
-            if (document.querySelector('.settings') || document.querySelector('.settings__content')) return 'settings';
-            if (document.querySelector('.search') || document.querySelector('.search__input')) return 'search';
-            try {
-                if (window.Lampa && Lampa.Controller && typeof Lampa.Controller.enabled === 'function') {
-                    var ctrl = Lampa.Controller.enabled();
-                    if (ctrl && ctrl.name === 'menu') return 'menu';
-                }
-                if (window.Lampa && Lampa.Activity && typeof Lampa.Activity.active === 'function') {
-                    var act = Lampa.Activity.active();
-                    if (act && act.component) {
-                        if (act.component === 'lampa_pet_hub') return 'hub';
-                        if (act.component === 'full') return 'full';
-                        if (act.component === 'bookmarks' || act.component === 'favorite') return 'favorites';
-                        if (act.component === 'history') return 'history';
-                        if (act.component === 'main') return 'main';
-                        return act.component;
-                    }
-                }
-            } catch (e) {}
-            return 'main';
+      }]);
+      return s;
+    }
+  });
+  registerBehavior('nudge_card', {
+    weight: function weight(c) {
+      return c.settings.allowNudge && c.scan.cards.length ? 2 * M(c) * (0.5 + c.traits.mischief) : 0;
+    },
+    build: function build(a, c) {
+      var cd = pickCard(c, function (x) {
+        return !x.poster;
+      });
+      if (!cd) return null;
+      var r = cd.rect;
+      var left = chance(0.5);
+      var t = {
+        x: 0,
+        y: 0,
+        el: cd.view,
+        relX: left ? -5 * a.ps : r.width + 5 * a.ps,
+        dy: r.height * 0.85,
+        kind: 'cling'
+      };
+      t.x = r.left + t.relX;
+      t.y = r.top + t.dy;
+      var s = descend(a);
+      s.push({
+        walk: clamp(t.x + (left ? -50 : 50), 30, vw() - 30)
+      });
+      s.push({
+        jump: t,
+        h: 30
+      });
+      s.push({
+        face: left ? 1 : -1
+      });
+      s.push({
+        anim: 'crouch',
+        dur: 400
+      });
+      s.push({
+        call: function call() {
+          poke(cd.view, left ? 'lpet-nudge-r' : 'lpet-nudge-l', 700);
         }
-    
-        function getVisibleCards() {
-            var b = getSafeBounds();
-            var cards = document.querySelectorAll('.activity--active .card, .activity--active .card--wide, .card');
-            var list = [];
-            for (var i = 0; i < cards.length; i++) {
-                var r = cards[i].getBoundingClientRect();
-                if (r.width > 70 && r.height > 70 && r.top >= b.headH - 12 && r.bottom <= b.viewportH - 8 && r.left >= 0 && r.right <= b.viewportW) {
-                    list.push(cards[i]);
-                }
-            }
-            return list;
+      });
+      s.push({
+        anim: 'scratch',
+        dur: 600
+      });
+      s.push({
+        anim: 'happy',
+        dur: 700
+      });
+      s = s.concat([{
+        anim: 'crouch',
+        dur: 150
+      }, {
+        jump: function jump(b) {
+          return floorTarget(clamp(b.x + (left ? -50 : 50), 30, vw() - 30));
         }
-    
-        function sleepOnPoster(specificCard) {
-            var cards = specificCard ? [specificCard] : getVisibleCards();
-            if (cards.length === 0) {
-                transition('sleeping', 6500, { pose: 'sleep', after: stretchAfterSleep });
-                return false;
-            }
-            var card = cards[Math.floor(Math.random() * cards.length)];
-            var rect = card.getBoundingClientRect();
-            var b = getSafeBounds();
-            var tx = Math.max(b.minX, Math.min(b.maxX, rect.left + rect.width * 0.48 - b.boxW * 0.5));
-            var ty = Math.max(b.headH - 16, rect.top - Math.round(b.boxH * 0.56));
-            moveTo(tx, ty, 'climbing', function () {
-                direction = 'left'; applyTransform();
-                transition('sleeping', 7200 + Math.random() * 4200, { pose: 'sleep', after: stretchAfterSleep });
+      }]);
+      return s;
+    }
+  });
+
+  // ---------- Потребности и чувства ----------
+
+  registerBehavior('ask_attention', {
+    weight: function weight(c) {
+      return (c.e.love > 30 || c.traits.affection > 0.6) && c.sinceTouchMin > 25 ? 3 + c.traits.affection * 4 : 0;
+    },
+    build: function build(a) {
+      var s = goFloor(a, vw() * rand(0.35, 0.65));
+      s.push({
+        face: 'center'
+      });
+      s.push(soundStep('ask'));
+      s.push(sayStep('heart', 2200));
+      s.push({
+        anim: 'beg',
+        dur: 3500
+      });
+      s.push({
+        anim: 'sit',
+        dur: 2000
+      });
+      return s;
+    }
+  });
+  registerBehavior('hungry', {
+    weight: function weight(c) {
+      return c.hunger > 60 ? (c.hunger - 50) * 0.3 : 0;
+    },
+    build: function build(a) {
+      var s = goFloor(a, vw() * rand(0.3, 0.7));
+      s.push(soundStep('ask'));
+      s.push(sayStep('bowl', 2600));
+      s.push({
+        anim: 'beg',
+        dur: 3000
+      });
+      s.push({
+        anim: 'sad',
+        dur: 2500
+      });
+      return s;
+    }
+  });
+  registerBehavior('offended', {
+    weight: function weight(c) {
+      return c.e.resentment > 30 ? c.e.resentment * 0.25 : 0;
+    },
+    build: function build(a) {
+      var s = goFloor(a, rand(60, vw() - 60));
+      s.push(sayStep('anger', 1800));
+      s.push({
+        anim: 'back',
+        dur: randInt(6000, 12000)
+      });
+      return s;
+    }
+  });
+  registerBehavior('sad_mood', {
+    weight: function weight(c) {
+      return c.mood < 35 ? (40 - c.mood) * 0.25 : 0;
+    },
+    build: function build() {
+      return [{
+        anim: 'sad',
+        dur: randInt(4000, 8000)
+      }];
+    }
+  });
+  registerBehavior('angry_mood', {
+    weight: function weight(c) {
+      return c.e.anger > 35 ? c.e.anger * 0.15 : 0;
+    },
+    build: function build(a, c) {
+      return [soundStep(c.species === 'cat' ? 'hiss' : 'bark'), {
+        anim: c.species === 'cat' ? 'hiss' : 'bark',
+        dur: 1600
+      }, {
+        anim: 'idle',
+        dur: 1000
+      }];
+    }
+  });
+
+  // ---------- Жанровые сценки ----------
+
+  function targetCardCenter(c, a) {
+    var cd = pickCard(c);
+    if (!cd) return null;
+    return {
+      cd: cd,
+      x: cd.rect.left + cd.rect.width / 2,
+      y: cd.rect.top + cd.rect.height * 0.4
+    };
+  }
+  registerBehavior('shootout', {
+    genre: 'action',
+    weight: function weight(c) {
+      return c.scan.cards.length ? 6 * c.genreStrength : 0;
+    },
+    build: function build(a, c) {
+      var tg = targetCardCenter(c);
+      if (!tg) return null;
+      var s = goFloor(a, clamp(tg.x + (a.x < tg.x ? -220 : 220) * (a.ps / 4), 40, vw() - 40));
+      s.push({
+        face: function face(b) {
+          return tg.x > b.x ? 1 : -1;
+        }
+      });
+      s.push(sayStep('exclaim', 900));
+      s.push({
+        anim: 'shoot',
+        dur: 2200,
+        tick: function tick(b, t) {
+          if (!b._sh || t - b._sh > 280 || t < b._sh) {
+            b._sh = t;
+            var px = b.x + 20 * b.ps * b.facing;
+            var py = b.y - 12 * b.ps;
+            b.world.sound('pew', b);
+            pop('flash', px, py, {
+              motion: 'flash',
+              life: 250
             });
-            return true;
+            projectile('pellet', px, py, tg.x + rand(-20, 20), tg.y + rand(-30, 30), 260);
+            setTimeout(function () {
+              pop('star', tg.x + rand(-25, 25), tg.y + rand(-30, 30), {
+                motion: 'flash',
+                life: 400
+              });
+              poke(tg.cd.view, 'lpet-hit', 300);
+            }, 260);
+          }
         }
-    
-        function stretchAfterSleep() {
-            transition('sitting', 2400, { pose: 'stretch', bubble: 'Мррр... хорошо поспал!', bubbleMs: 2200 });
+      });
+      s.push({
+        anim: 'jump',
+        dur: 300,
+        tick: function tick(b) {
+          b.rot = 360 * b.facing * Math.min(1, (b.stepT || 0) / 300);
         }
-    
-        function scratchPoster(specificCard) {
-            var cards = specificCard ? [specificCard] : getVisibleCards();
-            if (cards.length === 0) return false;
-            var card = cards[Math.floor(Math.random() * cards.length)];
-            var rect = card.getBoundingClientRect();
-            var b = getSafeBounds();
-            var tx = Math.max(b.minX, Math.min(b.maxX, rect.right - Math.round(b.boxW * 0.72)));
-            var ty = Math.max(b.headH, Math.min(b.maxY, rect.bottom - Math.round(b.boxH * 0.76)));
-            moveTo(tx, ty, 'walking', function () {
-                direction = 'left'; applyTransform();
-                spawnPosterScratchMarks(card.getBoundingClientRect());
-                var st = progression.getState();
-                st.stats.scratchesMade = (st.stats.scratchesMade || 0) + 1;
-                progression.checkAchievements();
-                progression.saveState();
-                transition('interacting', 2600, { sub: 'scratch', pose: 'stand', bubble: 'Царап-царап! Точу когти!' });
+      });
+      s.push({
+        call: function call(b) {
+          b.rot = 0;
+        }
+      });
+      s.push({
+        anim: 'happy',
+        dur: 900
+      });
+      return s;
+    }
+  });
+  registerBehavior('combat_roll', {
+    genre: 'action',
+    weight: function weight(c) {
+      return 3 * c.genreStrength;
+    },
+    build: function build(a) {
+      var w = vw();
+      var x1 = clamp(a.x + (a.x < w / 2 ? 1 : -1) * rand(150, 300), 40, w - 40);
+      var s = descend(a);
+      s.push({
+        anim: 'run',
+        dur: 300
+      });
+      s.push({
+        jump: floorTarget(x1),
+        flip: true,
+        h: 50
+      });
+      s.push({
+        anim: 'crouch',
+        dur: 300
+      });
+      s.push({
+        anim: 'shoot',
+        dur: 900
+      });
+      return s;
+    }
+  });
+  registerBehavior('karate', {
+    genre: 'action',
+    weight: function weight(c) {
+      return 2.5 * c.genreStrength;
+    },
+    build: function build() {
+      return [{
+        anim: 'scratch',
+        dur: 1500,
+        tick: function tick(b, t) {
+          if (!b._k || t - b._k > 500 || t < b._k) {
+            b._k = t;
+            pop('exclaim', b.headX() + 14 * b.facing, above(b), {
+              motion: 'flash',
+              life: 400
             });
-            return true;
+          }
         }
-    
-        /* Original Feature: Movie Critic Rating Reaction */
-        function reactToMovieCard(movie) {
-            if (!movie || !isVisible || isPaused) return;
-            var rating = parseFloat(movie.vote_average || 0);
-            if (rating >= 7.8) {
-                transition('celebrating', 3600, {
-                    pose: 'stand',
-                    bubble: 'Ого, ★ ' + rating.toFixed(1) + '! Шедевр, смотрим!',
-                    bubbleMs: 3600
-                });
-            } else if (rating > 0 && rating < 5.5) {
-                transition('curious', 3400, {
-                    pose: 'sit',
-                    bubble: 'Хм, ★ ' + rating.toFixed(1) + '... рискнём?',
-                    bubbleMs: 3400
-                });
-            }
-        }
-    
-        function triggerRareEvent() {
-            var now = Date.now();
-            if (now - lastRareEventAt < 38000) return false;
-            lastRareEventAt = now;
-    
-            var st = progression.getState();
-            st.stats.rareEventsSeen = (st.stats.rareEventsSeen || 0) + 1;
-            progression.saveState();
-    
-            var b = getSafeBounds();
-            var events = ['sneeze', 'chase_tail', 'groom', 'yarn_play', 'wave_user', 'stretch'];
-            if (!progression.getSettings().lowPower) {
-                events.push('laser_chase');
-                if ((st.level || 1) >= 2) events.push('chase_butterfly');
-            }
-            if ((st.level || 1) >= 3) events.push('zoomies');
-    
-            var pick = events[Math.floor(Math.random() * events.length)];
-            if (pick === 'laser_chase') { chaseLaserDot(); }
-            else if (pick === 'sneeze') { transition('scared', 1900, { pose: 'stand', bubble: 'Апчхи! Будь здоров!', particle: '💨' }); }
-            else if (pick === 'chase_tail') { transition('playing', 3200, { sub: 'chase_tail', pose: 'stand', bubble: 'Поймаю свой хвост!' }); }
-            else if (pick === 'groom') { transition('sitting', 3600, { sub: 'groom', pose: 'sit', bubble: 'Умываю мордочку...' }); }
-            else if (pick === 'yarn_play') { transition('playing', 4200, { sub: 'yarn', pose: 'play', bubble: 'Мой любимый клубок!' }); }
-            else if (pick === 'wave_user') { transition('reacting', 2600, { sub: 'wave', pose: 'sit', bubble: 'Мяу! Привет!', particle: '♥' }); }
-            else if (pick === 'stretch') { transition('sitting', 2400, { pose: 'stretch', bubble: 'Потягиваюсь...' }); }
-            else if (pick === 'chase_butterfly') {
-                var bx = b.minX + Math.random() * (b.maxX - b.minX);
-                var by = Math.max(b.minY + 40, b.maxY - 60);
-                spawnButterflyNear(bx, by);
-                moveTo(bx, by, 'running', function () {
-                    transition('jumping', 1600, { pose: 'stand', bubble: 'Почти поймал бабочку!' });
-                });
-            } else if (pick === 'zoomies') {
-                var zx = x < b.viewportW * 0.5 ? b.maxX - 30 : b.minX + 30;
-                moveTo(zx, b.maxY, 'running', function () {
-                    transition('jumping', 1500, { pose: 'stand', bubble: 'Тыгыдык!' });
-                });
-            }
-            return true;
-        }
-    
-        function pickNonRepeating(contextKey, options) {
-            var prev = contextHistory[contextKey] || '';
-            var filtered = [];
-            for (var i = 0; i < options.length; i++) if (options[i] !== prev) filtered.push(options[i]);
-            var pool = filtered.length > 0 ? filtered : options;
-            var chosen = pool[Math.floor(Math.random() * pool.length)];
-            contextHistory[contextKey] = chosen;
-            return chosen;
-        }
-    
-        function reactToContextChange(ctxName) {
-            if (!isVisible || isPaused) return;
-            var health = progression.getHealth();
-            if (health.status === 'dying' || health.status === 'dead') return;
-            var b = getSafeBounds();
-    
-            if (ctxName === 'settings') {
-                var setPanel = document.querySelector('.settings__content, .settings');
-                var sx = b.minX + 30;
-                var sy = b.maxY - 24;
-                if (setPanel && setPanel.getBoundingClientRect) {
-                    var sr = setPanel.getBoundingClientRect();
-                    if (sr.left > b.boxW + 24) {
-                        sx = sr.left - b.boxW - 10;
-                        sy = Math.min(b.maxY, Math.max(b.minY + 40, sr.top + sr.height * 0.55));
-                    }
-                }
-                var setAct = pickNonRepeating('settings', ['peek', 'sit_watch', 'curious']);
-                moveTo(sx, sy, 'exploring', function () {
-                    direction = 'right'; applyTransform();
-                    if (setAct === 'peek') transition('interacting', 4200, { pose: 'stand', hiding: true, bubble: 'Что там в настройках?' });
-                    else if (setAct === 'curious') transition('curious', 4000, { pose: 'sit', bubble: 'Изучаю меню настроек...' });
-                    else transition('watching', 4600, { pose: 'sit' });
-                });
-                return;
-            }
-            if (ctxName === 'search') {
-                var sAct = pickNonRepeating('search', ['watch_input', 'curious']);
-                moveTo(b.maxX - 40, b.minY + 34, 'walking', function () {
-                    direction = 'left'; applyTransform();
-                    transition(sAct === 'curious' ? 'curious' : 'watching', 4600, { pose: 'sit', bubble: 'Что будем искать?' });
-                });
-                return;
-            }
-            if (ctxName === 'menu') {
-                var menuEl = document.querySelector('.menu');
-                var mx = 260;
-                if (menuEl && menuEl.getBoundingClientRect) {
-                    var mr = menuEl.getBoundingClientRect();
-                    if (mr.right > 60 && mr.right < b.viewportW - b.boxW - 20) mx = mr.right + 10;
-                }
-                var mAct = pickNonRepeating('menu', ['peek_menu', 'step_aside']);
-                moveTo(mx, b.maxY - 28, 'walking', function () {
-                    direction = 'left'; applyTransform();
-                    transition('reacting', 3600, { pose: mAct === 'peek_menu' ? 'stand' : 'sit', bubble: mAct === 'peek_menu' ? 'Куда пойдём дальше?' : null });
-                });
-                return;
-            }
-            if (ctxName === 'full') {
-                var poster = document.querySelector('.full-start-new__poster, .full-start__poster, .full-start__img');
-                var px = b.minX + 36, py = b.maxY - 12;
-                var fAct = pickNonRepeating('full', ['inspect_poster', 'sleep_poster_top', 'sit_details', 'peek_poster']);
-                if (poster && poster.getBoundingClientRect) {
-                    var pr = poster.getBoundingClientRect();
-                    if (pr.width > 50 && pr.height > 50) {
-                        if (fAct === 'sleep_poster_top') {
-                            moveTo(pr.left + pr.width * 0.5 - b.boxW * 0.5, Math.max(b.headH - 12, pr.top - b.boxH * 0.52), 'climbing', function () {
-                                direction = 'left'; applyTransform();
-                                transition('sleeping', 6800, { pose: 'sleep', after: stretchAfterSleep });
-                            });
-                            return;
-                        }
-                        px = Math.min(b.maxX, pr.right + 8);
-                        py = Math.min(b.maxY, pr.bottom - b.boxH * 0.85);
-                    }
-                }
-                moveTo(px, py, 'exploring', function () {
-                    direction = 'left'; applyTransform();
-                    if (fAct === 'peek_poster') transition('interacting', 4200, { pose: 'stand', hiding: true, bubble: 'Выглядит интересно!' });
-                    else if (fAct === 'sit_details') transition('watching', 4600, { pose: 'sit', bubble: 'Читаю описание фильма...' });
-                    else transition('curious', 4000, { pose: 'sit', bubble: 'Классный постер!' });
-                });
-                return;
-            }
-            if (ctxName === 'favorites' || ctxName === 'history') {
-                moveTo(b.maxX - 48, b.maxY - 14, 'exploring', function () {
-                    transition('curious', 3800, { pose: 'sit', bubble: ctxName === 'favorites' ? 'Осматриваю избранное!' : 'Вспоминаю просмотренное...' });
-                });
-            }
-        }
-    
-        function evaluateHealthBehavior() {
-            var health = progression.getHealth();
-            if (health.status !== lastRenderedHealth) renderCharacterSvg();
-            if (health.status === 'dead') {
-                stopMovement();
-                transition('idle', 9000, { pose: 'stand', bubble: 'Котёнок ослаб без фильмов... Включите фильм!', bubbleMs: 4000 });
-                return true;
-            }
-            if (health.status === 'dying') {
-                stopMovement();
-                transition('idle', 6500, { pose: 'sit', bubble: 'Мяу... мне плохо без кино (3+ дня)...', bubbleMs: 3600 });
-                return true;
-            }
-            return false;
-        }
-    
-        function decideNextBehavior() {
-            if (evaluateHealthBehavior()) return;
-            var settings = progression.getSettings();
-            var health = progression.getHealth();
-            if (!settings.randomActions) { transition('sitting', 6000, { pose: 'sit' }); return; }
-    
-            if (health.status === 'lonely' && Math.random() < 0.55) {
-                transition(Math.random() < 0.5 ? 'sitting' : 'sleeping', 5500, {
-                    pose: Math.random() < 0.5 ? 'sit' : 'sleep',
-                    bubble: Math.random() < 0.5 ? 'Скучаю... посмотрим фильм?' : null
-                });
-                return;
-            }
-    
-            if (Math.random() < 0.16 && triggerRareEvent()) return;
-    
-            var cards = getVisibleCards();
-            var roll = Math.random();
-            var nightSleepBoost = isNightTime() ? 0.35 : 0.24;
-    
-            if (settings.posterInteract && cards.length > 0 && roll < 0.58) {
-                var card = cards[Math.floor(Math.random() * cards.length)];
-                var rect = card.getBoundingClientRect();
-                var b = getSafeBounds();
-                var aRoll = Math.random();
-                if (aRoll < nightSleepBoost) { sleepOnPoster(card); return; }
-                if (aRoll < nightSleepBoost + 0.2) { scratchPoster(card); return; }
-                if (aRoll < nightSleepBoost + 0.4) {
-                    var hx = Math.max(b.minX, Math.min(b.maxX, rect.left - Math.round(b.boxW * 0.48)));
-                    var hy = Math.max(b.headH, Math.min(b.maxY, rect.bottom - Math.round(b.boxH * 0.85)));
-                    moveTo(hx, hy, 'exploring', function () {
-                        direction = 'right'; applyTransform();
-                        transition('interacting', 3800, { pose: 'stand', hiding: true, bubble: 'Прячусь за постером!' });
-                    });
-                    return;
-                }
-                var sx = Math.max(b.minX, Math.min(b.maxX, rect.right - Math.round(b.boxW * 0.65)));
-                var sy = Math.max(b.headH, Math.min(b.maxY, rect.bottom - Math.round(b.boxH * 0.78)));
-                moveTo(sx, sy, 'walking', function () {
-                    direction = 'left'; applyTransform();
-                    transition(Math.random() < 0.5 ? 'watching' : 'curious', 4000, { pose: 'sit' });
-                });
-                return;
-            }
-    
-            var actPick = pickNonRepeating('idle_mix', ['play_yarn', 'groom', 'stretch', 'sit_watch', 'jump_hop', 'sleep_floor', 'explore_corner']);
-            var bounds = getSafeBounds();
-            if (actPick === 'play_yarn') transition('playing', 4400, { sub: 'yarn', pose: 'play', bubble: 'Играю с клубком!' });
-            else if (actPick === 'groom') transition('sitting', 3800, { sub: 'groom', pose: 'sit' });
-            else if (actPick === 'stretch') transition('sitting', 2400, { pose: 'stretch' });
-            else if (actPick === 'jump_hop') transition('jumping', 2000, { pose: 'stand' });
-            else if (actPick === 'sleep_floor') transition('sleeping', 6200, { pose: 'sleep', after: stretchAfterSleep });
-            else if (actPick === 'explore_corner') {
-                var nx = bounds.minX + Math.random() * (bounds.maxX - bounds.minX);
-                var ny = bounds.maxY - Math.random() * Math.min(90, bounds.maxY - bounds.minY);
-                moveTo(nx, ny, 'exploring', function () { transition('idle', 2800, { pose: 'sit' }); });
-            } else transition('watching', 3600, { pose: 'sit' });
-        }
-    
-        function reactToFocusedElement(el) {
-            if (!isVisible || isPaused || !progression.getSettings().posterInteract) return;
-            var health = progression.getHealth();
-            if (health.status === 'dying' || health.status === 'dead') return;
-            if (!el || !el.getBoundingClientRect) return;
-    
-            var now = Date.now();
-            if (now - lastFocusReactionAt < 2600) return;
-            lastFocusReactionAt = now;
-    
-            var rect = el.getBoundingClientRect();
-            if (!rect || rect.width < 30) return;
-    
-            direction = (rect.left + rect.width * 0.5 >= x + 40) ? 'right' : 'left';
-            applyTransform();
-    
-            var isCard = el.classList && (el.classList.contains('card') || el.classList.contains('full-episode'));
-            if (isCard && Math.random() < 0.35) {
-                var b = getSafeBounds();
-                var tx = Math.max(b.minX, Math.min(b.maxX, rect.right - Math.round(b.boxW * 0.72)));
-                var ty = Math.max(b.headH, Math.min(b.maxY, rect.bottom - Math.round(b.boxH * 0.78)));
-                moveTo(tx, ty, 'walking', function () { transition('curious', 3200, { pose: 'sit' }); });
-            } else {
-                transition('reacting', 2200, { pose: 'sit' });
-            }
-        }
-    
-        function celebrate(message) {
-            if (!isVisible) return;
-            stopMovement();
-            lpPlayRetroSound('levelup', progression.getSettings().retroSound);
-            transition('celebrating', 4600, { pose: 'stand', bubble: message || 'Мурр! Отличный просмотр!', bubbleMs: 4000 });
-        }
-    
-        function petInteraction() {
-            var health = progression.getHealth();
-            if (health.status === 'dead' || health.status === 'dying') {
-                showBubble('Включите фильм или серию, чтобы спасти котика!', 3400);
-                return;
-            }
-            stopMovement();
-            lpPlayRetroSound('meow', progression.getSettings().retroSound);
-            transition('celebrating', 3200, { pose: 'sit', bubble: 'Мурр-мяу! ♥' });
-        }
-    
-        function evaluateVisibility() {
-            var s = progression.getSettings();
-            var ctx = detectUIContext();
-            var shouldShow = Boolean(s.enabled && !s.tempHidden && !isPlayerActive && ctx !== 'hub');
-            isVisible = shouldShow;
-            if (!stageEl) return;
-            if (shouldShow) {
-                stageEl.classList.remove('lp-hidden');
-                if (!document.hidden && !isPaused) {
-                    stageEl.classList.remove('lp-paused');
-                    if (!stateTimer && currentState !== 'walking' && currentState !== 'running' && currentState !== 'exploring' && currentState !== 'climbing') {
-                        scheduleNextDecision(1800);
-                    }
-                }
-            } else {
-                stageEl.classList.add('lp-hidden');
-                stopMovement(); removeProps();
-                clearTimeout(stateTimer); stateTimer = null;
-                clearInterval(fxTimer); fxTimer = null;
-            }
-        }
-    
-        function setPaused(paused) {
-            isPaused = Boolean(paused);
-            if (!stageEl) return;
-            if (isPaused) {
-                stageEl.classList.add('lp-paused');
-                stopMovement(); clearTimeout(stateTimer); stateTimer = null;
-            } else if (isVisible) {
-                stageEl.classList.remove('lp-paused');
-                scheduleNextDecision(1500);
-            }
-        }
-    
-        function mount() {
-            if (stageEl) return;
-            stageEl = document.createElement('div');
-            stageEl.className = 'lp-stage lp-hidden';
-            stageEl.id = 'lampa-pet-stage';
-    
-            petEl = document.createElement('div');
-            petEl.className = 'lp-pet';
-            innerEl = document.createElement('div');
-            innerEl.className = 'lp-pet-inner';
-            bubbleEl = document.createElement('div');
-            bubbleEl.className = 'lp-bubble';
-            fxEl = document.createElement('div');
-            fxEl.className = 'lp-fx-layer';
-            flipEl = document.createElement('div');
-            flipEl.className = 'lp-pet-flip';
-    
-            innerEl.appendChild(bubbleEl);
-            innerEl.appendChild(fxEl);
-            innerEl.appendChild(flipEl);
-            petEl.appendChild(innerEl);
-            stageEl.appendChild(petEl);
-            document.body.appendChild(stageEl);
-    
-            renderCharacterSvg('stand');
-            var b = getSafeBounds();
-            x = Math.max(b.minX, b.maxX - 42);
-            y = b.maxY;
-            applyTransform();
-    
-            window.addEventListener('resize', function () {
-                var clamped = clampPosition(x, y);
-                x = clamped.x; y = clamped.y; applyTransform();
+      }, {
+        anim: 'happy',
+        dur: 600
+      }];
+    }
+  });
+  registerBehavior('dance', {
+    genre: 'comedy',
+    weight: function weight(c) {
+      return 6 * c.genreStrength + (c.e.joy > 60 ? 1 : 0);
+    },
+    build: function build(a) {
+      var s = descend(a);
+      s.push(soundStep('happy'));
+      s.push({
+        anim: 'dance',
+        dur: 4200,
+        tick: function tick(b, t) {
+          if (!b._n || t - b._n > 600 || t < b._n) {
+            b._n = t;
+            pop('note', b.headX() + rand(-20, 20), above(b), {
+              motion: 'float',
+              life: 1400
             });
-            document.addEventListener('visibilitychange', function () { setPaused(document.hidden); });
-    
-            if (window.Lampa && Lampa.Controller && Lampa.Controller.listener && typeof Lampa.Controller.listener.follow === 'function') {
-                Lampa.Controller.listener.follow('focus', function (e) { if (e && e.target) reactToFocusedElement(e.target); });
-                Lampa.Controller.listener.follow('toggle', function (e) {
-                    if (e && e.name === 'menu') reactToContextChange('menu');
-                    if (e && e.name === 'settings') reactToContextChange('settings');
-                    if (e && e.name === 'search') reactToContextChange('search');
-                });
-            }
-    
-            healthCheckTimer = setInterval(function () { if (isVisible && !isPaused) evaluateHealthBehavior(); }, 300000);
-            evaluateVisibility();
-            if (!evaluateHealthBehavior()) {
-                transition('reacting', 2600, { sub: 'wave', pose: 'sit', bubble: 'Мяу! Я ' + progression.getState().name });
-            }
+          }
         }
-    
+      });
+      s.push({
+        anim: 'happy',
+        dur: 800
+      });
+      return s;
+    }
+  });
+  registerBehavior('pratfall', {
+    genre: 'comedy',
+    weight: function weight(c) {
+      return 4 * c.genreStrength;
+    },
+    build: function build(a) {
+      var s = goFloor(a, clamp(a.x + rand(-200, 200), 40, vw() - 40), true);
+      s.push({
+        call: function call(b) {
+          burst('star', b.headX(), above(b) + 10, 3, {
+            spread: 20,
+            motion: 'orbit',
+            life: 1600
+          });
+          b.world.sound('bonk', b);
+        }
+      });
+      s.push({
+        anim: 'fall',
+        dur: 2200
+      });
+      s.push({
+        anim: 'crouch',
+        dur: 300
+      });
+      s.push({
+        anim: 'happy',
+        dur: 900
+      });
+      return s;
+    }
+  });
+  registerBehavior('silly_jump', {
+    genre: 'comedy',
+    weight: function weight(c) {
+      return 3 * c.genreStrength + c.e.playful * 0.02;
+    },
+    build: function build(a) {
+      var s = descend(a);
+      for (var i = 0; i < 3; i++) {
+        s.push({
+          anim: 'crouch',
+          dur: 150
+        });
+        s.push({
+          jump: function jump(b) {
+            return floorTarget(clamp(b.x + rand(-60, 60), 30, vw() - 30));
+          },
+          h: 70
+        });
+      }
+      s.push({
+        anim: 'happy',
+        dur: 900
+      });
+      return s;
+    }
+  });
+  registerBehavior('hide_scared', {
+    genre: 'horror',
+    weight: function weight(c) {
+      return c.scan.cards.length ? 6 * c.genreStrength + c.e.fear * 0.05 : 0;
+    },
+    build: function build(a, c) {
+      var cd = pickCard(c);
+      if (!cd) return null;
+      var s = [{
+        call: function call(b) {
+          b.world.sound('yelp', b);
+        }
+      }, sayStep('exclaim', 900)];
+      return s.concat(hideSteps(a, cd, randInt(5000, 9000), true));
+    }
+  });
+  registerBehavior('tremble', {
+    genre: 'horror',
+    weight: function weight(c) {
+      return 4 * c.genreStrength;
+    },
+    build: function build() {
+      return [{
+        anim: 'scared',
+        dur: 3500,
+        tick: sweatTick
+      }, {
+        anim: 'peek',
+        dur: 1500
+      }];
+    }
+  });
+  registerBehavior('startle', {
+    genre: 'horror',
+    weight: function weight(c) {
+      return 3 * c.genreStrength;
+    },
+    build: function build(a) {
+      return [sayStep('exclaim', 1000), soundStep('yelp'), {
+        jump: function jump(b) {
+          return floorTarget(clamp(b.x - 40 * b.facing, 30, vw() - 30));
+        },
+        h: 90
+      }, {
+        anim: 'scared',
+        dur: 1800,
+        tick: sweatTick
+      }];
+    }
+  });
+  registerBehavior('portal', {
+    genre: 'scifi',
+    weight: function weight(c) {
+      return 5 * c.genreStrength;
+    },
+    build: function build(a) {
+      var x2 = clamp(vw() - a.x + rand(-100, 100), 60, vw() - 60);
+      var s = descend(a);
+      s.push({
+        call: function call(b) {
+          prop('portal', b.x + 30 * b.facing, b.y - 14 * b.ps, 2600, 'lpet-portal', {
+            scale: b.ps + 1
+          });
+          b.world.sound('warp', b);
+        }
+      });
+      s.push({
+        anim: 'peek',
+        dur: 600
+      });
+      s.push({
+        walk: function walk(b) {
+          return b.x + 30 * b.facing;
+        }
+      });
+      s.push({
+        anim: 'jump',
+        dur: 500,
+        tick: function tick(b, t) {
+          b.squash = Math.max(0.05, 1 - t / 500);
+          b.dirty = true;
+        }
+      });
+      s.push({
+        call: function call(b) {
+          b.hidden = true;
+          b.squash = 1;
+          b.x = x2;
+          b.y = floorY();
+          prop('portal', x2, b.y - 14 * b.ps, 1800, 'lpet-portal', {
+            scale: b.ps + 1
+          });
+        }
+      });
+      s.push({
+        wait: 500
+      });
+      s.push({
+        call: function call(b) {
+          b.hidden = false;
+          b.squash = 0.1;
+        }
+      });
+      s.push({
+        anim: 'jump',
+        dur: 400,
+        tick: function tick(b, t) {
+          b.squash = Math.min(1, 0.1 + t / 400);
+          b.dirty = true;
+        }
+      });
+      s.push({
+        call: function call(b) {
+          b.squash = 1;
+          burst('sparkle', b.headX(), above(b), 4, {
+            spread: 30
+          });
+        }
+      });
+      s.push({
+        anim: 'happy',
+        dur: 1000
+      });
+      return s;
+    }
+  });
+  registerBehavior('jetpack', {
+    genre: 'scifi',
+    weight: function weight(c) {
+      return 3.5 * c.genreStrength;
+    },
+    build: function build(a) {
+      var s = descend(a);
+      var x1 = clamp(a.x + rand(-300, 300), 60, vw() - 60);
+      var hy = floorY() - rand(120, 260) * (a.ps / 4);
+      var flame = function flame(b, t) {
+        if (!b._f || t - b._f > 120 || t < b._f) {
+          b._f = t;
+          pop('flame', b.x - 8 * b.ps * b.facing, b.y - 6 * b.ps, {
+            motion: 'drop',
+            life: 400
+          });
+        }
+      };
+      s.push(soundStep('warp'));
+      s.push({
+        jump: {
+          x: a.x + (x1 - a.x) * 0.3,
+          y: hy
+        },
+        dur: 900,
+        h: 10
+      });
+      s.push({
+        anim: 'jump',
+        dur: 1500,
+        tick: function tick(b, t) {
+          flame(b, t);
+          b.x += (x1 - b.x) * 0.02;
+          b.y = hy + Math.sin(t / 200) * 6;
+          b.dirty = true;
+        }
+      });
+      s.push({
+        jump: function jump() {
+          return floorTarget(x1);
+        },
+        dur: 800,
+        h: 0
+      });
+      s.push({
+        anim: 'happy',
+        dur: 800
+      });
+      return s;
+    }
+  });
+  registerBehavior('raygun', {
+    genre: 'scifi',
+    weight: function weight(c) {
+      return c.scan.cards.length ? 3 * c.genreStrength : 0;
+    },
+    build: function build(a, c) {
+      var tg = targetCardCenter(c);
+      if (!tg) return null;
+      var s = goFloor(a, clamp(tg.x + (a.x < tg.x ? -200 : 200) * (a.ps / 4), 40, vw() - 40));
+      s.push({
+        face: function face(b) {
+          return tg.x > b.x ? 1 : -1;
+        }
+      });
+      s.push({
+        anim: 'zap',
+        dur: 1800,
+        tick: function tick(b, t) {
+          if (!b._z || t - b._z > 450 || t < b._z) {
+            b._z = t;
+            b.world.sound('zap', b);
+            projectile('sparkle', b.x + 18 * b.ps * b.facing, b.y - 16 * b.ps, tg.x, tg.y, 300);
+            setTimeout(function () {
+              poke(tg.cd.view, 'lpet-zap', 500);
+            }, 300);
+          }
+        }
+      });
+      s.push({
+        anim: 'happy',
+        dur: 900
+      });
+      return s;
+    }
+  });
+  registerBehavior('romantic', {
+    genre: 'romance',
+    weight: function weight(c) {
+      return 6 * c.genreStrength + c.e.love * 0.04;
+    },
+    build: function build() {
+      return [{
+        anim: 'love',
+        dur: 4500,
+        tick: function tick(b, t) {
+          if (!b._h || t - b._h > 700 || t < b._h) {
+            b._h = t;
+            pop('heart', b.headX() + rand(-16, 16), above(b), {
+              motion: 'float',
+              life: 1800
+            });
+          }
+        }
+      }, {
+        anim: 'sit',
+        dur: 1500
+      }];
+    }
+  });
+  registerBehavior('sad_sigh', {
+    genre: 'romance',
+    weight: function weight(c) {
+      return 2.5 * c.genreStrength + c.e.sadness * 0.05;
+    },
+    build: function build() {
+      return [{
+        call: function call(b) {
+          pop('cloud', b.headX(), above(b) - 14, {
+            motion: 'hover',
+            life: 4200
+          });
+        }
+      }, {
+        anim: 'sad',
+        dur: 4000
+      }, {
+        anim: 'sit',
+        dur: 1200
+      }];
+    }
+  });
+  registerBehavior('hug_poster', {
+    genre: 'romance',
+    weight: function weight(c) {
+      return c.scan.cards.length && c.settings.allowClimb ? 3 * c.genreStrength : 0;
+    },
+    build: function build(a, c) {
+      var cd = pickCard(c);
+      if (!cd) return null;
+      var s = climbOnto(a, cd.view, cd.rect, 0.5);
+      s.push({
+        anim: 'love',
+        dur: 3000,
+        tick: function tick(b, t) {
+          if (!b._h2 || t - b._h2 > 800 || t < b._h2) {
+            b._h2 = t;
+            pop('heart', b.headX(), above(b), {
+              life: 1600
+            });
+          }
+        }
+      });
+      return s.concat(descend(a));
+    }
+  });
+
+  // ---------- Игры с игрушками ----------
+
+  function toyPlay(a, toyId, kind) {
+    var w = vw();
+    var fy = floorY();
+    var s = descend(a);
+    var toyEl = null;
+    var tx = clamp(a.x + (a.x < w / 2 ? 1 : -1) * rand(200, 380) * (a.ps / 4), 50, w - 50);
+    s.push({
+      call: function call(b) {
+        b.world.sound('pop', b);
+      }
+    });
+    if (kind === 'laser') {
+      for (var i = 0; i < 4; i++) {
+        (function () {
+          var lx = rand(60, w - 60);
+          s.push({
+            call: function call(b) {
+              if (toyEl) removeEl(toyEl);
+              toyEl = prop('toy_laser', lx, fy - 4, 1800, 'lpet-laser');
+            }
+          });
+          s.push({
+            walk: lx,
+            anim: 'run'
+          });
+          s.push({
+            anim: 'scratch',
+            dur: 500
+          });
+        })();
+      }
+    } else {
+      s.push({
+        call: function call(b) {
+          toyEl = prop(toyId, b.x, b.y - 10 * b.ps, 9000, 'lpet-toy');
+          moveProp(toyEl, tx, fy - 6, 600);
+        }
+      });
+      s.push({
+        walk: tx - 20,
+        anim: 'run'
+      });
+      if (kind === 'bat') {
+        for (var j = 0; j < 3; j++) {
+          (function () {
+            var nx = clamp(tx + rand(-120, 120), 40, w - 40);
+            s.push({
+              anim: 'scratch',
+              dur: 450
+            });
+            s.push({
+              call: function call() {
+                moveProp(toyEl, nx, fy - 6, 400);
+                tx = nx;
+              }
+            });
+            s.push({
+              walk: function walk() {
+                return tx - 15;
+              },
+              anim: 'run'
+            });
+          })();
+        }
+      } else if (kind === 'fetch') {
+        var back = a.x;
+        s.push({
+          anim: 'sniff',
+          dur: 400
+        });
+        s.push({
+          call: function call() {
+            removeEl(toyEl);
+            toyEl = null;
+          }
+        });
+        s.push({
+          walk: back,
+          anim: 'run'
+        });
+        s.push({
+          call: function call(b) {
+            toyEl = prop(toyId, b.x + 14 * b.facing, b.y - 6, 1500, 'lpet-toy');
+          }
+        });
+        s.push({
+          face: 'center'
+        });
+      } else {
+        s.push({
+          anim: 'scratch',
+          dur: 600
+        });
+        s.push({
+          call: function call() {
+            var nx = clamp(tx + rand(-200, 200), 40, w - 40);
+            moveProp(toyEl, nx, fy - 6, 500);
+            tx = nx;
+          }
+        });
+        s.push({
+          walk: function walk() {
+            return tx - 15;
+          },
+          anim: 'run'
+        });
+      }
+    }
+    s.push({
+      call: function call() {
+        if (toyEl) removeEl(toyEl);
+      }
+    });
+    s.push({
+      anim: 'happy',
+      dur: 1200
+    });
+    return s;
+  }
+  registerBehavior('play_toy_self', {
+    weight: function weight(c) {
+      return c.e.playful > 45 ? 2 + c.e.playful * 0.04 : 0;
+    },
+    build: function build(a, c) {
+      return toyPlay(a, c.toy.id, c.toy.play);
+    }
+  });
+
+  // ---------- Совместное (несколько питомцев) ----------
+  // Сценарии строятся сразу для двоих: инициатор a и партнёр p (его сценарий запускает world).
+
+  var SOCIAL = {
+    chase: function chase(a, p) {
+      var w = vw();
+      var sa = descend(a);
+      var sp = descend(p);
+      for (var i = 0; i < 3; i++) {
+        var x = rand(60, w - 60);
+        sa.push({
+          walk: x,
+          anim: 'run'
+        });
+        sp.push({
+          walk: clamp(x + (i % 2 ? 60 : -60), 30, w - 30),
+          anim: 'run'
+        });
+      }
+      sa.push({
+        anim: 'happy',
+        dur: 1000
+      });
+      sp.push({
+        anim: 'happy',
+        dur: 1000
+      });
+      return {
+        a: sa,
+        p: sp,
+        friendship: 3
+      };
+    },
+    sleep_together: function sleep_together(a, p) {
+      var x = rand(120, vw() - 120);
+      var sa = goFloor(a, x - 16 * a.ps);
+      var sp = goFloor(p, x + 16 * p.ps);
+      sa.push({
+        face: 1
+      });
+      sp.push({
+        face: -1
+      });
+      var d = randInt(15000, 30000);
+      sa.push({
+        anim: 'sleep',
+        dur: d,
+        tick: zzzTick
+      });
+      sp.push({
+        anim: 'sleep',
+        dur: d
+      });
+      return {
+        a: sa,
+        p: sp,
+        friendship: 4
+      };
+    },
+    sniff: function sniff(a, p) {
+      var sa = goFloor(a, clamp(p.x - 22 * a.ps, 30, vw() - 30));
+      sa.push({
+        face: 1
+      });
+      sa.push({
+        anim: 'sniff',
+        dur: 1600
+      });
+      sa.push({
+        call: function call(b) {
+          pop('heart', (b.x + p.x) / 2, above(b));
+        }
+      });
+      var sp = [{
+        face: -1
+      }, {
+        anim: 'idle',
+        dur: 1600
+      }, {
+        anim: 'happy',
+        dur: 800
+      }];
+      return {
+        a: sa,
+        p: sp,
+        friendship: 2
+      };
+    },
+    play_wrestle: function play_wrestle(a, p) {
+      var x = clamp((a.x + p.x) / 2, 80, vw() - 80);
+      var sa = goFloor(a, x - 14 * a.ps);
+      var sp = goFloor(p, x + 14 * p.ps);
+      sa.push({
+        face: 1
+      });
+      sp.push({
+        face: -1
+      });
+      sa.push({
+        anim: 'scratch',
+        dur: 1400
+      });
+      sp.push({
+        anim: 'scratch',
+        dur: 1400
+      });
+      sa.push({
+        call: function call(b) {
+          burst('dust', x, b.y - 10, 3, {
+            spread: 30,
+            life: 700
+          });
+        }
+      });
+      sa.push({
+        anim: 'fall',
+        dur: 1200
+      });
+      sp.push({
+        anim: 'happy',
+        dur: 1200
+      });
+      return {
+        a: sa,
+        p: sp,
+        friendship: 3
+      };
+    },
+    conflict: function conflict(a, p) {
+      var sa = goFloor(a, clamp(p.x - 30 * a.ps, 30, vw() - 30));
+      sa.push({
+        face: 1
+      });
+      sa.push({
+        call: function call(b) {
+          b.world.sound(b.pet.species === 'cat' ? 'hiss' : 'bark', b);
+          pop('anger', b.headX(), above(b));
+        }
+      });
+      sa.push({
+        anim: a.pet.species === 'cat' ? 'hiss' : 'bark',
+        dur: 1500
+      });
+      var sp = [{
+        face: -1
+      }, {
+        anim: p.pet.species === 'cat' ? 'hiss' : 'bark',
+        dur: 1500
+      }, {
+        anim: 'scared',
+        dur: 500
+      }, {
+        walk: clamp(p.x + 150, 30, vw() - 30),
+        anim: 'run'
+      }, {
+        anim: 'back',
+        dur: 3000
+      }];
+      sa.push({
+        anim: 'back',
+        dur: 2500
+      });
+      return {
+        a: sa,
+        p: sp,
+        friendship: -4
+      };
+    },
+    groom: function groom(a, p) {
+      var sa = goFloor(a, clamp(p.x - 18 * a.ps, 30, vw() - 30));
+      sa.push({
+        face: 1
+      });
+      sa.push({
+        anim: 'love',
+        dur: 2500,
+        tick: function tick(b, t) {
+          if (!b._g || t - b._g > 800 || t < b._g) {
+            b._g = t;
+            pop('heart', (b.x + p.x) / 2, above(b));
+          }
+        }
+      });
+      var sp = [{
+        face: -1
+      }, {
+        anim: 'pet',
+        dur: 2500
+      }];
+      return {
+        a: sa,
+        p: sp,
+        friendship: 5
+      };
+    }
+  };
+
+  // Локализация: [українська, русский, english]. Язык — из настроек Lampa (Storage 'language').
+
+  var D = {
+    // Вкладки
+    pet_tab_pet: ['Мій улюбленець', 'Мой питомец', 'My pet'],
+    pet_tab_wardrobe: ['Гардероб', 'Гардероб', 'Wardrobe'],
+    pet_tab_collection: ['Колекція', 'Коллекция', 'Collection'],
+    pet_tab_feeding: ['Годування', 'Кормление', 'Feeding'],
+    pet_tab_toys: ['Іграшки', 'Игрушки', 'Toys'],
+    pet_tab_achievements: ['Досягнення', 'Достижения', 'Achievements'],
+    pet_tab_gifts: ['Подарунки', 'Подарки', 'Gifts'],
+    pet_tab_settings: ['Налаштування', 'Настройки', 'Settings'],
+    pet_menu_title: ['Lampa Pet', 'Lampa Pet', 'Lampa Pet'],
+    pet_menu_descr: ['Віртуальний улюбленець у Lampa', 'Виртуальный питомец в Lampa', 'Virtual pet in Lampa'],
+    // Редкость
+    pet_rarity: ['Рідкісність', 'Редкость', 'Rarity'],
+    pet_rarity_common: ['Звичайний', 'Обычный', 'Common'],
+    pet_rarity_uncommon: ['Незвичайний', 'Необычный', 'Uncommon'],
+    pet_rarity_rare: ['Рідкісний', 'Редкий', 'Rare'],
+    pet_rarity_epic: ['Епічний', 'Эпический', 'Epic'],
+    pet_rarity_legendary: ['Легендарний', 'Легендарный', 'Legendary'],
+    // Вид, порода
+    pet_species: ['Вид', 'Вид', 'Species'],
+    pet_species_cat: ['Кіт', 'Кошка', 'Cat'],
+    pet_species_dog: ['Собака', 'Собака', 'Dog'],
+    pet_breed: ['Порода', 'Порода', 'Breed'],
+    pet_coat: ['Окрас', 'Окрас', 'Coat'],
+    breed_cat_tabby: ['Смугастий', 'Полосатый', 'Tabby'],
+    breed_cat_tuxedo: ['Кіт у смокінгу', 'Кот в смокинге', 'Tuxedo cat'],
+    breed_cat_black: ['Чорний кіт', 'Чёрный кот', 'Black cat'],
+    breed_cat_british: ['Британський', 'Британская', 'British Shorthair'],
+    breed_cat_calico: ['Триколірна', 'Трёхцветная', 'Calico'],
+    breed_cat_siamese: ['Сіамська', 'Сиамская', 'Siamese'],
+    breed_cat_fold: ['Шотландська висловуха', 'Шотландская вислоухая', 'Scottish Fold'],
+    breed_cat_maine: ['Мейн-кун', 'Мейн-кун', 'Maine Coon'],
+    breed_cat_bengal: ['Бенгальська', 'Бенгальская', 'Bengal'],
+    breed_cat_persian: ['Перська', 'Персидская', 'Persian'],
+    breed_cat_sphynx: ['Сфінкс', 'Сфинкс', 'Sphynx'],
+    breed_cat_ragdoll: ['Регдол', 'Рэгдолл', 'Ragdoll'],
+    breed_dog_mongrel: ['Дворняжка', 'Дворняжка', 'Mixed breed'],
+    breed_dog_corgi: ['Коргі', 'Корги', 'Corgi'],
+    breed_dog_beagle: ['Бігль', 'Бигль', 'Beagle'],
+    breed_dog_lab: ['Лабрадор', 'Лабрадор', 'Labrador'],
+    breed_dog_shiba: ['Сіба-іну', 'Сиба-ину', 'Shiba Inu'],
+    breed_dog_dachshund: ['Такса', 'Такса', 'Dachshund'],
+    breed_dog_pug: ['Мопс', 'Мопс', 'Pug'],
+    breed_dog_dalmatian: ['Далматинець', 'Далматинец', 'Dalmatian'],
+    breed_dog_husky: ['Хаскі', 'Хаски', 'Husky'],
+    breed_dog_shepherd: ['Вівчарка', 'Овчарка', 'Shepherd'],
+    breed_dog_poodle: ['Пудель', 'Пудель', 'Poodle'],
+    breed_dog_samoyed: ['Самоїд', 'Самоед', 'Samoyed'],
+    coat_grey: ['сірий', 'серый', 'grey'],
+    coat_silver: ['сріблястий', 'серебристый', 'silver'],
+    coat_orange: ['рудий', 'рыжий', 'orange'],
+    coat_cream: ['кремовий', 'кремовый', 'cream'],
+    coat_brown: ['коричневий', 'коричневый', 'brown'],
+    coat_black: ['чорний', 'чёрный', 'black'],
+    coat_white: ['білий', 'белый', 'white'],
+    coat_bluegrey: ['блакитний', 'голубой', 'blue'],
+    coat_lilac: ['бузковий', 'лиловый', 'lilac'],
+    coat_chocolate: ['шоколадний', 'шоколадный', 'chocolate'],
+    coat_golden: ['золотистий', 'золотистый', 'golden'],
+    coat_red: ['рудо-червоний', 'рыже-красный', 'red'],
+    coat_fawn: ['палевий', 'палевый', 'fawn'],
+    coat_tan: ['підпалий', 'подпалый', 'tan'],
+    coat_pink: ['рожевий', 'розовый', 'pink'],
+    pet_eyes: ['Очі', 'Глаза', 'Eyes'],
+    eye_green: ['зелені', 'зелёные', 'green'],
+    eye_yellow: ['жовті', 'жёлтые', 'yellow'],
+    eye_amber: ['бурштинові', 'янтарные', 'amber'],
+    eye_blue: ['блакитні', 'голубые', 'blue'],
+    eye_copper: ['мідні', 'медные', 'copper'],
+    eye_brown: ['карі', 'карие', 'brown'],
+    eye_hazel: ['горіхові', 'ореховые', 'hazel'],
+    eye_ice: ['крижані', 'ледяные', 'ice'],
+    pet_features: ['Особливості', 'Особенности', 'Features'],
+    feat_heterochromia: ['гетерохромія', 'гетерохромия', 'heterochromia'],
+    feat_white_socks: ['білі шкарпетки', 'белые носочки', 'white socks'],
+    feat_white_chest: ['біла грудка', 'белая грудка', 'white chest'],
+    feat_tail_tip: ['світлий кінчик хвоста', 'светлый кончик хвоста', 'tail tip'],
+    feat_eye_patch: ['пляма біля ока', 'пятно у глаза', 'eye patch'],
+    feat_freckles: ['веснянки', 'веснушки', 'freckles'],
+    feat_crooked_ear: ['кривеньке вушко', 'кривое ушко', 'crooked ear'],
+    feat_tiny_fang: ['ікло', 'клычок', 'tiny fang'],
+    feat_blush: ['рум’янець', 'румянец', 'blush'],
+    feat_star_mark: ['зірочка на лобі', 'звёздочка на лбу', 'star mark'],
+    pet_character: ['Характер', 'Характер', 'Character'],
+    trait_playful: ['грайливий', 'игривый', 'playful'],
+    trait_lazy: ['лінивий', 'ленивый', 'lazy'],
+    trait_curious: ['допитливий', 'любопытный', 'curious'],
+    trait_mischief: ['шкідливий', 'вредный', 'mischievous'],
+    trait_affection: ['ласкавий', 'ласковый', 'affectionate'],
+    trait_brave: ['хоробрий', 'смелый', 'brave'],
+    trait_glutton: ['ласун', 'обжора', 'glutton'],
+    trait_social: ['товариський', 'общительный', 'social'],
+    // Эмоции
+    emo_joy: ['Радість', 'Радость', 'Joy'],
+    emo_sadness: ['Смуток', 'Грусть', 'Sadness'],
+    emo_anger: ['Злість', 'Злость', 'Anger'],
+    emo_sleepy: ['Сонливість', 'Сонливость', 'Sleepiness'],
+    emo_curiosity: ['Цікавість', 'Любопытство', 'Curiosity'],
+    emo_playful: ['Грайливість', 'Игривость', 'Playfulness'],
+    emo_hunger: ['Голод', 'Голод', 'Hunger'],
+    emo_resentment: ['Образа', 'Обида', 'Resentment'],
+    emo_surprise: ['Здивування', 'Удивление', 'Surprise'],
+    emo_fear: ['Страх', 'Страх', 'Fear'],
+    emo_love: ['Закоханість', 'Влюблённость', 'Love'],
+    emo_brave: ['Бойовий дух', 'Боевой дух', 'Fighting spirit'],
+    emo_calm: ['Спокій', 'Спокойствие', 'Calm'],
+    // Мой питомец
+    pet_age: ['Вік', 'Возраст', 'Age'],
+    pet_stage: ['Етап розвитку', 'Этап развития', 'Stage'],
+    pet_stage_0: ['Малюк', 'Малыш', 'Baby'],
+    pet_stage_1: ['Підліток', 'Подросток', 'Teen'],
+    pet_stage_2: ['Дорослий', 'Взрослый', 'Adult'],
+    pet_next_stage: ['ще {n} перегл.', 'ещё {n} просм.', '{n} more views'],
+    pet_level: ['Рівень', 'Уровень', 'Level'],
+    pet_views: ['Переглядів', 'Просмотров', 'Views'],
+    pet_mood_now: ['Зараз', 'Сейчас', 'Now'],
+    pet_xp: ['Досвід', 'Опыт', 'Experience'],
+    pet_needs: ['Стан', 'Состояние', 'Condition'],
+    pet_mood: ['Настрій', 'Настроение', 'Mood'],
+    pet_fullness: ['Ситість', 'Сытость', 'Fullness'],
+    pet_energy: ['Енергія', 'Энергия', 'Energy'],
+    pet_affection: ['Прив’язаність', 'Привязанность', 'Affection'],
+    pet_actions: ['Дії', 'Действия', 'Actions'],
+    pet_do_pet: ['Погладити', 'Погладить', 'Pet'],
+    pet_do_feed: ['Насипати корм', 'Насыпать корм', 'Give kibble'],
+    pet_kibble_wait: ['Корм через {t}', 'Корм через {t}', 'Kibble in {t}'],
+    pet_do_play: ['Грати', 'Играть', 'Play'],
+    pet_do_sleep: ['Вкласти спати', 'Уложить спать', 'Put to sleep'],
+    pet_do_wake: ['Розбудити', 'Разбудить', 'Wake up'],
+    pet_do_rename: ['Змінити ім’я', 'Изменить имя', 'Rename'],
+    pet_do_hide: ['Сховати', 'Спрятать', 'Hide'],
+    pet_do_show: ['Показати', 'Показать', 'Show'],
+    pet_emotions: ['Емоції', 'Эмоции', 'Emotions'],
+    pet_genre_mood: ['Вплив фільму', 'Влияние фильма', 'Movie influence'],
+    pet_genre_mood_text: ['Після перегляду жанру «{g}» улюбленець поводиться відповідно ще {t}.', 'После просмотра жанра «{g}» питомец ведёт себя соответственно ещё {t}.', 'After watching «{g}» your pet acts accordingly for {t}.'],
+    pet_history: ['Історія розвитку', 'История развития', 'History'],
+    hist_born_start: ['З’явився у Lampa', 'Появился в Lampa', 'Arrived in Lampa'],
+    hist_born_capsule: ['Вилупився з капсули', 'Вылупился из капсулы', 'Hatched from a capsule'],
+    hist_born_gift: ['Отримано в подарунок', 'Получен в подарок', 'Received as a gift'],
+    hist_born_returned: ['Повернувся додому', 'Вернулся домой', 'Came back home'],
+    hist_view: ['Переглянуто', 'Просмотрено', 'Watched'],
+    hist_level: ['Новий рівень {n}', 'Новый уровень {n}', 'Level {n} reached'],
+    hist_stage: ['Подорослішав', 'Повзрослел', 'Grew up'],
+    hist_rename: ['Нове ім’я', 'Новое имя', 'New name'],
+    hist_gift_in: ['Прибув як подарунок', 'Прибыл как подарок', 'Arrived as a gift'],
+    pet_found: ['Знахідка', 'Находка', 'Found'],
+    pet_renamed: ['Тепер улюбленця звуть {n}', 'Теперь питомца зовут {n}', 'Your pet is now called {n}'],
+    pet_shown: ['Улюбленець знову з вами', 'Питомец снова с вами', 'Your pet is back'],
+    pet_hidden: ['Улюбленця сховано', 'Питомец спрятан', 'Pet hidden'],
+    pet_hide_30: ['На 30 хвилин', 'На 30 минут', 'For 30 minutes'],
+    pet_hide_120: ['На 2 години', 'На 2 часа', 'For 2 hours'],
+    pet_hide_off: ['Поки не ввімкну', 'Пока не включу', 'Until I turn it on'],
+    pet_forgiven: ['Пробачив!', 'Простил!', 'Forgiven!'],
+    pet_missed_you: ['Сумував!', 'Скучал!', 'Missed you!'],
+    // Гардероб
+    slot_skin: ['Скіни', 'Скины', 'Skins'],
+    slot_hat: ['Шапки', 'Шапки', 'Hats'],
+    slot_glasses: ['Окуляри', 'Очки', 'Glasses'],
+    slot_clothes: ['Одяг', 'Одежда', 'Clothes'],
+    slot_accessory: ['Аксесуари', 'Аксессуары', 'Accessories'],
+    pet_collection_progress: ['Зібрано {a} з {b}', 'Собрано {a} из {b}', 'Collected {a} of {b}'],
+    pet_wearing: ['Вдягнено', 'Надето', 'Wearing'],
+    pet_nothing: ['нічого', 'ничего', 'nothing'],
+    pet_undress: ['Зняти все', 'Снять всё', 'Remove all'],
+    pet_locked_hint: ['Ще не отримано. Предмети випадають за перегляди, події та досягнення.', 'Ещё не получено. Предметы выпадают за просмотры, события и достижения.', 'Not unlocked yet. Items drop from views, events and achievements.'],
+    pet_from_genre: ['жанр', 'жанр', 'genre'],
+    // Коллекция
+    pet_open_capsule: ['Відкрити капсулу ({n})', 'Открыть капсулу ({n})', 'Open capsule ({n})'],
+    pet_collection_full: ['Колекція заповнена', 'Коллекция заполнена', 'Collection is full'],
+    pet_new_pet: ['Новий улюбленець: {n} ({b})!', 'Новый питомец: {n} ({b})!', 'New pet: {n} ({b})!'],
+    pet_capsule_hint: ['Нові улюбленці вилуплюються з капсул: за 5-й перегляд, потім кожні 10, а також за досягнення.', 'Новые питомцы вылупляются из капсул: за 5-й просмотр, затем каждые 10, а также за достижения.', 'New pets hatch from capsules: at the 5th view, then every 10 views, and from achievements.'],
+    pet_companions: ['Компаньйони на екрані', 'Компаньоны на экране', 'Companions on screen'],
+    pet_info: ['Докладніше', 'Подробнее', 'Details'],
+    pet_make_active: ['Зробити активним', 'Сделать активным', 'Make active'],
+    pet_gift_this: ['Подарувати', 'Подарить', 'Gift'],
+    pet_now_active: ['Активний улюбленець: {n}', 'Активный питомец: {n}', 'Active pet: {n}'],
+    // Кормление
+    pet_feed_info: ['Головна їжа — перегляди. Улюбленець наїдається, коли ви справді дивитеся фільм чи серію в плеєрі Lampa (враховується лише реально відтворений час, перемотування не рахується). Повторний перегляд того самого не годує вдруге.', 'Главная еда — просмотры. Питомец наедается, когда вы действительно смотрите фильм или серию в плеере Lampa (учитывается только реально воспроизведённое время, перемотка не считается). Повторный просмотр того же не кормит второй раз.', 'Views are the main food. Your pet gets fed when you actually watch a movie or an episode in the Lampa player (only real playback time counts, seeking does not). Re-watching the same title does not feed twice.'],
+    pet_kind_movie: ['Фільм (від 60 хв, переглянуто 40 хв або 60%)', 'Фильм (от 60 мин, просмотрено 40 мин или 60%)', 'Movie (60+ min, 40 min or 60% watched)'],
+    pet_kind_episode: ['Серія (20–60 хв, 60%)', 'Серия (20–60 мин, 60%)', 'Episode (20–60 min, 60%)'],
+    pet_kind_short: ['Коротке відео (5–20 хв, 70%)', 'Короткое видео (5–20 мин, 70%)', 'Short video (5–20 min, 70%)'],
+    pet_treats: ['Смаколики', 'Угощения', 'Treats'],
+    pet_no_treat: ['Цього смаколика немає', 'Этого угощения нет', 'You have none of this treat'],
+    pet_fed_treat: ['{n} з’їв: {t}', '{n} съел: {t}', '{n} ate: {t}'],
+    pet_no_treats_hint: ['Смаколики випадають за перегляди та досягнення.', 'Угощения выпадают за просмотры и достижения.', 'Treats drop from views and achievements.'],
+    pet_feed_history: ['Історія харчування', 'История питания', 'Feeding history'],
+    pet_feed_empty: ['Поки порожньо — подивіться щось разом!', 'Пока пусто — посмотрите что-нибудь вместе!', 'Empty so far — watch something together!'],
+    pet_view: ['Перегляд', 'Просмотр', 'View'],
+    pet_loot: ['Нагорода', 'Награда', 'Reward'],
+    // Игрушки
+    pet_toys_hint: ['Оберіть іграшку — улюбленець одразу почне гратися у вікні Lampa.', 'Выберите игрушку — питомец сразу начнёт играть в окне Lampa.', 'Pick a toy — your pet will start playing right away.'],
+    pet_play_now: ['Грати', 'Играть', 'Play'],
+    pet_playing: ['Граємося! Вийдіть із меню, щоб подивитися.', 'Играем! Выйдите из меню, чтобы посмотреть.', 'Playing! Leave the menu to watch.'],
+    pet_play_together: ['Гра улюбленців разом', 'Игра питомцев вместе', 'Pets play together'],
+    pet_trinkets: ['Знахідки', 'Находки', 'Found trinkets'],
+    pet_trinkets_empty: ['Улюбленець ще нічого не приносив.', 'Питомец ещё ничего не приносил.', 'Your pet has not brought anything yet.'],
+    // Статистика / достижения
+    pet_stat_views: ['Переглядів', 'Просмотров', 'Views'],
+    pet_stat_movies: ['Фільмів', 'Фильмов', 'Movies'],
+    pet_stat_episodes: ['Серій', 'Серий', 'Episodes'],
+    pet_stat_hours: ['Годин разом', 'Часов вместе', 'Hours together'],
+    pet_stat_trailers: ['Трейлерів', 'Трейлеров', 'Trailers'],
+    pet_stat_pets: ['Погладжувань', 'Поглаживаний', 'Pets'],
+    pet_reward: ['Нагорода', 'Награда', 'Reward'],
+    genre_action: ['Бойовик', 'Боевик', 'Action'],
+    genre_comedy: ['Комедія', 'Комедия', 'Comedy'],
+    genre_horror: ['Жахи', 'Ужасы', 'Horror'],
+    genre_scifi: ['Фантастика', 'Фантастика', 'Sci-Fi'],
+    genre_romance: ['Мелодрама', 'Мелодрама', 'Romance'],
+    genre_family: ['Мультфільм', 'Мультфильм', 'Animation'],
+    ach_first_view: ['Перший сеанс', 'Первый сеанс', 'First screening'],
+    ach_first_view_d: ['Подивіться перший фільм чи серію', 'Посмотрите первый фильм или серию', 'Watch your first movie or episode'],
+    ach_views_10: ['Кіноман', 'Киноман', 'Cinephile'],
+    ach_views_10_d: ['10 переглядів', '10 просмотров', '10 views'],
+    ach_views_50: ['Завсідник', 'Завсегдатай', 'Regular'],
+    ach_views_50_d: ['50 переглядів', '50 просмотров', '50 views'],
+    ach_views_100: ['Король кінозалу', 'Король кинозала', 'King of the cinema'],
+    ach_views_100_d: ['100 переглядів', '100 просмотров', '100 views'],
+    ach_movie_night: ['Кіновечір', 'Киновечер', 'Movie night'],
+    ach_movie_night_d: ['Подивіться повнометражний фільм', 'Посмотрите полнометражный фильм', 'Watch a feature film'],
+    ach_binge: ['Марафон', 'Марафон', 'Binge'],
+    ach_binge_d: ['3 перегляди за день', '3 просмотра за день', '3 views in a day'],
+    ach_night_owl: ['Нічна сова', 'Ночная сова', 'Night owl'],
+    ach_night_owl_d: ['Перегляд після 23:00', 'Просмотр после 23:00', 'Watch after 11 PM'],
+    ach_teen: ['Підріс', 'Подрос', 'Growing up'],
+    ach_teen_d: ['Улюбленець став підлітком', 'Питомец стал подростком', 'A pet became a teen'],
+    ach_adult: ['Дорослий', 'Взрослый', 'All grown up'],
+    ach_adult_d: ['Улюбленець став дорослим', 'Питомец стал взрослым', 'A pet became an adult'],
+    ach_level_10: ['Досвідчений', 'Опытный', 'Experienced'],
+    ach_level_10_d: ['Досягніть 10 рівня', 'Достигните 10 уровня', 'Reach level 10'],
+    ach_pets_10: ['Ніжність', 'Нежность', 'Tenderness'],
+    ach_pets_10_d: ['Погладьте улюбленця 10 разів', 'Погладьте питомца 10 раз', 'Pet your pet 10 times'],
+    ach_pets_100: ['Найкращий друг', 'Лучший друг', 'Best friend'],
+    ach_pets_100_d: ['Погладьте 100 разів', 'Погладьте 100 раз', 'Pet 100 times'],
+    ach_play_20: ['Граймо!', 'Играем!', 'Let’s play!'],
+    ach_play_20_d: ['20 ігор з іграшками', '20 игр с игрушками', '20 toy games'],
+    ach_feed_10: ['Шеф-кухар', 'Шеф-повар', 'Chef'],
+    ach_feed_10_d: ['Пригостіть 10 смаколиками', 'Угостите 10 угощениями', 'Give 10 treats'],
+    ach_wardrobe_10: ['Модник', 'Модник', 'Fashionista'],
+    ach_wardrobe_10_d: ['Зберіть 10 предметів гардероба', 'Соберите 10 предметов гардероба', 'Collect 10 wardrobe items'],
+    ach_legendary: ['Легенда', 'Легенда', 'Legend'],
+    ach_legendary_d: ['Отримайте легендарний предмет', 'Получите легендарный предмет', 'Get a legendary item'],
+    ach_collector_3: ['Зграя', 'Стая', 'The pack'],
+    ach_collector_3_d: ['Майте 3 улюбленців', 'Имейте 3 питомцев', 'Have 3 pets'],
+    ach_genre_action: ['Герой бойовиків', 'Герой боевиков', 'Action hero'],
+    ach_genre_action_d: ['5 бойовиків', '5 боевиков', '5 action titles'],
+    ach_genre_comedy: ['Весельчак', 'Весельчак', 'Joker'],
+    ach_genre_comedy_d: ['5 комедій', '5 комедий', '5 comedies'],
+    ach_genre_horror: ['Сміливець', 'Смельчак', 'Daredevil'],
+    ach_genre_horror_d: ['5 жахів чи трилерів', '5 ужасов или триллеров', '5 horror/thriller titles'],
+    ach_genre_scifi: ['Космонавт', 'Космонавт', 'Astronaut'],
+    ach_genre_scifi_d: ['5 фантастичних фільмів', '5 фантастических фильмов', '5 sci-fi titles'],
+    ach_genre_romance: ['Романтик', 'Романтик', 'Romantic'],
+    ach_genre_romance_d: ['5 мелодрам чи драм', '5 мелодрам или драм', '5 romance/drama titles'],
+    ach_trinkets: ['Скарбошукач', 'Кладоискатель', 'Treasure hunter'],
+    ach_trinkets_d: ['Улюбленець приніс 10 знахідок', 'Питомец принёс 10 находок', 'Your pet brought 10 trinkets'],
+    ach_trailers: ['Анонсник', 'Анонсер', 'Trailer fan'],
+    ach_trailers_d: ['Подивіться 5 трейлерів', 'Посмотрите 5 трейлеров', 'Watch 5 trailers'],
+    ach_friends: ['Нерозлийвода', 'Не разлей вода', 'Inseparable'],
+    ach_friends_d: ['Дружба двох улюбленців досягла 50', 'Дружба двух питомцев достигла 50', 'Two pets reached friendship 50'],
+    ach_gift: ['Щедра душа', 'Щедрая душа', 'Generous soul'],
+    ach_gift_d: ['Надішліть або отримайте подарунок', 'Отправьте или получите подарок', 'Send or receive a gift'],
+    // Подарки
+    pet_gift_server_on: ['Сервер подарунків підключено: улюбленець передається одноразовим коротким кодом.', 'Сервер подарков подключён: питомец передаётся одноразовым коротким кодом.', 'Gift server connected: pets are sent with a one-time short code.'],
+    pet_gift_server_off: ['Сервер подарунків не налаштовано. Доступний офлайн-код: улюбленець передається довгим кодом без сервера (одноразовість на різних пристроях не гарантується). Адресу сервера можна вказати в Налаштуваннях.', 'Сервер подарков не настроен. Доступен офлайн-код: питомец передаётся длинным кодом без сервера (одноразовость на разных устройствах не гарантируется). Адрес сервера можно указать в Настройках.', 'No gift server configured. Offline code is available: the pet is sent as a long code without a server (single use across devices is not guaranteed). Set a server address in Settings.'],
+    pet_gift_send: ['Подарувати улюбленця', 'Подарить питомца', 'Gift a pet'],
+    pet_gift_receive: ['Отримати подарунок', 'Получить подарок', 'Receive a gift'],
+    pet_gift_enter_code: ['Код подарунка', 'Код подарка', 'Gift code'],
+    pet_gift_refresh: ['Оновити статуси', 'Обновить статусы', 'Refresh statuses'],
+    pet_gift_sent: ['Надіслані', 'Отправленные', 'Sent'],
+    pet_gift_received: ['Отримані', 'Полученные', 'Received'],
+    pet_gift_status_pending: ['очікує', 'ожидает', 'pending'],
+    pet_gift_status_claimed: ['отримано', 'получен', 'claimed'],
+    pet_gift_status_cancelled: ['скасовано', 'отменён', 'cancelled'],
+    pet_gift_status_expired: ['термін минув', 'истёк', 'expired'],
+    pet_gift_offline: ['офлайн-код', 'офлайн-код', 'offline code'],
+    pet_gift_show_code: ['Показати код', 'Показать код', 'Show code'],
+    pet_gift_cancel: ['Відкликати подарунок', 'Отозвать подарок', 'Cancel the gift'],
+    pet_gift_cancelled: ['Подарунок відкликано, улюбленець повернувся', 'Подарок отозван, питомец вернулся', 'Gift cancelled, your pet is back'],
+    pet_gift_last: ['Не можна подарувати єдиного улюбленця', 'Нельзя подарить единственного питомца', 'You cannot gift your only pet'],
+    pet_gift_got: ['Новий улюбленець: {n}!', 'Новый питомец: {n}!', 'New pet: {n}!'],
+    pet_gift_confirm: ['Подарувати {n}?', 'Подарить {n}?', 'Gift {n}?'],
+    pet_gift_via_server: ['Так, створити код подарунка', 'Да, создать код подарка', 'Yes, create a gift code'],
+    pet_gift_via_code: ['Так, створити офлайн-код', 'Да, создать офлайн-код', 'Yes, create an offline code'],
+    pet_gift_offline_warn: ['Улюбленець зникне з вашої колекції', 'Питомец исчезнет из вашей коллекции', 'The pet will leave your collection'],
+    pet_gift_code: ['Код подарунка', 'Код подарка', 'Gift code'],
+    pet_gift_code_short: ['Передайте цей код другу: він вводить його в Lampa Pet → Подарунки → Отримати подарунок. Код одноразовий.', 'Передайте этот код другу: он вводит его в Lampa Pet → Подарки → Получить подарок. Код одноразовый.', 'Give this code to a friend: they enter it in Lampa Pet → Gifts → Receive. The code works once.'],
+    pet_gift_code_long: ['Скопіюйте та передайте код другу (Lampa Pet → Подарунки → Отримати подарунок). Код без сервера, тому зберігайте його в таємниці.', 'Скопируйте и передайте код другу (Lampa Pet → Подарки → Получить подарок). Код без сервера, поэтому храните его в тайне.', 'Copy and send the code to a friend (Lampa Pet → Gifts → Receive). It is a serverless code — keep it private.'],
+    pet_gift_how: ['Як це працює', 'Как это работает', 'How it works'],
+    pet_gift_how_text: ['Подарунок передає «гени» улюбленця (зовнішність), ім’я, рівень і прогрес. Речі з гардероба залишаються у вас. Для надійної одноразової передачі між різними пристроями потрібен сервер подарунків (див. інструкцію плагіна).', 'Подарок передаёт «гены» питомца (внешность), имя, уровень и прогресс. Вещи из гардероба остаются у вас. Для надёжной одноразовой передачи между разными устройствами нужен сервер подарков (см. инструкцию плагина).', 'A gift transfers the pet’s genes (look), name, level and progress. Wardrobe items stay with you. Reliable one-time transfer between devices needs the gift server (see plugin docs).'],
+    pet_gift_err_last: ['Не можна подарувати єдиного улюбленця', 'Нельзя подарить единственного питомца', 'You cannot gift your only pet'],
+    pet_gift_err_used: ['Цей подарунок уже отримано на цьому пристрої', 'Этот подарок уже получен на этом устройстве', 'This gift was already received on this device'],
+    pet_gift_err_own: ['Це ваш власний подарунок', 'Это ваш собственный подарок', 'This is your own gift'],
+    pet_gift_err_full: ['Колекція заповнена (12)', 'Коллекция заполнена (12)', 'Collection is full (12)'],
+    pet_gift_err_format: ['Невірний код', 'Неверный код', 'Invalid code'],
+    pet_gift_err_checksum: ['Код пошкоджено', 'Код повреждён', 'The code is damaged'],
+    pet_gift_err_network: ['Сервер подарунків недоступний', 'Сервер подарков недоступен', 'Gift server unreachable'],
+    pet_gift_err_noserver: ['Сервер подарунків не налаштовано', 'Сервер подарков не настроен', 'Gift server is not configured'],
+    pet_gift_err_not_found: ['Подарунок не знайдено', 'Подарок не найден', 'Gift not found'],
+    pet_gift_err_claimed: ['Подарунок уже отримано', 'Подарок уже получен', 'Gift already claimed'],
+    pet_gift_err_expired: ['Термін подарунка минув', 'Срок подарка истёк', 'Gift expired'],
+    pet_gift_err_server: ['Помилка сервера', 'Ошибка сервера', 'Server error'],
+    pet_gift_err_cancelled: ['Подарунок відкликано', 'Подарок отозван', 'Gift was cancelled'],
+    pet_gift_err_forbidden: ['Немає доступу до цього подарунка', 'Нет доступа к этому подарку', 'No access to this gift'],
+    pet_gift_err_bad_request: ['Сервер відхилив запит', 'Сервер отклонил запрос', 'Request rejected by server'],
+    pet_gift_err_rate: ['Забагато запитів, спробуйте пізніше', 'Слишком много запросов, попробуйте позже', 'Too many requests, try later'],
+    pet_cancel: ['Скасувати', 'Отмена', 'Cancel'],
+    pet_copy: ['Копіювати', 'Копировать', 'Copy'],
+    pet_copied: ['Скопійовано', 'Скопировано', 'Copied'],
+    // Настройки
+    pet_on: ['Увімк.', 'Вкл.', 'On'],
+    pet_off: ['Вимк.', 'Выкл.', 'Off'],
+    set_enabled: ['Улюбленець в інтерфейсі', 'Питомец в интерфейсе', 'Pet in the interface'],
+    set_enabled_d: ['Показувати улюбленця поверх Lampa', 'Показывать питомца поверх Lampa', 'Show the pet on top of Lampa'],
+    set_size: ['Розмір', 'Размер', 'Size'],
+    set_size_small: ['Маленький', 'Маленький', 'Small'],
+    set_size_large: ['Великий', 'Большой', 'Large'],
+    set_auto: ['Авто', 'Авто', 'Auto'],
+    set_fps: ['Частота анімації', 'Частота анимации', 'Animation rate'],
+    set_fps_eco: ['12 (економ)', '12 (эконом)', '12 (eco)'],
+    set_fps_d: ['Менше — легше для слабких ТВ', 'Меньше — легче для слабых ТВ', 'Lower is lighter for weak TVs'],
+    set_sounds: ['Звуки улюбленця', 'Звуки питомца', 'Pet sounds'],
+    set_volume: ['Гучність', 'Громкость', 'Volume'],
+    set_mischief: ['Частота пустощів і подій', 'Частота шалостей и событий', 'Mischief & events'],
+    set_mischief_off: ['Вимкнено', 'Выключено', 'Off'],
+    set_mischief_rare: ['Рідко', 'Редко', 'Rare'],
+    set_mischief_normal: ['Звичайно', 'Обычно', 'Normal'],
+    set_mischief_often: ['Часто', 'Часто', 'Often'],
+    set_mischief_d: ['Як часто улюбленець пустує і влаштовує випадкові події', 'Как часто питомец шалит и устраивает случайные события', 'How often the pet makes mischief and random events'],
+    set_companions_d: ['Скільки ще улюбленців з колекції гуляє разом з активним', 'Сколько ещё питомцев из коллекции гуляет вместе с активным', 'How many other pets walk with the active one'],
+    set_trailer: ['Дивитися трейлери разом', 'Смотреть трейлеры вместе', 'Watch trailers together'],
+    set_trailer_d: ['Під час трейлера улюбленець сидить у кутку екрана', 'Во время трейлера питомец сидит в углу экрана', 'During trailers the pet sits in the corner'],
+    set_voice: ['Реакція на голос', 'Реакция на голос', 'React to voice'],
+    set_voice_d: ['Потрібен мікрофон. Аналізується лише гучність, нічого не записується', 'Нужен микрофон. Анализируется только громкость, ничего не записывается', 'Needs a microphone. Only loudness is analysed, nothing is recorded'],
+    set_voice_fail: ['Мікрофон недоступний', 'Микрофон недоступен', 'Microphone unavailable'],
+    set_pointer: ['Гладити кліком', 'Гладить кликом', 'Pet by click'],
+    set_pointer_d: ['Клік або дотик по улюбленцю (миша/сенсор)', 'Клик или касание по питомцу (мышь/сенсор)', 'Click or tap the pet (mouse/touch)'],
+    set_behavior: ['Поведінка', 'Поведение', 'Behaviour'],
+    set_roam: ['Гуляти екраном', 'Гулять по экрану', 'Roam the screen'],
+    set_climb: ['Залазити на постери та кнопки', 'Залезать на постеры и кнопки', 'Climb posters and buttons'],
+    set_scratch: ['Дряпати постери', 'Царапать постеры', 'Scratch posters'],
+    set_nudge: ['Штовхати картки', 'Толкать карточки', 'Nudge cards'],
+    set_titles: ['Гратися з назвами', 'Играть с названиями', 'Play with titles'],
+    set_genre: ['Реакція на жанри', 'Реакция на жанры', 'React to genres'],
+    set_sleep_d: ['Улюбленець спатиме вказаний час', 'Питомец будет спать указанное время', 'The pet will sleep for the chosen time'],
+    set_hide_d: ['Тимчасово прибрати улюбленця з екрана', 'Временно убрать питомца с экрана', 'Temporarily remove the pet from the screen'],
+    set_data: ['Дані', 'Данные', 'Data'],
+    set_gift_server: ['Сервер подарунків', 'Сервер подарков', 'Gift server'],
+    set_gift_server_d: ['Адреса сервера, напр. https://pets.example.com', 'Адрес сервера, напр. https://pets.example.com', 'Server address, e.g. https://pets.example.com'],
+    set_gift_server_ok: ['Сервер підключено', 'Сервер подключён', 'Server connected'],
+    set_gift_server_fail: ['Сервер не відповідає', 'Сервер не отвечает', 'Server does not respond'],
+    set_export: ['Резервна копія (експорт)', 'Резервная копия (экспорт)', 'Backup (export)'],
+    set_export_d: ['Збережіть цей текст — його можна імпортувати на іншому пристрої', 'Сохраните этот текст — его можно импортировать на другом устройстве', 'Keep this text — it can be imported on another device'],
+    set_import: ['Відновити з копії (імпорт)', 'Восстановить из копии (импорт)', 'Restore (import)'],
+    set_import_ok: ['Дані відновлено', 'Данные восстановлены', 'Data restored'],
+    set_import_fail: ['Не вдалося прочитати копію', 'Не удалось прочитать копию', 'Could not read the backup'],
+    set_reset: ['Почати спочатку', 'Начать заново', 'Start over'],
+    set_reset_d: ['Видалити всіх улюбленців і прогрес', 'Удалить всех питомцев и прогресс', 'Delete all pets and progress'],
+    set_reset_confirm: ['Видалити все без можливості відновлення?', 'Удалить всё без возможности восстановления?', 'Delete everything permanently?'],
+    set_reset_yes: ['Так, видалити', 'Да, удалить', 'Yes, delete'],
+    set_reset_done: ['Новий улюбленець уже чекає!', 'Новый питомец уже ждёт!', 'A new pet is waiting!'],
+    set_open_menu: ['Відкрити Lampa Pet', 'Открыть Lampa Pet', 'Open Lampa Pet'],
+    // Единицы, уведомления
+    pet_unit_d: ['д', 'д', 'd'],
+    pet_unit_h: ['год', 'ч', 'h'],
+    pet_unit_m: ['хв', 'мин', 'min'],
+    pet_noty_view: ['{n} поїв завдяки перегляду: +{f}', '{n} поел благодаря просмотру: +{f}', '{n} ate thanks to your view: +{f}'],
+    pet_noty_dup: ['Цей перегляд уже зарахований', 'Этот просмотр уже засчитан', 'This view was already counted'],
+    pet_noty_achievement: ['Досягнення: {a}', 'Достижение: {a}', 'Achievement: {a}'],
+    pet_noty_grow: ['{n} подорослішав: {s}!', '{n} повзрослел: {s}!', '{n} grew up: {s}!'],
+    pet_noty_welcome: ['Знайомтеся: {n}! Ваш улюбленець тепер живе в Lampa.', 'Знакомьтесь: {n}! Ваш питомец теперь живёт в Lampa.', 'Meet {n}! Your pet now lives in Lampa.'],
+    pet_noty_recovered: ['Lampa Pet: дані відновлено з резервної копії', 'Lampa Pet: данные восстановлены из резервной копии', 'Lampa Pet: data restored from backup'],
+    pet_quick: ['Улюбленець', 'Питомец', 'Pet'],
+    // Предметы
+    hat_cap: ['Кепка', 'Кепка', 'Cap'],
+    hat_beanie: ['Шапка з помпоном', 'Шапка с помпоном', 'Beanie'],
+    hat_bow: ['Бантик', 'Бантик', 'Bow'],
+    hat_flower: ['Квіточка', 'Цветочек', 'Flower'],
+    hat_party: ['Святковий ковпак', 'Праздничный колпак', 'Party hat'],
+    hat_chef: ['Ковпак кухаря', 'Колпак повара', 'Chef hat'],
+    hat_santa: ['Шапка Санти', 'Шапка Санты', 'Santa hat'],
+    hat_cowboy: ['Ковбойський капелюх', 'Ковбойская шляпа', 'Cowboy hat'],
+    hat_top: ['Циліндр', 'Цилиндр', 'Top hat'],
+    hat_wizard: ['Капелюх чарівника', 'Шляпа волшебника', 'Wizard hat'],
+    hat_viking: ['Шолом вікінга', 'Шлем викинга', 'Viking helmet'],
+    hat_headband: ['Бойова пов’язка', 'Боевая повязка', 'Headband'],
+    hat_space: ['Космічний шолом', 'Космический шлем', 'Space helmet'],
+    hat_horns: ['Ріжки', 'Рожки', 'Horns'],
+    hat_crown: ['Корона', 'Корона', 'Crown'],
+    hat_halo: ['Німб', 'Нимб', 'Halo'],
+    gl_round: ['Круглі окуляри', 'Круглые очки', 'Round glasses'],
+    gl_sun: ['Сонцезахисні окуляри', 'Солнечные очки', 'Sunglasses'],
+    gl_heart: ['Окуляри-сердечка', 'Очки-сердечки', 'Heart glasses'],
+    gl_3d: ['3D-окуляри', '3D-очки', '3D glasses'],
+    gl_ski: ['Гірськолижна маска', 'Горнолыжная маска', 'Ski goggles'],
+    gl_monocle: ['Монокль', 'Монокль', 'Monocle'],
+    gl_visor: ['Кібер-візор', 'Кибер-визор', 'Cyber visor'],
+    gl_pixel: ['Піксельні окуляри', 'Пиксельные очки', 'Pixel shades'],
+    cl_scarf: ['Шарф', 'Шарф', 'Scarf'],
+    cl_bandana: ['Бандана', 'Бандана', 'Bandana'],
+    cl_sweater: ['Светр', 'Свитер', 'Sweater'],
+    cl_hoodie: ['Худі', 'Худи', 'Hoodie'],
+    cl_tie: ['Краватка', 'Галстук', 'Tie'],
+    cl_raincoat: ['Дощовик', 'Дождевик', 'Raincoat'],
+    cl_cape: ['Плащ героя', 'Плащ героя', 'Hero cape'],
+    cl_tuxedo: ['Смокінг', 'Смокинг', 'Tuxedo'],
+    cl_spacesuit: ['Скафандр', 'Скафандр', 'Spacesuit'],
+    cl_ghost: ['Костюм привида', 'Костюм привидения', 'Ghost costume'],
+    cl_armor: ['Лицарські обладунки', 'Рыцарские доспехи', 'Knight armor'],
+    ac_bell: ['Нашийник з дзвіночком', 'Ошейник с колокольчиком', 'Bell collar'],
+    ac_bowtie: ['Метелик', 'Бабочка', 'Bow tie'],
+    ac_headphones: ['Навушники', 'Наушники', 'Headphones'],
+    ac_backpack: ['Рюкзак', 'Рюкзак', 'Backpack'],
+    ac_rose: ['Троянда', 'Роза', 'Rose'],
+    ac_medal: ['Медаль', 'Медаль', 'Medal'],
+    ac_blaster: ['Іграшковий бластер', 'Игрушечный бластер', 'Toy blaster'],
+    ac_raygun: ['Променева пушка', 'Лучевая пушка', 'Ray gun'],
+    ac_bat_wings: ['Крила кажана', 'Крылья летучей мыши', 'Bat wings'],
+    ac_angel_wings: ['Крила янгола', 'Крылья ангела', 'Angel wings'],
+    sk_ash: ['Попелястий', 'Пепельный', 'Ash'],
+    sk_ginger: ['Імбирний', 'Имбирный', 'Ginger'],
+    sk_snow: ['Сніжний', 'Снежный', 'Snow'],
+    sk_cocoa: ['Какао', 'Какао', 'Cocoa'],
+    sk_candy: ['Цукерковий', 'Конфетный', 'Candy'],
+    sk_ice: ['Крижаний', 'Ледяной', 'Ice'],
+    sk_neon: ['Неон', 'Неон', 'Neon'],
+    sk_retro: ['Ретро-консоль', 'Ретро-консоль', 'Retro console'],
+    sk_shadow: ['Тінь', 'Тень', 'Shadow'],
+    sk_golden: ['Золотий', 'Золотой', 'Golden'],
+    sk_ghost: ['Примарний', 'Призрачный', 'Ghostly'],
+    sk_lava: ['Лавовий', 'Лавовый', 'Lava'],
+    sk_galaxy: ['Галактика', 'Галактика', 'Galaxy'],
+    sk_rainbow: ['Веселка', 'Радуга', 'Rainbow'],
+    toy_ball: ['М’ячик', 'Мячик', 'Ball'],
+    toy_yarn: ['Клубок', 'Клубок', 'Yarn'],
+    toy_bone: ['Кісточка', 'Косточка', 'Bone'],
+    toy_mouse: ['Мишка', 'Мышка', 'Toy mouse'],
+    toy_frisbee: ['Фрісбі', 'Фрисби', 'Frisbee'],
+    toy_feather: ['Пір’їнка', 'Пёрышко', 'Feather'],
+    toy_duck: ['Гумова качечка', 'Резиновая уточка', 'Rubber duck'],
+    toy_laser: ['Лазерна указка', 'Лазерная указка', 'Laser pointer'],
+    toy_robot: ['Робомишка', 'Робомышь', 'Robo mouse'],
+    toy_golden_ball: ['Золотий м’ячик', 'Золотой мячик', 'Golden ball'],
+    tr_kibble: ['Корм', 'Корм', 'Kibble'],
+    tr_fish: ['Рибка', 'Рыбка', 'Fish'],
+    tr_bone: ['Кісточка', 'Косточка', 'Bone treat'],
+    tr_milk: ['Молоко', 'Молоко', 'Milk'],
+    tr_cookie: ['Печиво', 'Печенье', 'Cookie'],
+    tr_sushi: ['Суші', 'Суши', 'Sushi'],
+    tr_steak: ['Стейк', 'Стейк', 'Steak'],
+    tr_cake: ['Тортик', 'Тортик', 'Cake'],
+    tr_golden_fish: ['Золота рибка', 'Золотая рыбка', 'Golden fish'],
+    trinket_sock: ['Шкарпетка', 'Носок', 'Sock'],
+    trinket_leaf: ['Листочок', 'Листочек', 'Leaf'],
+    trinket_coin: ['Монетка', 'Монетка', 'Coin'],
+    trinket_button: ['Ґудзик', 'Пуговица', 'Button'],
+    trinket_popcorn: ['Попкорн', 'Попкорн', 'Popcorn'],
+    trinket_remote: ['Пульт', 'Пульт', 'Remote'],
+    trinket_ticket: ['Квиток у кіно', 'Билет в кино', 'Cinema ticket'],
+    trinket_star: ['Зірочка', 'Звёздочка', 'Star'],
+    capsule: ['Капсула улюбленця', 'Капсула питомца', 'Pet capsule']
+  };
+  function langIndex() {
+    var code = 'ru';
+    try {
+      if (window.Lampa && Lampa.Storage) code = Lampa.Storage.get('language', 'ru') || 'ru';
+    } catch (e) {}
+    if (code === 'uk' || code === 'ua') return 0;
+    if (code === 'ru' || code === 'be') return 1;
+    return 2;
+  }
+  var idx = null;
+  function t(key) {
+    if (idx === null) idx = langIndex();
+    var v = D[key];
+    if (!v) return key;
+    return v[idx] || v[1] || key;
+  }
+  function itemName(id) {
+    return D[id] ? t(id) : id;
+  }
+  function itemDesc(it) {
+    if (!it) return '';
+    return t('slot_' + it.slot) + ' · ' + t('pet_rarity_' + it.rarity) + (it.genre ? ' · ' + t('pet_from_genre') + ': ' + t('genre_' + it.genre) : '');
+  }
+
+  // Для подписи в настройках Lampa (Lang.add) — регистрируем ключи, чтобы Lampa.Lang.translate тоже их знала
+  function registerLampa() {
+    try {
+      if (!window.Lampa || !Lampa.Lang || !Lampa.Lang.add) return;
+      var add = {};
+      var keys = ['pet_menu_title', 'pet_menu_descr', 'set_enabled', 'set_enabled_d', 'set_open_menu'];
+      for (var i = 0; i < keys.length; i++) add[keys[i]] = {
+        uk: D[keys[i]][0],
+        ru: D[keys[i]][1],
+        en: D[keys[i]][2]
+      };
+      Lampa.Lang.add(add);
+    } catch (e) {}
+  }
+
+  // Мир питомцев: слой поверх интерфейса Lampa, акторы, игровой цикл, «мозг» (выбор поведения),
+  // случайные события, взаимодействие питомцев между собой и реакции на события Lampa.
+  //
+  // Слой — position: fixed; pointer-events: none (кроме самого питомца для мыши/тача), поэтому
+  // питомец никогда не перехватывает навигацию пульта и не блокирует кнопки.
+
+  var layer = null;
+  var fxLayer = null;
+  var actors = [];
+  var running = false;
+  var rafId = null;
+  var lastFrame = 0;
+  var lastBrain = 0;
+  var lastMinute = 0;
+  var lastFocusCheck = 0;
+  var suppress = {}; // причины скрыть мир: player, menu, hidden...
+  var trailerMode = false;
+  var nextEventAt = 0;
+  var nextSocialAt = 0;
+  var keyTimes = [];
+  var world = null;
+  var fpsLimit = 30;
+  function ps() {
+    var vh = window.innerHeight || 720;
+    var base = clamp(Math.round(vh / 270), 2, 6);
+    var size = settings().size;
+    if (size === 'small') base = Math.max(2, base - 1);else if (size === 'large') base = base + 1;
+    return base;
+  }
+  function isTV() {
+    try {
+      return !!(window.Lampa && Lampa.Platform && Lampa.Platform.tv && Lampa.Platform.tv());
+    } catch (e) {
+      return false;
+    }
+  }
+  function computeFps() {
+    var f = settings().fps;
+    if (f === 'auto') return isTV() ? 20 : 30;
+    return +f || 30;
+  }
+
+  // ---------- Инициализация ----------
+
+  function init() {
+    layer = document.createElement('div');
+    layer.className = 'lpet-layer';
+    fxLayer = document.createElement('div');
+    fxLayer.className = 'lpet-fx-layer';
+    layer.appendChild(fxLayer);
+    document.body.appendChild(layer);
+    init$1(fxLayer);
+    world = {
+      ps: ps(),
+      sound: function sound(name, actor) {
+        if (isSuppressed()) return;
+        play(name, actor ? actor.pet : active());
+      }
+    };
+    setScale(world.ps);
+    fpsLimit = computeFps();
+    spawnActors(true);
+    window.addEventListener('resize', debounce(onResize, 300));
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) setSuppressed('doc', true);else setSuppressed('doc', false);
+    });
+
+    // Клик/тап по питомцу — погладить (на ТВ без мыши не используется)
+    layer.addEventListener('click', function (e) {
+      var target = e.target;
+      for (var i = 0; i < actors.length; i++) {
+        if (actors[i].el.contains(target)) {
+          petActor(actors[i]);
+          e.stopPropagation();
+          return;
+        }
+      }
+    });
+    bindState();
+    applyVisibility();
+    scheduleEvent(true);
+    nextSocialAt = now() + rand(40000, 90000);
+  }
+  function onResize() {
+    world.ps = ps();
+    setScale(world.ps);
+    invalidate();
+    for (var i = 0; i < actors.length; i++) {
+      actors[i].setScale(world.ps);
+      actors[i].x = clamp(actors[i].x, 30, viewport().w - 30);
+      if (!actors[i].anchor) actors[i].y = floorY();
+    }
+  }
+  function companions() {
+    var n = clamp(+settings().companions || 0, 0, 2);
+    var act = active();
+    var others = pets().filter(function (p) {
+      return p.id !== act.id;
+    });
+    others.sort(function (a, b) {
+      return friendship(act.id, b.id) - friendship(act.id, a.id) || b.views - a.views;
+    });
+    return others.slice(0, n);
+  }
+  function spawnActors(first) {
+    for (var i = 0; i < actors.length; i++) actors[i].destroy();
+    actors = [];
+    for (var k in shownIds) delete shownIds[k];
+    var list = [active()].concat(companions());
+    var vw = viewport().w;
+    for (i = 0; i < list.length; i++) {
+      var a = new Actor(world, list[i]);
+      a.isMain = i === 0;
+      a.x = clamp(vw * (0.25 + 0.2 * i + rand(-0.05, 0.05)), 40, vw - 40);
+      a.y = floorY();
+      a.setAnim('sit');
+      layer.appendChild(a.el);
+      if (settings().pointer && !isTV()) a.el.className += ' lpet-actor--pointer';
+      actors.push(a);
+      shownIds[list[i].id] = true;
+    }
+    if (first && get().firstRun) {
+      get().firstRun = false;
+      var m = actors[0];
+      m.x = -30;
+      m.run([{
+        walk: vw * 0.4,
+        anim: 'run'
+      }, {
+        call: function call(b) {
+          burst('heart', b.headX(), b.headY(), 4);
+          world.sound('hello', b);
+        }
+      }, {
+        anim: 'happy',
+        dur: 1500
+      }, {
+        anim: 'sit',
+        dur: 2000
+      }], 2);
+    }
+  }
+  function respawn() {
+    spawnActors(false);
+  }
+  function mainActor() {
+    return actors[0] || null;
+  }
+
+  // ---------- Видимость и цикл ----------
+
+  function setSuppressed(reason, on) {
+    if (on) suppress[reason] = true;else delete suppress[reason];
+    applyVisibility();
+  }
+  function isSuppressed() {
+    for (var k in suppress) return true;
+    return false;
+  }
+  function visible() {
+    return layer && !isSuppressed() && !isHidden();
+  }
+  function applyVisibility() {
+    if (!layer) return;
+    var hidden = isHidden();
+    var sup = isSuppressed();
+    var show = !hidden && (!sup || trailerMode && suppress.player && Object.keys(suppress).length === 1);
+    layer.style.display = show ? '' : 'none';
+    layer.className = 'lpet-layer' + (trailerMode ? ' lpet-layer--trailer' : '');
+    if (show) start$1();else stop();
+  }
+  function start$1() {
+    if (running) return;
+    running = true;
+    lastFrame = now();
+    for (var i = 0; i < actors.length; i++) actors[i].dirty = true;
+    loop();
+  }
+  function stop() {
+    running = false;
+    if (rafId) {
+      if (window.cancelAnimationFrame) window.cancelAnimationFrame(rafId);else clearTimeout(rafId);
+    }
+    rafId = null;
+    clearAll();
+  }
+  var raf = window.requestAnimationFrame || function (fn) {
+    return setTimeout(fn, 33);
+  };
+  function loop() {
+    if (!running) return;
+    rafId = raf(loop);
+    var t = now();
+    var dt = t - lastFrame;
+    if (dt < 1000 / fpsLimit - 2) return;
+    lastFrame = t;
+    if (dt > 120) dt = 120;
+    tick(dt, t);
+  }
+  function tick(dt, t) {
+    for (var i = 0; i < actors.length; i++) {
+      var a = actors[i];
+      // обрезка «за постером» следует за постером при прокрутке
+      if (a.clip && a.clip.el) {
+        var r = rectOf(a.clip.el);
+        if (r) a.clip.x = a.clip.side === 'right' ? r.left : r.right;else a.clip = null;
+      }
+      a.update(dt);
+      a.render();
+    }
+    if (t - lastFocusCheck > 500) {
+      lastFocusCheck = t;
+      avoidFocus(t);
+    }
+    if (t - lastBrain > 700) {
+      lastBrain = t;
+      brain(t);
+    }
+    if (t - lastMinute > 60000) {
+      lastMinute = t;
+      catchUp(false);
+      save();
+    }
+  }
+
+  // Если пользователь выбрал карточку/кнопку, на которой сидит питомец — уступаем место
+  function avoidFocus(t) {
+    for (var i = 0; i < actors.length; i++) {
+      var a = actors[i];
+      if (!a.anchor || a.priority >= 3) continue;
+      var el = a.anchor.el;
+      var card = el.closest ? el.closest('.card, .selector') : el.parentNode;
+      var focusedEl = card && card.classList && card.classList.contains('focus') || el.classList && el.classList.contains('focus');
+      if (focusedEl) {
+        if (!a._focusSince) a._focusSince = t;else if (t - a._focusSince > 1500) {
+          a._focusSince = 0;
+          a.clip = null;
+          a.run([{
+            anim: 'crouch',
+            dur: 150
+          }, {
+            jump: function jump(b) {
+              return {
+                x: clamp(b.x + rand(-120, 120), 30, viewport().w - 30),
+                y: floorY()
+              };
+            }
+          }, {
+            anim: 'sit',
+            dur: 1500
+          }], 2);
+        }
+      } else a._focusSince = 0;
+    }
+  }
+
+  // ---------- Мозг ----------
+
+  function context(a) {
+    var p = a.pet;
+    var em = emotionMap(p);
+    var st = settings();
+    var gm = p.genreMood && p.genreMood.until > now() && st.allowGenre ? p.genreMood : null;
+    var mis = {
+      off: 0,
+      rare: 0.4,
+      normal: 1,
+      often: 1.8
+    }[st.mischief];
+    return {
+      pet: p,
+      species: p.species,
+      traits: p.traits,
+      e: p.emotions,
+      hunger: em.hunger,
+      sleepy: em.sleepy,
+      mood: p.mood,
+      energy: p.energy,
+      settings: st,
+      mischief: mis == null ? 1 : mis,
+      scan: scan(),
+      focus: focused(),
+      genre: gm ? gm.id : null,
+      genreStrength: gm ? gm.strength : 0,
+      sinceTouchMin: (now() - (p.lastInteraction || 0)) / 60000,
+      toy: toy(get().selectedToy || 'toy_ball')
+    };
+  }
+  function chooseBehavior(a) {
+    var c = context(a);
+    var list = [];
+    for (var id in BEHAVIORS) {
+      var b = BEHAVIORS[id];
+      if (b.genre && b.genre !== c.genre) continue;
+      var w = 0;
+      try {
+        w = b.weight(c);
+      } catch (e) {
+        w = 0;
+      }
+      if (a._lastBehavior === id) w *= 0.35; // меньше повторов подряд
+      if (w > 0) list.push({
+        id: id,
+        w: w
+      });
+    }
+    if (isSleeping()) return {
+      id: 'forced_sleep',
+      steps: sleepScript(a)
+    };
+    if (!list.length) return null;
+    for (var tries = 0; tries < 3; tries++) {
+      var pickd = weighted(list, function (x) {
+        return x.w;
+      });
+      var steps = null;
+      try {
+        steps = BEHAVIORS[pickd.id].build(a, c);
+      } catch (e) {
+        log('behavior error', pickd.id, e);
+      }
+      if (steps && steps.length) return {
+        id: pickd.id,
+        steps: steps
+      };
+    }
+    return null;
+  }
+  function sleepScript(a) {
+    var s = [];
+    if (a.anchor) s.push({
+      anim: 'crouch',
+      dur: 150
+    }, {
+      jump: function jump(b) {
         return {
-            mount: mount,
-            refreshAppearance: function () { renderCharacterSvg(); applyTransform(); },
-            applySettings: function () { var c = clampPosition(x, y); x = c.x; y = c.y; renderCharacterSvg(); applyTransform(); evaluateVisibility(); },
-            evaluateVisibility: evaluateVisibility,
-            evaluateHealthBehavior: evaluateHealthBehavior,
-            reactToContextChange: reactToContextChange,
-            reactToMovieCard: reactToMovieCard,
-            detectUIContext: detectUIContext,
-            setPaused: setPaused,
-            setPlayerActive: function (active) { isPlayerActive = Boolean(active); evaluateVisibility(); },
-            celebrate: celebrate,
-            petInteraction: petInteraction,
-            scratchPoster: scratchPoster,
-            sleepOnPoster: sleepOnPoster,
-            chaseLaserDot: chaseLaserDot,
-            triggerRareEvent: triggerRareEvent,
-            showBubble: showBubble,
-            getStatusLabel: function () { return LP_STATUS_LABELS[currentState] || 'Исследует Lampa'; },
-            getCurrentState: function () { return currentState; },
-            getPosition: function () { return { x: x, y: y }; },
-            getEffectiveScale: getEffectiveScale
+          x: b.x,
+          y: floorY()
         };
+      }
+    });
+    s.push({
+      anim: 'sleep',
+      dur: 20000,
+      tick: function tick(b, tt) {
+        if (!b._zz || tt - b._zz > 2000 || tt < b._zz) {
+          b._zz = tt;
+          pop('zzz', b.headX() + 8 * b.facing, b.headY() - 10, {
+            motion: 'zzz',
+            life: 2200
+          });
+        }
+      }
+    });
+    return s;
+  }
+  function brain(t) {
+    for (var i = 0; i < actors.length; i++) {
+      var a = actors[i];
+      if (!a.idle()) continue;
+      var ch = chooseBehavior(a);
+      if (ch) {
+        a._lastBehavior = ch.id;
+        a.run(ch.steps, 0);
+      } else a.run([{
+        anim: 'sit',
+        dur: 3000
+      }], 0);
     }
-    
+    if (t > nextEventAt) randomEvent();
+    if (actors.length > 1 && t > nextSocialAt) socialEvent();
+  }
 
+  // ---------- Случайные события ----------
 
-    /* ==================== ui-panel.js ==================== */
-
-    /* ==========================================================================
-       LAMPA PET 3.0 — Native Lampa Menu Hub Component (6 Sections + Live Sprites)
-       Includes 6 Coat Skins, One-Click Name Presets, Live 15-Level Evolution Grid,
-       8-Bit Sound Toggle & Full TV D-Pad Navigation
-       ========================================================================== */
-    
-    function lpEscapeHtml(str) {
-        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  function scheduleEvent(first) {
+    var m = settings().mischief;
+    var base = {
+      off: 0,
+      rare: 240000,
+      normal: 120000,
+      often: 60000
+    }[m];
+    if (!base) {
+      nextEventAt = Infinity;
+      return;
     }
-    
-    function lpShowLevelUpToast(title, desc, badgeText) {
-        var existing = document.getElementById('lp-levelup-toast');
-        if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
-        var el = document.createElement('div');
-        el.id = 'lp-levelup-toast';
-        el.className = 'lp-levelup-toast';
-        el.innerHTML = '<div class="lp-toast-badge">' + lpEscapeHtml(badgeText || '★') + '</div>' +
-            '<div><div class="lp-toast-title">' + lpEscapeHtml(title) + '</div><div class="lp-toast-desc">' + lpEscapeHtml(desc) + '</div></div>';
-        document.body.appendChild(el);
-        setTimeout(function () { el.classList.add('lp-toast-show'); }, 30);
+    nextEventAt = now() + (first ? base * 0.5 : base) * rand(0.7, 1.4);
+  }
+  function randomEvent(forced) {
+    scheduleEvent(false);
+    var a = actors[0];
+    if (!a || a.priority >= 2 && !forced || isSleeping()) return;
+    var p = a.pet;
+    var events = [{
+      id: 'find',
+      w: 3 + p.traits.curious * 3
+    }, {
+      id: 'toy',
+      w: 2 + p.traits.playful * 3
+    }, {
+      id: 'nap',
+      w: 1 + p.traits.lazy * 3
+    }, {
+      id: 'scratch',
+      w: settings().allowScratch ? 1 + p.traits.mischief * 3 : 0
+    }, {
+      id: 'skit',
+      w: 2
+    }, {
+      id: 'hide',
+      w: 1 + p.traits.mischief * 2
+    }, {
+      id: 'attention',
+      w: 1 + p.traits.affection * 3
+    }];
+    var ev = forced || weighted(events, function (x) {
+      return x.w;
+    }).id;
+    var c = context(a);
+    var steps = null;
+    if (ev === 'find') steps = fetchItemScript(a);else if (ev === 'toy') steps = toyPlay(a, c.toy.id, c.toy.play);else if (ev === 'nap') steps = BEHAVIORS.nap.build(a, extendCtx(c, {
+      sleepy: 80
+    }));else if (ev === 'scratch') steps = BEHAVIORS.scratch_card.build(a, c);else if (ev === 'hide') steps = BEHAVIORS.hide_behind.build(a, c);else if (ev === 'attention') steps = BEHAVIORS.ask_attention.build(a, c);else if (ev === 'skit') {
+      var skits = c.genre ? genre(c.genre).behaviors : ['pratfall', 'dance', 'silly_jump'];
+      var id = pick(skits);
+      var cc = extendCtx(c, {
+        genreStrength: 1,
+        genre: BEHAVIORS[id] && BEHAVIORS[id].genre
+      });
+      steps = BEHAVIORS[id] ? BEHAVIORS[id].build(a, cc) : null;
+    }
+    if (steps && steps.length) {
+      a._lastBehavior = 'event_' + ev;
+      a.run(steps, 1);
+    }
+  }
+  function extendCtx(c, o) {
+    var r = {};
+    for (var k in c) r[k] = c[k];
+    for (k in o) r[k] = o[k];
+    return r;
+  }
+
+  // Питомец убегает за край экрана и приносит находку (реально попадает в инвентарь)
+  function fetchItemScript(a) {
+    var vw = viewport().w;
+    var left = a.x < vw / 2;
+    var s = [];
+    if (a.anchor) s.push({
+      anim: 'crouch',
+      dur: 150
+    }, {
+      jump: function jump(b) {
+        return {
+          x: b.x,
+          y: floorY()
+        };
+      }
+    });
+    s.push({
+      anim: 'sniff',
+      dur: 1200
+    });
+    s.push({
+      walk: left ? -40 : vw + 40,
+      anim: 'run'
+    });
+    s.push({
+      call: function call(b) {
+        b.hidden = true;
+      }
+    });
+    s.push({
+      wait: rand(2500, 5000)
+    });
+    var entry = null;
+    s.push({
+      call: function call(b) {
+        b.hidden = false;
+        entry = findTrinket();
+        b._carry = entry ? entry.id : null;
+      }
+    });
+    s.push({
+      walk: vw * rand(0.35, 0.65),
+      anim: 'walk'
+    });
+    s.push({
+      face: 'center'
+    });
+    s.push({
+      call: function call(b) {
+        if (!entry) return;
+        var icon = entry.type === 'item' ? 'gift' : entry.id;
+        prop(icon === 'capsule' ? 'capsule' : icon, b.x + 16 * b.facing, b.y - 6, 3500, 'lpet-drop');
+        burst('sparkle', b.x + 16 * b.facing, b.y - 20, 3, {
+          spread: 18
+        });
+        label(t('pet_found') + ': ' + itemName(entry.id), b.headX(), b.headY() - 30, 3200);
+        world.sound('loot', b);
+      }
+    });
+    s.push({
+      anim: 'hold',
+      dur: 2600
+    });
+    s.push({
+      anim: 'happy',
+      dur: 1000
+    });
+    return s;
+  }
+  function socialEvent() {
+    nextSocialAt = now() + rand(60000, 150000);
+    var idle = actors.filter(function (x) {
+      return x.priority < 2;
+    });
+    if (idle.length < 2 || isSleeping()) return;
+    var a = idle[0];
+    var p = idle[1 + Math.floor(Math.random() * (idle.length - 1))];
+    var fr = friendship(a.pet.id, p.pet.id);
+    var sleepy = emotionMap(a.pet).sleepy > 60 && emotionMap(p.pet).sleepy > 50;
+    var opts = [{
+      id: 'chase',
+      w: 3 + a.pet.traits.playful * 3
+    }, {
+      id: 'sniff',
+      w: 2
+    }, {
+      id: 'play_wrestle',
+      w: 2 + (fr > 20 ? 2 : 0)
+    }, {
+      id: 'groom',
+      w: fr > 30 ? 3 : 0.5
+    }, {
+      id: 'sleep_together',
+      w: sleepy ? 6 : fr > 40 ? 1 : 0
+    }, {
+      id: 'conflict',
+      w: fr < 10 ? 1.5 + (a.pet.species !== p.pet.species ? 1 : 0) : 0.3
+    }];
+    var id = weighted(opts, function (x) {
+      return x.w;
+    }).id;
+    var sc = SOCIAL[id](a, p);
+    a.run(sc.a, 1);
+    p.run(sc.p, 1);
+    addFriendship(a.pet.id, p.pet.id, sc.friendship);
+  }
+  function forceSocial() {
+    nextSocialAt = 0;
+    socialEvent();
+  }
+
+  // ---------- Реакции ----------
+
+  function center() {
+    return viewport().w * rand(0.4, 0.6);
+  }
+  function toFloor(a) {
+    if (a.anchor) return [{
+      anim: 'crouch',
+      dur: 120
+    }, {
+      jump: function jump(b) {
+        return {
+          x: b.x,
+          y: floorY()
+        };
+      }
+    }];
+    return [];
+  }
+  function petActor(a) {
+    a = a || actors[0];
+    if (!a) return;
+    var res = petPet(a.pet);
+    var s = toFloor(a);
+    a.clip = null;
+    if (res.annoyed) {
+      s.push({
+        call: function call(b) {
+          world.sound(b.pet.species === 'cat' ? 'hiss' : 'bark', b);
+          pop('anger', b.headX(), b.headY() - 10);
+        }
+      });
+      s.push({
+        anim: a.pet.species === 'cat' ? 'hiss' : 'bark',
+        dur: 1400
+      });
+    } else {
+      s.push({
+        call: function call(b) {
+          world.sound(b.pet.species === 'cat' ? 'purr' : 'happy', b);
+          burst('heart', b.headX(), b.headY() - 6, res.forgiven ? 5 : 3, {
+            spread: 20
+          });
+        }
+      });
+      s.push({
+        anim: 'pet',
+        dur: 2200
+      });
+      if (res.forgiven) s.push({
+        call: function call(b) {
+          label(t('pet_forgiven'), b.headX(), b.headY() - 30, 2500);
+        }
+      }, {
+        anim: 'happy',
+        dur: 1200
+      });
+    }
+    a.run(s, 3);
+  }
+  function feedScene(a, res, label$1) {
+    a = a || actors[0];
+    if (!a) return;
+    var s = toFloor(a);
+    a.clip = null;
+    s.push({
+      walk: center(),
+      anim: 'run'
+    });
+    s.push({
+      face: 1
+    });
+    s.push({
+      call: function call(b) {
+        prop('bowl', b.x + 20 * b.ps, b.y - 3 * b.ps, 4200, 'lpet-bowl', {
+          scale: b.ps
+        });
+        if (label$1) label(label$1, b.headX(), b.headY() - 34, 3000, 'lpet-label--food');
+      }
+    });
+    s.push({
+      anim: 'eat',
+      dur: 3000,
+      tick: function tick(b, tt) {
+        if (!b._e || tt - b._e > 700 || tt < b._e) {
+          b._e = tt;
+          world.sound('eat', b);
+        }
+      }
+    });
+    s.push({
+      call: function call(b) {
+        burst('heart', b.headX(), b.headY() - 6, 3, {
+          spread: 24
+        });
+        world.sound('happy', b);
+      }
+    });
+    s.push({
+      anim: 'happy',
+      dur: 1500
+    });
+    if (res && res.loot && res.loot.length) {
+      s.push({
+        call: function call(b) {
+          showLoot(b, res.loot);
+        }
+      });
+      s.push({
+        anim: 'hold',
+        dur: 2200
+      });
+    }
+    a.run(s, 3);
+  }
+  function showLoot(b, loot) {
+    for (var i = 0; i < loot.length && i < 4; i++) {
+      (function (e, k) {
         setTimeout(function () {
-            el.classList.remove('lp-toast-show');
-            setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 400);
-        }, 4600);
+          var icon = e.type === 'item' ? 'gift' : e.type === 'capsule' ? 'capsule' : e.id;
+          var x = b.x + (k - (loot.length - 1) / 2) * 40;
+          prop(icon, x, b.headY() - 40, 2600, 'lpet-loot', {
+            scale: b.ps
+          });
+          label(itemName(e.converted || e.id), x, b.headY() - 64, 2600, 'lpet-label--loot');
+          world.sound('loot', b);
+        }, k * 450);
+      })(loot[i], i);
     }
-    
-    function lpCreateHubComponent(progression, behavior) {
-        var activeTab = 'pet';
-        var activeCat = 'coats'; /* coats | collar | bow | hat | glasses | scarf | costume | headphones | festive | rare */
-        var confirmResetPending = false;
-    
-        function sizeLabel(val) {
-            if (val === 'small') return 'Маленький';
-            if (val === 'medium') return 'Средний';
-            if (val === 'large') return 'Макс. (как на фото)';
-            return 'Авто (рост каждые 3 просмотра)';
+  }
+  function growScene(pet) {
+    var a = actorOf(pet);
+    if (!a) return;
+    var s = toFloor(a);
+    s.push({
+      walk: center(),
+      anim: 'run'
+    });
+    s.push({
+      face: 1
+    });
+    s.push({
+      anim: 'happy',
+      dur: 800
+    });
+    s.push({
+      call: function call(b) {
+        b.el.className += ' lpet-actor--glow';
+        burst('sparkle', b.headX(), b.headY(), 6, {
+          spread: 40,
+          life: 1800
+        });
+        world.sound('grow', b);
+      }
+    });
+    s.push({
+      anim: 'idle',
+      dur: 1300,
+      tick: function tick(b, tt) {
+        b.squash = 1 + Math.sin(tt / 60) * 0.06;
+        b.dirty = true;
+      }
+    });
+    s.push({
+      call: function call(b) {
+        b.squash = 0.7;
+        b.rebuild();
+        burst('star', b.headX(), b.headY(), 6, {
+          spread: 50,
+          life: 1800
+        });
+      }
+    });
+    s.push({
+      anim: 'happy',
+      dur: 600,
+      tick: function tick(b, tt) {
+        b.squash = Math.min(1, 0.7 + tt / 600 * 0.3);
+        b.dirty = true;
+      }
+    });
+    s.push({
+      call: function call(b) {
+        b.squash = 1;
+        b.el.className = b.el.className.replace(' lpet-actor--glow', '');
+        label(t('pet_stage_' + b.pet.stage) + '!', b.headX(), b.headY() - 34, 3500, 'lpet-label--big');
+      }
+    });
+    s.push({
+      anim: 'happy',
+      dur: 1500
+    });
+    a.run(s, 4);
+  }
+  function actorOf(pet) {
+    for (var i = 0; i < actors.length; i++) if (actors[i].pet.id === pet.id) return actors[i];
+    return null;
+  }
+  function playWithToy(toyId) {
+    var a = actors[0];
+    if (!a) return;
+    var td = toy(toyId);
+    played(a.pet);
+    a.clip = null;
+    a.run(toyPlay(a, td.id, td.play), 3);
+  }
+  function genreReaction(genreId) {
+    var a = actors[0];
+    if (!a || !genreId) return;
+    var def = genre(genreId);
+    if (!def) return;
+    var c = context(a);
+    c.genre = genreId;
+    c.genreStrength = 1;
+    var id = pick(def.behaviors);
+    var b = BEHAVIORS[id];
+    if (!b) return;
+    var steps = b.build(a, c);
+    if (steps) a.run(steps, 2);
+  }
+
+  // Реакции на события Lampa (вызывает integration)
+  function react(type, data) {
+    var a = actors[0];
+    if (!a) return;
+    var c;
+    switch (type) {
+      case 'card-open':
+        // открыта карточка фильма: любопытство + реакция на жанр
+        if (a.priority >= 2) return;
+        c = context(a);
+        if (data && data.genres && data.genres.length && chance(0.5) && settings().allowGenre) {
+          var g = data.genres[0];
+          var gb = genre(g);
+          if (gb) {
+            var bid = pick(gb.behaviors);
+            var cc = extendCtx(c, {
+              genre: g,
+              genreStrength: 0.6
+            });
+            var st = BEHAVIORS[bid] && BEHAVIORS[bid].build(a, cc);
+            if (st) {
+              a.run([{
+                wait: 1200
+              }].concat(st), 1);
+              return;
+            }
+          }
         }
-    
-        function speedLabel(val) {
-            if (val === 'slow') return 'Спокойная';
-            if (val === 'fast') return 'Бодрая';
-            return 'Обычная';
+        if (c.scan.buttons.length && chance(0.4)) {
+          var jb = BEHAVIORS.jump_button.build(a, c);
+          if (jb) a.run([{
+            wait: 1500
+          }].concat(jb), 1);
         }
-    
-        function cycleValue(list, current) {
-            return list[(list.indexOf(current) + 1) % list.length];
+        break;
+      case 'player-start':
+        // питомец «садится смотреть», затем мир скрывается
+        break;
+      case 'return':
+        // возвращение из плеера
+        var sc = toFloor(a);
+        sc.push({
+          walk: center(),
+          anim: 'run'
+        });
+        sc.push({
+          face: 'center'
+        });
+        if (data && data.long) sc.push({
+          call: function call(b) {
+            label(t('pet_missed_you'), b.headX(), b.headY() - 30, 2600);
+          }
+        });
+        sc.push({
+          call: function call(b) {
+            world.sound('hello', b);
+            burst('heart', b.headX(), b.headY(), 2);
+          }
+        });
+        sc.push({
+          anim: 'happy',
+          dur: 1600
+        });
+        a.run(sc, 2);
+        break;
+      case 'key':
+        keyTimes.push(now());
+        while (keyTimes.length && now() - keyTimes[0] > 2000) keyTimes.shift();
+        if (a.priority >= 2) return;
+        if (keyTimes.length > 8 && chance(0.3)) {
+          keyTimes = [];
+          a.run([{
+            call: function call(b) {
+              bubble('exclaim', b.headX(), b.headY() - 30, 1200);
+            }
+          }, {
+            anim: 'peek',
+            dur: 1200
+          }], 1);
+        } else if (data && data.enter && chance(0.15) && !a.anchor) {
+          a.run([{
+            anim: 'crouch',
+            dur: 120
+          }, {
+            jump: function jump(b) {
+              return {
+                x: b.x + 10 * b.facing,
+                y: floorY()
+              };
+            },
+            h: 40
+          }], 1);
+        } else if (chance(0.06) && a.idle()) {
+          var f = focused();
+          if (f) a.facing = f.rect.left + f.rect.width / 2 > a.x ? 1 : -1;
+          a.dirty = true;
         }
-    
-        function renderHubHtml() {
-            var st = progression.getState();
-            var set = progression.getSettings();
-            var growth = progression.getGrowth();
-            var rank = progression.getRank();
-            var health = progression.getHealth();
-            var coat = lpGetCoatPalette(st.coat);
-            var nextXp = lpXpForNextLevel(st.level);
-            var pct = Math.min(100, Math.round((st.xp / nextXp) * 100));
-            var hpCls = 'lp-hp-bar-fill' + (health.hp <= 35 ? ' lp-hp-crit' : (health.hp < 85 ? ' lp-hp-warn' : ''));
-    
-            var tabs = [
-                { id: 'pet',          label: 'Мой питомец' },
-                { id: 'wardrobe',     label: 'Гардероб и Окрасы' },
-                { id: 'collection',   label: 'Коллекция (15 ур.)' },
-                { id: 'achievements', label: 'Достижения' },
-                { id: 'stats',        label: 'Статистика' },
-                { id: 'settings',     label: 'Настройки' }
-            ];
-    
-            var tabsHtml = '<div class="lp-hub-tabs">';
-            for (var t = 0; t < tabs.length; t++) {
-                var cls = 'lp-tab-btn lp-focusable' + (activeTab === tabs[t].id ? ' lp-active' : '');
-                tabsHtml += '<div class="' + cls + '" data-lp-action="tab" data-lp-val="' + tabs[t].id + '">' + lpEscapeHtml(tabs[t].label) + '</div>';
-            }
-            tabsHtml += '</div>';
-    
-            var bodyHtml = '';
-    
-            if (activeTab === 'pet') {
-                bodyHtml = '' +
-                    '<div class="lp-grid-2">' +
-                        '<div class="lp-card-btn lp-focusable" data-lp-action="pet"><div><div class="lp-item-name">Погладить питомца</div><div class="lp-item-sub">Поднять настроение котику</div></div><div class="lp-item-tag">♥</div></div>' +
-                        '<div class="lp-card-btn lp-focusable" data-lp-action="cycle_name"><div><div class="lp-item-name">Сменить кличку</div><div class="lp-item-sub">Сейчас: ' + lpEscapeHtml(st.name) + '</div></div><div class="lp-item-tag">✎</div></div>' +
-                        '<div class="lp-card-btn lp-focusable" data-lp-action="tab" data-lp-val="wardrobe"><div><div class="lp-item-name">Гардероб и 6 окрасов</div><div class="lp-item-sub">Окрас: ' + lpEscapeHtml(coat.name) + ' • Вещей: ' + lpCountUnlockedItems(st) + '/' + LP_WARDROBE_CATALOG.length + '</div></div><div class="lp-item-tag">→</div></div>' +
-                        '<div class="lp-card-btn lp-focusable" data-lp-action="toggle_temp_hide"><div><div class="lp-item-name">' + (set.tempHidden ? 'Показать кота на экране' : 'Временно скрыть кота') + '</div><div class="lp-item-sub">Прогресс и рост сохраняются</div></div><div class="lp-item-tag">' + (set.tempHidden ? '👁' : '✕') + '</div></div>' +
-                    '</div>' +
-                    '<div class="lp-section-title">Фишки LAMPA PET 3.0</div>' +
-                    '<div class="lp-history-row"><span>Рост размера котика</span><span class="lp-history-xp">Каждые 3 просмотра (до 15 просм.)</span></div>' +
-                    '<div class="lp-history-row"><span>Кинокритик (реакция на рейтинг)</span><span class="lp-history-xp">Реагирует на ★ фильма</span></div>' +
-                    '<div class="lp-history-row"><span>Охота за лазерной точкой и бабочкой</span><span class="lp-history-xp">Редкие события</span></div>' +
-                    '<div class="lp-history-row"><span>Без просмотров более 3 дней</span><span class="lp-history-xp" style="color:#ff6b81">Начинает умирать (оживает после фильма)</span></div>';
-            } else if (activeTab === 'wardrobe') {
-                bodyHtml += '<div class="lp-cat-pills">';
-                bodyHtml += '<div class="lp-cat-pill lp-focusable' + (activeCat === 'coats' ? ' lp-active' : '') + '" data-lp-action="cat" data-lp-val="coats">Окрасы (6)</div>';
-                for (var c = 0; c < LP_WARDROBE_CATEGORIES.length; c++) {
-                    var cat = LP_WARDROBE_CATEGORIES[c];
-                    bodyHtml += '<div class="lp-cat-pill lp-focusable' + (activeCat === cat.id ? ' lp-active' : '') + '" data-lp-action="cat" data-lp-val="' + cat.id + '">' + lpEscapeHtml(cat.title) + '</div>';
-                }
-                bodyHtml += '</div><div class="lp-grid-2">';
-    
-                if (activeCat === 'coats') {
-                    for (var k = 0; k < LP_COAT_PALETTES.length; k++) {
-                        var cp = LP_COAT_PALETTES[k];
-                        var cUnl = lpIsCoatUnlocked(cp, st);
-                        var cAct = st.coat === cp.id;
-                        bodyHtml += '' +
-                            '<div class="lp-card-btn lp-focusable' + (cAct ? ' lp-equipped' : '') + (!cUnl ? ' lp-locked' : '') + '" data-lp-action="coat" data-lp-val="' + cp.id + '">' +
-                                '<div><div class="lp-item-name">' + lpEscapeHtml(cp.name) + '</div><div class="lp-item-sub">' + lpEscapeHtml(cp.unlockText) + '</div></div>' +
-                                '<div class="lp-item-tag">' + (!cUnl ? 'Закрыто' : (cAct ? 'Выбран' : 'Выбрать')) + '</div>' +
-                            '</div>';
-                    }
-                } else {
-                    for (var i = 0; i < LP_WARDROBE_CATALOG.length; i++) {
-                        var item = LP_WARDROBE_CATALOG[i];
-                        if (item.category !== activeCat) continue;
-                        var unlocked = lpIsItemUnlocked(item, st);
-                        var eq = st.equipped[item.category] === item.id;
-                        bodyHtml += '' +
-                            '<div class="lp-card-btn lp-focusable' + (eq ? ' lp-equipped' : '') + (!unlocked ? ' lp-locked' : '') + '" data-lp-action="equip" data-lp-val="' + item.id + '">' +
-                                '<div><div class="lp-item-name">' + lpEscapeHtml(item.name) + '</div><div class="lp-item-sub">' + lpEscapeHtml(unlocked ? item.rarity : item.unlockText) + '</div></div>' +
-                                '<div class="lp-item-tag">' + (!unlocked ? 'Закрыто' : (eq ? 'Надето' : 'Надеть')) + '</div>' +
-                            '</div>';
-                    }
-                }
-                bodyHtml += '</div>';
-            } else if (activeTab === 'collection') {
-                bodyHtml += '<div class="lp-section-title">Эволюция кошки от 1 до 15 уровня</div><div class="lp-grid-3">';
-                for (var e = 0; e < LP_EVOLUTION_RANKS.length; e++) {
-                    var r = LP_EVOLUTION_RANKS[e];
-                    var isUnl = st.level >= r.level;
-                    var miniSvg = lpBuildPetSVG(r.previewEquip || {}, 'sit', 'healthy', st.coat);
-                    bodyHtml += '' +
-                        '<div class="lp-evo-card ' + (isUnl ? 'lp-unlocked' : 'lp-locked') + '">' +
-                            '<div class="lp-evo-sprite">' + miniSvg + '</div>' +
-                            '<div class="lp-evo-lvl">Ур. ' + r.level + (isUnl ? ' ✓' : ' 🔒') + '</div>' +
-                            '<div class="lp-evo-title">' + lpEscapeHtml(r.title) + '</div>' +
-                            '<div class="lp-evo-desc">' + lpEscapeHtml(r.desc) + '</div>' +
-                        '</div>';
-                }
-                bodyHtml += '</div>';
-            } else if (activeTab === 'achievements') {
-                bodyHtml += '<div class="lp-grid-2">';
-                for (var a = 0; a < LP_ACHIEVEMENTS.length; a++) {
-                    var ach = LP_ACHIEVEMENTS[a];
-                    var done = st.achievements.indexOf(ach.id) !== -1;
-                    bodyHtml += '' +
-                        '<div class="lp-card-btn lp-focusable ' + (done ? 'lp-equipped' : 'lp-locked') + '" data-lp-action="noop">' +
-                            '<div><div class="lp-item-name">' + lpEscapeHtml(ach.title) + '</div><div class="lp-item-sub">' + lpEscapeHtml(ach.desc) + '</div></div>' +
-                            '<div class="lp-item-tag">' + (done ? 'Получено' : '+' + ach.xpReward + ' XP') + '</div>' +
-                        '</div>';
-                }
-                bodyHtml += '</div>';
-            } else if (activeTab === 'stats') {
-                bodyHtml += '' +
-                    '<div class="lp-grid-3">' +
-                        '<div class="lp-stat-box"><div class="lp-stat-val">' + st.stats.moviesCompleted + '</div><div class="lp-stat-lbl">Фильмов завершено</div></div>' +
-                        '<div class="lp-stat-box"><div class="lp-stat-val">' + st.stats.episodesCompleted + '</div><div class="lp-stat-lbl">Серий завершено</div></div>' +
-                        '<div class="lp-stat-box"><div class="lp-stat-val">' + st.stats.seasonsCompleted + '</div><div class="lp-stat-lbl">Сезонов завершено</div></div>' +
-                        '<div class="lp-stat-box"><div class="lp-stat-val">' + lpEscapeHtml(lpFormatDuration(st.stats.totalWatchSeconds)) + '</div><div class="lp-stat-lbl">Реального просмотра</div></div>' +
-                        '<div class="lp-stat-box"><div class="lp-stat-val">' + growth.stage + ' / ' + growth.maxStage + ' (' + Math.round(growth.scale * 100) + '%)</div><div class="lp-stat-lbl">Стадия роста кота</div></div>' +
-                        '<div class="lp-stat-box"><div class="lp-stat-val">' + (st.stats.scratchesMade || 0) + '</div><div class="lp-stat-lbl">Поцарапано постеров</div></div>' +
-                    '</div>' +
-                    '<div class="lp-section-title">История наград</div>';
-                if (!st.history || st.history.length === 0) {
-                    bodyHtml += '<div class="lp-history-row"><span>Пока нет записей — начните смотреть фильм или сериал!</span></div>';
-                } else {
-                    var lim = Math.min(st.history.length, 12);
-                    for (var h = 0; h < lim; h++) {
-                        bodyHtml += '<div class="lp-history-row"><span>' + lpEscapeHtml(st.history[h].label) + '</span><span class="lp-history-xp">+' + st.history[h].xp + ' XP</span></div>';
-                    }
-                }
-            } else if (activeTab === 'settings') {
-                bodyHtml += '' +
-                    '<div class="lp-grid-2">' +
-                        '<div class="lp-card-btn lp-focusable" data-lp-action="set_enabled"><div class="lp-item-name">Питомец на экране</div><div class="lp-item-tag">' + (set.enabled ? 'Вкл' : 'Выкл') + '</div></div>' +
-                        '<div class="lp-card-btn lp-focusable" data-lp-action="set_size"><div class="lp-item-name">Размер питомца</div><div class="lp-item-tag">' + sizeLabel(set.size) + '</div></div>' +
-                        '<div class="lp-card-btn lp-focusable" data-lp-action="set_speed"><div class="lp-item-name">Скорость кота</div><div class="lp-item-tag">' + speedLabel(set.speed) + '</div></div>' +
-                        '<div class="lp-card-btn lp-focusable" data-lp-action="set_poster"><div class="lp-item-name">Взаимодействие с постерами</div><div class="lp-item-tag">' + (set.posterInteract ? 'Вкл' : 'Выкл') + '</div></div>' +
-                        '<div class="lp-card-btn lp-focusable" data-lp-action="set_random"><div class="lp-item-name">Случайные и редкие события</div><div class="lp-item-tag">' + (set.randomActions ? 'Вкл' : 'Выкл') + '</div></div>' +
-                        '<div class="lp-card-btn lp-focusable" data-lp-action="set_health"><div class="lp-item-name">Ослабление без фильмов (3 дня)</div><div class="lp-item-tag">' + (set.healthMode ? 'Вкл' : 'Выкл') + '</div></div>' +
-                        '<div class="lp-card-btn lp-focusable" data-lp-action="set_lowpower"><div class="lp-item-name">Режим слабых устройств (ТВ)</div><div class="lp-item-tag">' + (set.lowPower ? 'Вкл' : 'Выкл') + '</div></div>' +
-                        '<div class="lp-card-btn lp-focusable" data-lp-action="set_sound"><div class="lp-item-name">8-bit звуки котика</div><div class="lp-item-tag">' + (set.retroSound ? 'Вкл' : 'Выкл') + '</div></div>' +
-                        '<div class="lp-card-btn lp-danger lp-focusable" data-lp-action="reset_progress"><div class="lp-item-name">' + (confirmResetPending ? 'Подтвердить сброс?' : 'Сбросить прогресс') + '</div><div class="lp-item-tag">' + (confirmResetPending ? 'Да!' : '↺') + '</div></div>' +
-                    '</div>';
-            }
-    
-            return '' +
-                '<div class="lp-hub-top">' +
-                    '<div class="lp-hub-avatar">' + lpBuildPetSVG(st.equipped, 'sit', health.status, st.coat) + '</div>' +
-                    '<div class="lp-hub-info">' +
-                        '<div class="lp-hub-title-row">' +
-                            '<div class="lp-hub-name">' + lpEscapeHtml(st.name) + '</div>' +
-                            '<div class="lp-lvl-pill">Ур. ' + st.level + ' • ' + lpEscapeHtml(rank.title) + '</div>' +
-                            '<div class="lp-stage-pill">' + lpEscapeHtml(growth.label) + '</div>' +
-                        '</div>' +
-                        '<div class="lp-hub-sub">' + lpEscapeHtml(behavior.getStatusLabel()) + ' • Окрас: ' + lpEscapeHtml(coat.name) + '</div>' +
-                        '<div class="lp-bar-row">' +
-                            '<div class="lp-bar-col">' +
-                                '<div class="lp-xp-bar-wrap"><div class="lp-xp-bar-fill" style="width:' + pct + '%"></div></div>' +
-                                '<div class="lp-xp-label"><span>Опыт: ' + st.xp + ' / ' + nextXp + ' XP</span><span>' + (growth.isMax ? 'Макс. размер' : 'Рост через ' + growth.nextGrowthIn + ' просм.') + '</span></div>' +
-                            '</div>' +
-                            '<div class="lp-bar-col">' +
-                                '<div class="lp-xp-bar-wrap"><div class="' + hpCls + '" style="width:' + health.hp + '%"></div></div>' +
-                                '<div class="lp-xp-label"><span>Здоровье: ' + health.hp + '%</span><span>' + lpEscapeHtml(health.label) + '</span></div>' +
-                            '</div>' +
-                        '</div>' +
-                    '</div>' +
-                '</div>' +
-                tabsHtml +
-                '<div class="lp-hub-content">' + bodyHtml + '</div>';
+        break;
+      case 'voice':
+        if (a.priority >= 3) return;
+        a.run([{
+          call: function call(b) {
+            bubble('question', b.headX(), b.headY() - 30, 1500);
+          }
+        }, {
+          anim: 'peek',
+          dur: 1500
+        }, {
+          anim: a.pet.traits.brave > 0.5 ? 'bark' : 'scared',
+          dur: 1000
+        }], 2);
+        break;
+      case 'long-absence':
+        a.run([{
+          call: function call(b) {
+            bubble('anger', b.headX(), b.headY() - 30, 2500);
+          }
+        }, {
+          anim: 'back',
+          dur: 8000
+        }], 2);
+        break;
+      case 'levelup':
+        burst('star', a.headX(), a.headY(), 4, {
+          spread: 30
+        });
+        label(t('pet_level') + ' ' + data.level + '!', a.headX(), a.headY() - 30, 2600, 'lpet-label--big');
+        world.sound('grow', a);
+        break;
+      case 'achievement':
+        prop('trophy', a.headX(), a.headY() - 40, 2600, 'lpet-loot', {
+          scale: a.ps
+        });
+        world.sound('loot', a);
+        break;
+      case 'sleep':
+        a.run(sleepScript(a), 3);
+        break;
+      case 'wake':
+        a.run([{
+          anim: 'yawn',
+          dur: 1200
+        }, {
+          anim: 'happy',
+          dur: 900
+        }], 3);
+        break;
+      case 'equip':
+        for (var i = 0; i < actors.length; i++) actors[i].rebuild();
+        if (data && data.pet && data.pet.id === a.pet.id) a.run([{
+          anim: 'happy',
+          dur: 1200
+        }], 2);
+        break;
+    }
+  }
+
+  // ---------- «Смотрим трейлер вместе» ----------
+
+  function setTrailerMode(on) {
+    trailerMode = !!on && settings().trailerBuddy;
+    var a = actors[0];
+    applyVisibility();
+    if (!a) return;
+    for (var i = 1; i < actors.length; i++) actors[i].hidden = trailerMode;
+    if (trailerMode) {
+      a.stop();
+      a.anchor = null;
+      a.clip = null;
+      a.x = 26 * a.ps;
+      a.y = viewport().h - 4;
+      a.facing = 1;
+      a.run([{
+        anim: 'back',
+        dur: 600000,
+        tick: function tick(b, tt) {
+          if (!b._tw || tt - b._tw > 9000 || tt < b._tw) {
+            b._tw = tt;
+            if (chance(0.5)) pop(pick(['heart', 'exclaim', 'note', 'question']), b.headX(), b.headY() - 8, {
+              life: 1800
+            });
+          }
         }
-    
-        function LampaPetHubComponent() {
-            var rootEl = document.createElement('div');
-            rootEl.className = 'lp-hub';
-            var focusables = [];
-            var focusIdx = 0;
-    
-            function applyFocus(idx) {
-                if (focusables.length === 0) return;
-                focusIdx = Math.max(0, Math.min(focusables.length - 1, idx));
-                for (var i = 0; i < focusables.length; i++) {
-                    if (i === focusIdx) {
-                        focusables[i].classList.add('focus');
-                        try { focusables[i].scrollIntoView({ block: 'nearest' }); } catch (e) {}
-                    } else {
-                        focusables[i].classList.remove('focus');
-                    }
-                }
-            }
-    
-            function handleAction(node) {
-                if (!node) return;
-                var act = node.getAttribute('data-lp-action');
-                var val = node.getAttribute('data-lp-val');
-                if (act !== 'reset_progress') confirmResetPending = false;
-    
-                if (act === 'tab' && val) { activeTab = val; focusIdx = 0; redraw(); }
-                else if (act === 'cat' && val) { activeCat = val; redraw(); }
-                else if (act === 'coat' && val) {
-                    var cr = progression.setCoat(val);
-                    if (!cr.ok && window.Lampa && Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('Этот окрас откроется на более высоком уровне!');
-                    redraw();
-                }
-                else if (act === 'equip' && val) {
-                    var r = progression.toggleEquip(val);
-                    if (!r.ok && r.reason === 'locked' && window.Lampa && Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('Предмет откроется по мере развития питомца!');
-                    redraw();
-                }
-                else if (act === 'cycle_name') { progression.cycleName(); redraw(); }
-                else if (act === 'pet') { behavior.petInteraction(); redraw(); }
-                else if (act === 'toggle_temp_hide') { progression.updateSetting('tempHidden', !progression.getSettings().tempHidden); redraw(); }
-                else if (act === 'set_enabled') { progression.updateSetting('enabled', !progression.getSettings().enabled); redraw(); }
-                else if (act === 'set_size') { progression.updateSetting('size', cycleValue(['auto', 'small', 'medium', 'large'], progression.getSettings().size)); redraw(); }
-                else if (act === 'set_speed') { progression.updateSetting('speed', cycleValue(['slow', 'normal', 'fast'], progression.getSettings().speed)); redraw(); }
-                else if (act === 'set_poster') { progression.updateSetting('posterInteract', !progression.getSettings().posterInteract); redraw(); }
-                else if (act === 'set_random') { progression.updateSetting('randomActions', !progression.getSettings().randomActions); redraw(); }
-                else if (act === 'set_health') { progression.updateSetting('healthMode', !progression.getSettings().healthMode); redraw(); }
-                else if (act === 'set_lowpower') { progression.updateSetting('lowPower', !progression.getSettings().lowPower); redraw(); }
-                else if (act === 'set_sound') { progression.updateSetting('retroSound', !progression.getSettings().retroSound); redraw(); }
-                else if (act === 'reset_progress') {
-                    if (!confirmResetPending) { confirmResetPending = true; redraw(); }
-                    else {
-                        confirmResetPending = false;
-                        progression.resetProgress();
-                        if (window.Lampa && Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('Прогресс Lampa Pet сброшен');
-                        redraw();
-                    }
-                }
-            }
-    
-            function redraw() {
-                rootEl.innerHTML = renderHubHtml();
-                focusables = [];
-                var nodes = rootEl.querySelectorAll('.lp-focusable');
-                for (var i = 0; i < nodes.length; i++) {
-                    focusables.push(nodes[i]);
-                    (function (idx, n) {
-                        n.addEventListener('click', function () { focusIdx = idx; applyFocus(idx); handleAction(n); });
-                    })(i, nodes[i]);
-                }
-                if (focusIdx >= focusables.length) focusIdx = Math.max(0, focusables.length - 1);
-                applyFocus(focusIdx);
-            }
-    
-            this.create = function () { redraw(); return this.render(); };
-            this.start = function () {
-                if (window.Lampa && Lampa.Controller && typeof Lampa.Controller.add === 'function') {
-                    Lampa.Controller.add('content', {
-                        toggle: function () { applyFocus(focusIdx); },
-                        left: function () {
-                            if (focusIdx === 0 && Lampa.Controller.toggle) Lampa.Controller.toggle('menu');
-                            else applyFocus(focusIdx - 1);
-                        },
-                        right: function () { applyFocus(focusIdx + 1); },
-                        up: function () { applyFocus(focusIdx - 1); },
-                        down: function () { applyFocus(focusIdx + 1); },
-                        enter: function () { handleAction(focusables[focusIdx]); },
-                        back: function () { if (window.Lampa && Lampa.Activity && typeof Lampa.Activity.backward === 'function') Lampa.Activity.backward(); }
-                    });
-                    Lampa.Controller.toggle('content');
-                }
+      }], 5);
+    } else {
+      a.stop();
+      a.y = floorY();
+    }
+  }
+
+  // ---------- Подписка на модель ----------
+
+  function bindState() {
+    bus.on('active', function () {
+      respawn();
+    });
+    bus.on('pet-added', function () {
+      if (settings().companions > 0) respawn();
+    });
+    bus.on('equip', function (d) {
+      react('equip', d);
+    });
+    bus.on('grow', function (d) {
+      growScene(d.pet);
+    });
+    bus.on('levelup', function (d) {
+      if (d.pet.id === active().id) react('levelup', d);
+    });
+    bus.on('achievement', function (d) {
+      react('achievement', d);
+    });
+    bus.on('sleep', function () {
+      react('sleep');
+    });
+    bus.on('wake', function () {
+      react('wake');
+    });
+    bus.on('visibility', applyVisibility);
+    bus.on('long-absence', function () {
+      setTimeout(function () {
+        react('long-absence');
+      }, 3000);
+    });
+    bus.on('settings', function (d) {
+      if (d.name === 'size') onResize();
+      if (d.name === 'fps') fpsLimit = computeFps();
+      if (d.name === 'companions') respawn();
+      if (d.name === 'mischief') scheduleEvent(false);
+      if (d.name === 'enabled') applyVisibility();
+    });
+  }
+
+  // Запустить конкретное поведение (для расширений и отладки): LampaPet.world.runBehavior('climb_card')
+  function runBehavior(id, genreId) {
+    var a = actors[0];
+    var b = BEHAVIORS[id];
+    if (!a || !b) return false;
+    var c = context(a);
+    if (genreId) c = extendCtx(c, {
+      genre: genreId,
+      genreStrength: 1
+    });
+    var steps = b.build(a, c);
+    if (!steps) return false;
+    a.run(steps, 2);
+    return true;
+  }
+  function actorsList() {
+    return actors;
+  }
+
+  var world$1 = /*#__PURE__*/Object.freeze({
+    __proto__: null,
+    actorsList: actorsList,
+    applyVisibility: applyVisibility,
+    feedScene: feedScene,
+    forceSocial: forceSocial,
+    genreReaction: genreReaction,
+    growScene: growScene,
+    init: init,
+    mainActor: mainActor,
+    petActor: petActor,
+    playWithToy: playWithToy,
+    ps: ps,
+    randomEvent: randomEvent,
+    react: react,
+    respawn: respawn,
+    runBehavior: runBehavior,
+    setSuppressed: setSuppressed,
+    setTrailerMode: setTrailerMode,
+    treatDef: treat,
+    visible: visible
+  });
+
+  // Подарки питомцев.
+  //
+  // Два режима:
+  // 1) Сервер подарков (рекомендуется). Адрес задаётся в настройках. Питомец загружается на сервер,
+  //    получатель вводит короткий код (6 символов), сервер выдаёт питомца ОДИН раз (атомарно).
+  //    Отправитель может отозвать неполученный подарок — питомец вернётся. Эталонный сервер: /server.
+  // 2) Офлайн-код (без сервера). Питомец кодируется в строку с контрольной суммой.
+  //    Ограничение (честно показывается пользователю): без сервера нельзя гарантировать
+  //    одноразовость — тот же код можно ввести на нескольких устройствах. На одном устройстве
+  //    повторное получение блокируется. Питомец у отправителя удаляется сразу.
+  //
+  // Подарок содержит «гены» (seed), имя, вид, прогресс (просмотры, уровень, опыт, стадию).
+  // Предметы гардероба остаются у отправителя (это коллекция аккаунта, а не питомца).
+
+  var PREFIX = 'LP1';
+
+  // ---------- Сериализация ----------
+
+  function petPayload(p) {
+    return {
+      v: 1,
+      gid: uid('g'),
+      seed: p.seed,
+      sp: p.species,
+      n: p.name,
+      vw: p.views,
+      lv: p.level,
+      xp: p.xp,
+      st: p.stage,
+      b: p.bornAt,
+      gv: p.genreViews || {}
+    };
+  }
+  function petFromPayload(d) {
+    if (!d || typeof d.seed !== 'number' || d.sp !== 'cat' && d.sp !== 'dog') return null;
+    var p = createPet({
+      seed: d.seed,
+      species: d.sp,
+      origin: 'gift',
+      name: String(d.n || '').slice(0, 18) || undefined
+    });
+    // Внешность обязана совпасть с отправленной: проверяем детерминированную генерацию
+    var g = genesFromSeed(d.seed, d.sp);
+    if (g.breed !== p.breed) return null;
+    p.views = Math.max(0, d.vw | 0);
+    p.level = Math.max(1, d.lv | 0);
+    p.xp = Math.max(0, d.xp | 0);
+    p.stage = Math.max(0, Math.min(2, d.st | 0));
+    p.bornAt = typeof d.b === 'number' && d.b < now() ? d.b : now();
+    p.genreViews = d.gv && typeof d.gv === 'object' ? d.gv : {};
+    p.history.push({
+      ts: now(),
+      type: 'gift_in'
+    });
+    return p;
+  }
+  function b64encode(str) {
+    var utf8 = unescape(encodeURIComponent(str));
+    return btoa(utf8).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64decode(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    return decodeURIComponent(escape(atob(s)));
+  }
+  function encodeOffline(p) {
+    var payload = petPayload(p);
+    var json = JSON.stringify(payload);
+    var body = b64encode(json);
+    var sum = (hash32(body) % 1679616).toString(36); // 4 символа base36
+    while (sum.length < 4) sum = '0' + sum;
+    return {
+      code: PREFIX + '-' + body + '-' + sum,
+      gid: payload.gid
+    };
+  }
+  function decodeOffline(code) {
+    code = String(code || '').replace(/\s+/g, '');
+    var parts = code.split('-');
+    if (parts.length < 3 || parts[0] !== PREFIX) return {
+      error: 'format'
+    };
+    var sum = parts[parts.length - 1];
+    var body = parts.slice(1, parts.length - 1).join('-');
+    var expect = (hash32(body) % 1679616).toString(36);
+    while (expect.length < 4) expect = '0' + expect;
+    if (expect !== sum) return {
+      error: 'checksum'
+    };
+    try {
+      var d = JSON.parse(b64decode(body));
+      return {
+        data: d
+      };
+    } catch (e) {
+      return {
+        error: 'format'
+      };
+    }
+  }
+
+  // ---------- Офлайн ----------
+
+  function giftOffline(petId) {
+    var S = get();
+    var p = pet(petId);
+    if (!p || S.pets.length <= 1) return {
+      error: 'last'
+    };
+    var enc = encodeOffline(p);
+    var removed = removePet(petId);
+    if (!removed) return {
+      error: 'last'
+    };
+    S.gifts.sent.unshift({
+      ts: now(),
+      mode: 'offline',
+      name: p.name,
+      breed: p.breed,
+      code: enc.code,
+      gid: enc.gid
+    });
+    if (S.gifts.sent.length > 30) S.gifts.sent.length = 30;
+    S.stats.giftsSent++;
+    checkAchievements();
+    save(true);
+    return {
+      code: enc.code
+    };
+  }
+  function receiveOffline(code) {
+    var S = get();
+    var dec = decodeOffline(code);
+    if (dec.error) return dec;
+    var d = dec.data;
+    for (var i = 0; i < S.gifts.received.length; i++) if (S.gifts.received[i].gid === d.gid) return {
+      error: 'used'
+    };
+    for (i = 0; i < S.gifts.sent.length; i++) if (S.gifts.sent[i].gid === d.gid) return {
+      error: 'own'
+    };
+    if (S.pets.length >= 12) return {
+      error: 'full'
+    };
+    var p = petFromPayload(d);
+    if (!p) return {
+      error: 'format'
+    };
+    addPet(p);
+    S.gifts.received.unshift({
+      ts: now(),
+      mode: 'offline',
+      name: p.name,
+      breed: p.breed,
+      gid: d.gid
+    });
+    S.stats.giftsReceived++;
+    checkAchievements();
+    save(true);
+    return {
+      pet: p
+    };
+  }
+
+  // ---------- Сервер ----------
+
+  function base() {
+    var b = String(settings().giftServer || '').trim().replace(/\/+$/, '');
+    return /^https?:\/\//i.test(b) ? b : '';
+  }
+  function serverEnabled() {
+    return !!base();
+  }
+  function request(method, path, body, ok, fail) {
+    var b = base();
+    if (!b) return fail({
+      error: 'noserver'
+    });
+    var xhr = new XMLHttpRequest();
+    xhr.open(method, b + path, true);
+    xhr.timeout = 15000;
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.onload = function () {
+      var json = null;
+      try {
+        json = JSON.parse(xhr.responseText);
+      } catch (e) {}
+      if (xhr.status >= 200 && xhr.status < 300 && json) ok(json);else fail({
+        error: json && json.error || 'http_' + xhr.status
+      });
+    };
+    xhr.onerror = function () {
+      fail({
+        error: 'network'
+      });
+    };
+    xhr.ontimeout = function () {
+      fail({
+        error: 'network'
+      });
+    };
+    try {
+      xhr.send(body ? JSON.stringify(body) : null);
+    } catch (e) {
+      fail({
+        error: 'network'
+      });
+    }
+  }
+  function giftServer(petId, done) {
+    var S = get();
+    var p = pet(petId);
+    if (!p || S.pets.length <= 1) return done({
+      error: 'last'
+    });
+    var payload = petPayload(p);
+    request('POST', '/api/gifts', {
+      pet: payload,
+      from: S.deviceId
+    }, function (res) {
+      if (!res.code) return done({
+        error: 'server'
+      });
+      // питомец уходит только после подтверждения сервером
+      removePet(petId);
+      S.gifts.sent.unshift({
+        ts: now(),
+        mode: 'server',
+        name: p.name,
+        breed: p.breed,
+        code: res.code,
+        gid: payload.gid,
+        status: 'pending',
+        payload: payload
+      });
+      if (S.gifts.sent.length > 30) S.gifts.sent.length = 30;
+      S.stats.giftsSent++;
+      checkAchievements();
+      save(true);
+      done({
+        code: res.code,
+        expiresAt: res.expiresAt
+      });
+    }, done);
+  }
+  function claimServer(code, done) {
+    var S = get();
+    code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length < 4) return done({
+      error: 'format'
+    });
+    if (S.pets.length >= 12) return done({
+      error: 'full'
+    });
+    request('POST', '/api/gifts/' + code + '/claim', {
+      to: S.deviceId
+    }, function (res) {
+      var p = petFromPayload(res.pet);
+      if (!p) return done({
+        error: 'format'
+      });
+      addPet(p);
+      S.gifts.received.unshift({
+        ts: now(),
+        mode: 'server',
+        name: p.name,
+        breed: p.breed,
+        code: code
+      });
+      S.stats.giftsReceived++;
+      checkAchievements();
+      save(true);
+      done({
+        pet: p
+      });
+    }, done);
+  }
+
+  // Отозвать неполученный подарок — питомец возвращается
+  function cancelServer(entry, done) {
+    var S = get();
+    request('POST', '/api/gifts/' + entry.code + '/cancel', {
+      from: S.deviceId
+    }, function (res) {
+      var p = petFromPayload(res.pet || entry.payload);
+      if (p) {
+        p.origin = 'returned';
+        addPet(p);
+      }
+      entry.status = 'cancelled';
+      save(true);
+      done({
+        pet: p
+      });
+    }, done);
+  }
+  function refreshStatuses(done) {
+    var S = get();
+    var pending = S.gifts.sent.filter(function (g) {
+      return g.mode === 'server' && g.status === 'pending';
+    });
+    var left = pending.length;
+    if (!left) return done && done();
+    pending.forEach(function (g) {
+      request('GET', '/api/gifts/' + g.code + '?from=' + encodeURIComponent(S.deviceId), null, function (res) {
+        if (res.status) g.status = res.status;
+        if (--left === 0) {
+          save();
+          if (done) done();
+        }
+      }, function () {
+        if (--left === 0 && done) done();
+      });
+    });
+  }
+  function ping(url, done) {
+    var xhr = new XMLHttpRequest();
+    try {
+      xhr.open('GET', String(url).replace(/\/+$/, '') + '/api/health', true);
+      xhr.timeout = 8000;
+      xhr.onload = function () {
+        done(xhr.status === 200);
+      };
+      xhr.onerror = function () {
+        done(false);
+      };
+      xhr.ontimeout = function () {
+        done(false);
+      };
+      xhr.send();
+    } catch (e) {
+      done(false);
+    }
+  }
+
+  // Отдельное меню Lampa Pet — компонент Lampa (Lampa.Component.add('lampa_pet', PetMenu)).
+  // Разделы: Мой питомец, Гардероб, Коллекция, Кормление, Игрушки, Достижения, Подарки, Настройки.
+  // Навигация пультом: все интерактивные элементы — .selector, перемещение — глобальный Navigator Lampa.
+
+  var TABS = ['pet', 'wardrobe', 'collection', 'feeding', 'toys', 'achievements', 'gifts', 'settings'];
+  var TAB_ICONS = {
+    pet: 'paw',
+    wardrobe: 'star',
+    collection: 'heart',
+    feeding: 'bowl',
+    toys: 'toy_ball',
+    achievements: 'trophy',
+    gifts: 'gift',
+    settings: 'sparkle'
+  };
+  function PetMenu(object) {
+    var self = this;
+    var html = $('<div class="lpet-menu"></div>');
+    var tabsEl = $('<div class="lpet-menu__tabs"></div>');
+    var scroll = new Lampa.Scroll({
+      mask: true,
+      over: true,
+      step: 300
+    });
+    var body = $('<div class="lpet-menu__body"></div>');
+    var tab = object && object.tab && TABS.indexOf(object.tab) !== -1 ? object.tab : 'pet';
+    var last = null;
+    var timers = [];
+    var alive = true;
+    var wardrobeSlot = 'skin';
+    var busListeners = [];
+    scroll.minus && scroll.minus();
+    scroll.append(body);
+    html.append(tabsEl).append($('<div class="lpet-menu__content"></div>').append(scroll.render()));
+    function later(fn, ms) {
+      var id = setTimeout(fn, ms);
+      timers.push(id);
+      return id;
+    }
+    function every(fn, ms) {
+      var id = setInterval(fn, ms);
+      timers.push(id);
+      return id;
+    }
+    function clearTimers() {
+      for (var i = 0; i < timers.length; i++) {
+        clearTimeout(timers[i]);
+        clearInterval(timers[i]);
+      }
+      timers = [];
+    }
+
+    // ---------- Каркас ----------
+
+    function focusable(el) {
+      el.on('hover:focus', function () {
+        last = el[0];
+        if ($.contains(body[0], el[0])) scroll.update(el, true);
+      });
+      return el;
+    }
+    function button(label, fn, cls, icon) {
+      var b = $('<div class="lpet-btn selector ' + (cls || '') + '">' + (icon ? iconHTML(icon, 2) : '') + '<span>' + escape$1(label) + '</span></div>');
+      b.on('hover:enter', function () {
+        fn(b);
+      });
+      return focusable(b);
+    }
+    function section(title) {
+      var s = $('<div class="lpet-section"><div class="lpet-section__title">' + escape$1(title) + '</div></div>');
+      body.append(s);
+      return s;
+    }
+    function bar(label, value, color, right) {
+      value = clamp(Math.round(value), 0, 100);
+      return $('<div class="lpet-bar"><div class="lpet-bar__head"><span>' + escape$1(label) + '</span><span>' + escape$1(right != null ? right : value + '%') + '</span></div><div class="lpet-bar__track"><div class="lpet-bar__fill" style="width:' + value + '%;background:' + color + '"></div></div></div>');
+    }
+    function buildTabs() {
+      tabsEl.empty();
+      tabsEl.append('<div class="lpet-menu__logo">' + iconHTML('paw', 3) + '<span>Lampa Pet</span></div>');
+      TABS.forEach(function (id) {
+        var b = $('<div class="lpet-tab selector" data-tab="' + id + '">' + iconHTML(TAB_ICONS[id], 2) + '<span>' + escape$1(t('pet_tab_' + id)) + '</span></div>');
+        b.toggleClass('lpet-tab--active', id === tab);
+        b.on('hover:enter', function () {
+          setTab(id, true);
+        });
+        b.on('hover:focus', function () {
+          last = b[0];
+        });
+        tabsEl.append(b);
+      });
+    }
+    function setTab(id, focusBody) {
+      tab = id;
+      tabsEl.find('.lpet-tab').each(function () {
+        $(this).toggleClass('lpet-tab--active', $(this).attr('data-tab') === id);
+      });
+      draw();
+      if (focusBody) {
+        var first = body.find('.selector').eq(0);
+        if (first.length) last = first[0];
+      }
+      refresh();
+    }
+    function draw() {
+      clearTimers();
+      body.empty();
+      scroll.reset && scroll.reset();
+      try {
+        if (tab === 'pet') drawPet();else if (tab === 'wardrobe') drawWardrobe();else if (tab === 'collection') drawCollection();else if (tab === 'feeding') drawFeeding();else if (tab === 'toys') drawToys();else if (tab === 'achievements') drawAchievements();else if (tab === 'gifts') drawGifts();else if (tab === 'settings') drawSettings();
+      } catch (e) {
+        body.append('<div class="lpet-empty">Error: ' + escape$1(e && e.message) + '</div>');
+        try {
+          console.error(e);
+        } catch (er) {}
+      }
+    }
+    function redraw() {
+      if (!alive) return;
+      var idx = -1;
+      var sels = body.find('.selector');
+      if (last) idx = sels.index(last);
+      var tabFocus = last && $.contains(tabsEl[0], last);
+      draw();
+      if (!tabFocus) {
+        var ns = body.find('.selector');
+        if (idx >= 0 && ns.length) last = ns.eq(Math.min(idx, ns.length - 1))[0];
+      }
+      refresh();
+    }
+    function refresh() {
+      if (!alive) return;
+      if (last && !document.body.contains(last)) last = null;
+      if (Lampa.Controller.enabled().name === 'content') {
+        Lampa.Controller.collectionSet(html);
+        Lampa.Controller.collectionFocus(last || false, html);
+      }
+    }
+    function noty(text) {
+      if (Lampa.Noty) Lampa.Noty.show(text);
+    }
+    function backToContent() {
+      Lampa.Controller.toggle('content');
+    }
+    function select(title, items, _onSelect) {
+      Lampa.Select.show({
+        title: title,
+        items: items,
+        onSelect: function onSelect(it) {
+          backToContent();
+          _onSelect(it);
+        },
+        onBack: backToContent
+      });
+    }
+
+    // Анимированный портрет (меню): небольшой спрайт-лист и смена кадров
+    function animatedPortrait(pet, scale, anim) {
+      var holder = $('<div class="lpet-portrait"></div>');
+      var sheet = buildSheet(pet, pet.stage, scale, [anim, 'happy', 'pet']);
+      var c = document.createElement('canvas');
+      c.width = sheet.fw;
+      c.height = sheet.fh;
+      var ctx = c.getContext('2d');
+      holder.append(c);
+      var a = anim;
+      var f = 0;
+      function drawF() {
+        var fr = sheet.frames[a];
+        var x = fr[f % fr.length];
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.drawImage(sheet.canvas, x.x, x.y, x.w, x.h, 0, 0, x.w, x.h);
+      }
+      drawF();
+      every(function () {
+        f++;
+        drawF();
+      }, 320);
+      holder.play = function (name, ms) {
+        a = name;
+        f = 0;
+        drawF();
+        later(function () {
+          a = anim;
+          f = 0;
+        }, ms || 1800);
+      };
+      return holder;
+    }
+    function staticPortrait(pet, scale, anim, equip) {
+      var c = renderPortrait(pet, pet.stage, anim, 0, scale, equip);
+      var w = $('<div class="lpet-thumb"></div>');
+      w.append(c);
+      return w;
+    }
+    function rarityBadge(r) {
+      return '<span class="lpet-rarity" style="color:' + rarity(r).color + ';border-color:' + rarity(r).color + '">' + escape$1(t('pet_rarity_' + r)) + '</span>';
+    }
+    function petAge(p) {
+      return formatDuration(now() - p.bornAt, t);
+    }
+
+    // ---------- 1. Мой питомец ----------
+
+    function drawPet() {
+      var p = active();
+      var em = emotionMap(p);
+      var dom = dominantEmotion(p);
+      var head = $('<div class="lpet-hero"></div>');
+      var portrait = animatedPortrait(p, 6, isSleeping() ? 'sleep' : 'idle');
+      head.append($('<div class="lpet-hero__pic"></div>').append(portrait));
+      var info = $('<div class="lpet-hero__info"></div>');
+      info.append('<div class="lpet-hero__name">' + escape$1(p.name) + ' <span class="lpet-sex">' + (p.sex === 'm' ? '&#9794;' : '&#9792;') + '</span> ' + rarityBadge(p.rarity) + '</div>');
+      info.append('<div class="lpet-hero__sub">' + escape$1(t('pet_species_' + p.species)) + ' · ' + escape$1(t('breed_' + p.breed)) + ' · ' + escape$1(t('coat_' + p.coat)) + '</div>');
+      var tt = topTraits(p);
+      var grid = $('<div class="lpet-kv"></div>');
+      function kv(k, v) {
+        grid.append('<div class="lpet-kv__k">' + escape$1(k) + '</div><div class="lpet-kv__v">' + v + '</div>');
+      }
+      kv(t('pet_age'), escape$1(petAge(p)));
+      kv(t('pet_stage'), escape$1(t('pet_stage_' + p.stage)) + (p.stage < 2 ? ' <span class="lpet-dim">(' + escape$1(t('pet_next_stage').replace('{n}', Math.max(1, STAGE_VIEWS * (p.stage + 1) - p.views))) + ')</span>' : ''));
+      kv(t('pet_level'), String(p.level));
+      kv(t('pet_views'), String(p.views));
+      kv(t('pet_mood_now'), escape$1(t('emo_' + dom)));
+      kv(t('pet_character'), escape$1(t('trait_' + tt[0]) + ', ' + t('trait_' + tt[1])));
+      kv(t('pet_eyes'), escape$1(t('eye_' + p.eyes[0]) + (p.eyes[1] !== p.eyes[0] ? ' / ' + t('eye_' + p.eyes[1]) : '')));
+      if (p.features.length) kv(t('pet_features'), escape$1(p.features.map(function (f) {
+        return t('feat_' + f);
+      }).join(', ')));
+      info.append(grid);
+      var xpNeed = xpForNext(p.level);
+      info.append(bar(t('pet_xp'), p.xp / xpNeed * 100, '#ffd23d', p.xp + ' / ' + xpNeed));
+      head.append(info);
+      body.append(head);
+      var bars = section(t('pet_needs'));
+      var bg = $('<div class="lpet-bars"></div>');
+      bg.append(bar(t('pet_mood'), p.mood, '#5fd38a'));
+      bg.append(bar(t('pet_fullness'), p.fullness, '#ff9f43'));
+      bg.append(bar(t('pet_energy'), p.energy, '#4fa3ff'));
+      bg.append(bar(t('pet_affection'), p.affection, '#ff6fae'));
+      bars.append(bg);
+      var acts = section(t('pet_actions'));
+      var row = $('<div class="lpet-row"></div>');
+      row.append(button(t('pet_do_pet'), function () {
+        petActor();
+        portrait.play('pet', 2200);
+        later(redraw, 2300);
+      }, 'lpet-btn--accent', 'heart'));
+      var kib = kibbleReadyIn(p);
+      row.append(button(kib ? t('pet_kibble_wait').replace('{t}', formatDuration(kib, t)) : t('pet_do_feed'), function () {
+        var r = feedKibble(p);
+        if (!r) return noty(t('pet_kibble_wait').replace('{t}', formatDuration(kibbleReadyIn(p), t)));
+        feedScene(null, r, '+' + r.food);
+        portrait.play('happy', 1800);
+        later(redraw, 600);
+      }, '', 'bowl'));
+      row.append(button(t('pet_do_play'), function () {
+        playWithToy(get().selectedToy || 'toy_ball');
+        portrait.play('happy', 1800);
+        later(redraw, 600);
+      }, '', 'toy_ball'));
+      row.append(button(isSleeping() ? t('pet_do_wake') : t('pet_do_sleep'), function () {
+        if (isSleeping()) wakeUp();else putToSleep(60);
+        redraw();
+      }, '', 'zzz'));
+      row.append(button(t('pet_do_rename'), function () {
+        renamePet(p);
+      }, '', 'question'));
+      row.append(button(isHidden() ? t('pet_do_show') : t('pet_do_hide'), function () {
+        toggleHidden();
+      }, '', 'sparkle'));
+      acts.append(row);
+      var emo = section(t('pet_emotions'));
+      var eg = $('<div class="lpet-bars lpet-bars--3"></div>');
+      var colors = {
+        joy: '#ffd23d',
+        sadness: '#6aa8ff',
+        anger: '#ff5a4f',
+        sleepy: '#9b8cff',
+        curiosity: '#3bd5ff',
+        playful: '#5fd38a',
+        hunger: '#ff9f43',
+        resentment: '#c06cff',
+        surprise: '#ffe680',
+        fear: '#8a7bff',
+        love: '#ff6fae'
+      };
+      for (var k in em) eg.append(bar(t('emo_' + k), em[k], colors[k] || '#ccc'));
+      emo.append(eg);
+      if (p.genreMood && p.genreMood.until > now()) {
+        var gs = section(t('pet_genre_mood'));
+        gs.append('<div class="lpet-note">' + escape$1(t('pet_genre_mood_text').replace('{g}', t('genre_' + p.genreMood.id)).replace('{t}', formatDuration(p.genreMood.until - now(), t))) + '</div>');
+      }
+      var hs = section(t('pet_history'));
+      var list = $('<div class="lpet-list"></div>');
+      var hist = p.history.slice(-14).reverse();
+      hist.forEach(function (h) {
+        list.append('<div class="lpet-list__item"><span class="lpet-dim">' + formatDate(h.ts) + '</span> ' + escape$1(historyText(h)) + '</div>');
+      });
+      hs.append(list);
+      // Живое обновление шкал раз в 20 с
+      every(function () {
+        if (tab === 'pet') updateBarsOnly();
+      }, 20000);
+    }
+    function updateBarsOnly() {
+      // перерисовка без сброса фокуса
+      redraw();
+    }
+    function historyText(h) {
+      switch (h.type) {
+        case 'born':
+          return t('hist_born_' + (h.origin || 'start'));
+        case 'view':
+          return t('hist_view') + (h.title ? ': ' + h.title : '') + (h.genre ? ' (' + t('genre_' + h.genre) + ')' : '');
+        case 'level':
+          return t('hist_level').replace('{n}', h.level);
+        case 'stage':
+          return t('hist_stage') + ': ' + t('pet_stage_' + h.stage);
+        case 'rename':
+          return t('hist_rename') + ': ' + h.name;
+        case 'found':
+          return t('pet_found') + ': ' + itemName(h.item);
+        case 'gift_in':
+          return t('hist_gift_in');
+        default:
+          return h.type;
+      }
+    }
+    function renamePet(p) {
+      Lampa.Input.edit({
+        title: t('pet_do_rename'),
+        value: p.name,
+        free: true,
+        nosave: true
+      }, function (v) {
+        if (v && rename(p.id, v)) noty(t('pet_renamed').replace('{n}', v));
+        backToContent();
+        redraw();
+      });
+    }
+    function toggleHidden() {
+      if (isHidden()) {
+        setSetting('enabled', true);
+        hideFor(0);
+        noty(t('pet_shown'));
+        redraw();
+        return;
+      }
+      select(t('pet_do_hide'), [{
+        title: t('pet_hide_30'),
+        m: 30
+      }, {
+        title: t('pet_hide_120'),
+        m: 120
+      }, {
+        title: t('pet_hide_off'),
+        m: 0
+      }], function (it) {
+        if (it.m) hideFor(it.m);else setSetting('enabled', false);
+        noty(t('pet_hidden'));
+        redraw();
+      });
+    }
+
+    // ---------- 2. Гардероб ----------
+
+    function drawWardrobe() {
+      var p = active();
+      var top = $('<div class="lpet-wardrobe"></div>');
+      var preview = $('<div class="lpet-wardrobe__preview"></div>');
+      var previewCanvas = staticPortrait(p, 6, 'sit');
+      preview.append(previewCanvas);
+      var previewName = $('<div class="lpet-wardrobe__name"></div>');
+      preview.append(previewName);
+      top.append(preview);
+      var right = $('<div class="lpet-wardrobe__right"></div>');
+      var slots = $('<div class="lpet-row"></div>');
+      SLOTS.forEach(function (s) {
+        var b = button(t('slot_' + s), function () {
+          wardrobeSlot = s;
+          redraw();
+        }, wardrobeSlot === s ? 'lpet-btn--active' : '');
+        slots.append(b);
+      });
+      right.append(slots);
+      var owned = 0;
+      var total = 0;
+      ITEMS.forEach(function (it) {
+        total++;
+        if (owns(it.id)) owned++;
+      });
+      right.append('<div class="lpet-note">' + escape$1(t('pet_collection_progress').replace('{a}', owned).replace('{b}', total)) + '</div>');
+      var eq = $('<div class="lpet-note"></div>');
+      var parts = [];
+      SLOTS.forEach(function (s) {
+        if (p.equipped[s]) parts.push(itemName(p.equipped[s]));
+      });
+      eq.text(t('pet_wearing') + ': ' + (parts.length ? parts.join(', ') : t('pet_nothing')));
+      right.append(eq);
+      if (parts.length) right.append($('<div class="lpet-row"></div>').append(button(t('pet_undress'), function () {
+        SLOTS.forEach(function (s) {
+          unequip(p.id, s);
+        });
+        redraw();
+      })));
+      top.append(right);
+      body.append(top);
+      var grid = $('<div class="lpet-grid"></div>');
+      body.append(grid);
+      var list = ITEMS.filter(function (it) {
+        return it.slot === wardrobeSlot;
+      });
+      list.sort(function (a, b) {
+        return (owns(b.id) ? 1 : 0) - (owns(a.id) ? 1 : 0);
+      });
+      var queue = [];
+      list.forEach(function (it) {
+        var own = owns(it.id);
+        var on = p.equipped[it.slot] === it.id;
+        var tile = $('<div class="lpet-tile selector' + (own ? '' : ' lpet-tile--locked') + (on ? ' lpet-tile--on' : '') + '" style="border-color:' + rarity(it.rarity).color + '"></div>');
+        var pic = $('<div class="lpet-tile__pic"></div>');
+        tile.append(pic);
+        tile.append('<div class="lpet-tile__name">' + escape$1(own ? itemName(it.id) : '???') + '</div>');
+        tile.append('<div class="lpet-tile__rar" style="color:' + rarity(it.rarity).color + '">' + escape$1(t('pet_rarity_' + it.rarity)) + (it.genre ? ' · ' + escape$1(t('genre_' + it.genre)) : '') + '</div>');
+        if (on) tile.append('<div class="lpet-tile__badge">&#10003;</div>');
+        if (own) {
+          queue.push(function () {
+            var eqp = {};
+            for (var k in p.equipped) eqp[k] = p.equipped[k];
+            eqp[it.slot] = it.id;
+            pic.append(renderPortrait(p, p.stage, 'sit', 0, 2, eqp));
+          });
+        } else pic.append(iconHTML('lock', 4));
+        tile.on('hover:focus', function () {
+          previewName.text(own ? itemName(it.id) + ' — ' + itemDesc(it) : t('pet_locked_hint'));
+          if (!own) return;
+          var eqp = {};
+          for (var k in p.equipped) eqp[k] = p.equipped[k];
+          eqp[it.slot] = it.id;
+          previewCanvas.empty().append(renderPortrait(p, p.stage, 'sit', 0, 6, eqp));
+        });
+        tile.on('hover:enter', function () {
+          if (!own) return noty(t('pet_locked_hint'));
+          equip(p.id, it.id);
+          redraw();
+        });
+        grid.append(focusable(tile));
+      });
+      // Портреты рисуем порциями, чтобы не подвисал интерфейс на ТВ
+      function drain() {
+        if (!alive) return;
+        for (var i = 0; i < 6 && queue.length; i++) queue.shift()();
+        if (queue.length) later(drain, 16);
+      }
+      later(drain, 30);
+    }
+
+    // ---------- 3. Коллекция ----------
+
+    function drawCollection() {
+      var S = get();
+      var head = section(t('pet_tab_collection') + ' (' + S.pets.length + '/' + MAX_PETS + ')');
+      var row = $('<div class="lpet-row"></div>');
+      if (S.inventory.capsules > 0) {
+        row.append(button(t('pet_open_capsule').replace('{n}', S.inventory.capsules), function () {
+          var np = openCapsule();
+          if (!np) return noty(t('pet_collection_full'));
+          noty(t('pet_new_pet').replace('{n}', np.name).replace('{b}', t('breed_' + np.breed)));
+          redraw();
+        }, 'lpet-btn--accent', 'capsule'));
+      } else head.append('<div class="lpet-note">' + escape$1(t('pet_capsule_hint')) + '</div>');
+      if (S.pets.length > 1) {
+        row.append(button(t('pet_companions') + ': ' + S.settings.companions, function () {
+          select(t('pet_companions'), [0, 1, 2].map(function (n) {
+            return {
+              title: String(n),
+              n: n,
+              selected: S.settings.companions === n
             };
-            this.pause = function () {};
-            this.stop = function () {};
-            this.destroy = function () { rootEl.innerHTML = ''; focusables = []; };
-            this.render = function () { return window.$ ? $(rootEl) : rootEl; };
-        }
-    
-        return LampaPetHubComponent;
-    }
-    
-
-
-    /* ==================== main.js ==================== */
-
-    /* ==========================================================================
-       LAMPA PET 3.0 — Main Entry Point, Native Lampa Menu Item & Critic Wiring
-       ========================================================================== */
-    
-    var LP_VERSION = '3.0.0';
-    
-    function lpInjectStyles(cssText) {
-        if (document.getElementById('lampa-pet-styles')) return;
-        var style = document.createElement('style');
-        style.id = 'lampa-pet-styles';
-        style.type = 'text/css';
-        style.appendChild(document.createTextNode(cssText));
-        document.head.appendChild(style);
-    }
-    
-    function lpOpenHubActivity() {
-        if (window.Lampa && Lampa.Activity && typeof Lampa.Activity.push === 'function') {
-            Lampa.Activity.push({ url: '', title: 'Lampa Pet', component: 'lampa_pet_hub', page: 1 });
-        }
-    }
-    
-    function lpRegisterMenuItem() {
-        if (document.querySelector('[data-action="lampa_pet"]')) return;
-        try {
-            if (window.Lampa && Lampa.Menu && typeof Lampa.Menu.addButton === 'function') {
-                Lampa.Menu.addButton(lpBuildHeadIconSVG(), 'Lampa Pet', lpOpenHubActivity);
-                return;
+          }), function (it) {
+            setSetting('companions', it.n);
+            redraw();
+          });
+        }, '', 'heart'));
+      }
+      head.append(row);
+      var grid = $('<div class="lpet-grid lpet-grid--pets"></div>');
+      body.append(grid);
+      S.pets.forEach(function (p) {
+        var active = p.id === S.activeId;
+        var tile = $('<div class="lpet-tile lpet-tile--pet selector' + (active ? ' lpet-tile--on' : '') + '" style="border-color:' + rarity(p.rarity).color + '"></div>');
+        var pic = $('<div class="lpet-tile__pic"></div>').append(renderPortrait(p, p.stage, 'sit', 0, 3));
+        tile.append(pic);
+        tile.append('<div class="lpet-tile__name">' + escape$1(p.name) + (active ? ' &#9733;' : '') + '</div>');
+        tile.append('<div class="lpet-tile__rar">' + escape$1(t('breed_' + p.breed)) + '</div>');
+        tile.append('<div class="lpet-tile__rar">' + escape$1(t('pet_level')) + ' ' + p.level + ' · ' + escape$1(t('pet_stage_' + p.stage)) + '</div>');
+        tile.append('<div class="lpet-tile__rar" style="color:' + rarity(p.rarity).color + '">' + escape$1(t('pet_rarity_' + p.rarity)) + '</div>');
+        tile.on('hover:enter', function () {
+          var items = [{
+            title: t('pet_info'),
+            a: 'info'
+          }];
+          if (!active) items.unshift({
+            title: t('pet_make_active'),
+            a: 'active'
+          });
+          items.push({
+            title: t('pet_do_rename'),
+            a: 'rename'
+          });
+          if (S.pets.length > 1) items.push({
+            title: t('pet_gift_this'),
+            a: 'gift'
+          });
+          select(p.name, items, function (it) {
+            if (it.a === 'active') {
+              setActive(p.id);
+              noty(t('pet_now_active').replace('{n}', p.name));
+              redraw();
+            } else if (it.a === 'info') petInfo(p);else if (it.a === 'rename') renamePet(p);else if (it.a === 'gift') {
+              tab = 'gifts';
+              setTab('gifts');
+              giftPet(p);
             }
-        } catch (e) {}
-        try {
-            if (window.$) {
-                var $list = $('.menu .menu__list').eq(0);
-                if ($list && $list.length) {
-                    var $item = $('<li class="menu__item selector" data-action="lampa_pet"><div class="menu__ico">' + lpBuildHeadIconSVG() + '</div><div class="menu__text">Lampa Pet</div></li>');
-                    $item.on('hover:enter', lpOpenHubActivity);
-                    $item.on('click', lpOpenHubActivity);
-                    $list.append($item);
-                    return;
-                }
-            }
-        } catch (e2) {}
-        var listEl = document.querySelector('.menu .menu__list');
-        if (listEl) {
-            var li = document.createElement('li');
-            li.className = 'menu__item selector';
-            li.setAttribute('data-action', 'lampa_pet');
-            li.innerHTML = '<div class="menu__ico">' + lpBuildHeadIconSVG() + '</div><div class="menu__text">Lampa Pet</div>';
-            li.addEventListener('click', lpOpenHubActivity);
-            listEl.appendChild(li);
-        }
-    }
-    
-    function lpRegisterSettingsApi(progression) {
-        if (!window.Lampa || !Lampa.SettingsApi || typeof Lampa.SettingsApi.addComponent !== 'function') return;
-        try {
-            Lampa.SettingsApi.addComponent({ component: 'lampa_pet', name: 'Lampa Pet', icon: lpBuildHeadIconSVG() });
-            Lampa.SettingsApi.addParam({ component: 'lampa_pet', param: { name: 'lp_enabled', type: 'trigger', default: progression.getSettings().enabled }, field: { name: 'Включить питомца', description: '16-битный пиксельный кот живёт на интерфейсе Lampa' }, onChange: function (v) { progression.updateSetting('enabled', Boolean(v)); } });
-            Lampa.SettingsApi.addParam({ component: 'lampa_pet', param: { name: 'lp_size', type: 'select', values: { auto: 'Авто (рост каждые 3 просмотра)', small: 'Маленький', medium: 'Средний', large: 'Макс. (как на фото)' }, default: progression.getSettings().size }, field: { name: 'Размер питомца', description: 'По умолчанию котёнок растёт каждые 3 просмотра' }, onChange: function (v) { progression.updateSetting('size', v); } });
-            Lampa.SettingsApi.addParam({ component: 'lampa_pet', param: { name: 'lp_lowpower', type: 'trigger', default: progression.getSettings().lowPower }, field: { name: 'Режим слабых устройств', description: 'Уменьшает число эффектов и частоту действий на ТВ-приставках' }, onChange: function (v) { progression.updateSetting('lowPower', Boolean(v)); } });
-            Lampa.SettingsApi.addParam({ component: 'lampa_pet', param: { name: 'lp_sound', type: 'trigger', default: progression.getSettings().retroSound }, field: { name: '8-bit звуки котика', description: 'Лёгкий ретро-звук при повышении уровня и поглаживании' }, onChange: function (v) { progression.updateSetting('retroSound', Boolean(v)); } });
-        } catch (e) {}
-    }
-    
-    function lpStartPlugin() {
-        if (window.lampa_pet_loaded) return;
-        window.lampa_pet_loaded = true;
-        lpInjectStyles(LP_EMBEDDED_CSS);
-    
-        try {
-            if (window.Lampa && Lampa.Manifest) {
-                var manifest = {
-                    type: 'other', version: LP_VERSION, name: 'Lampa Pet',
-                    description: 'LAMPA PET 3.0 — 16-битный пиксельный кот с 6 окрасами, 15 состояниями ИИ, кинокритиком, охотой за лазером и разделом в меню Lampa.',
-                    component: 'lampa_pet_hub'
-                };
-                if (Array.isArray(Lampa.Manifest.plugins)) Lampa.Manifest.plugins.push(manifest);
-                else if (!Lampa.Manifest.plugins) Lampa.Manifest.plugins = manifest;
-            }
-        } catch (e) {}
-    
-        var behavior = null;
-    
-        var progression = lpCreateProgressionManager({
-            onProgress: function (res) {
-                if (behavior) behavior.refreshAppearance();
-                if (res.grewUp && res.growth) {
-                    lpShowLevelUpToast('Котёнок подрос!', res.growth.label + ' (' + Math.round(res.growth.scale * 100) + '% размера)', '🐾');
-                    if (behavior) behavior.celebrate('Я подрос! ' + res.growth.label + '!');
-                } else if (res.leveledUp) {
-                    var rank = lpGetEvolutionRank(res.newLevel);
-                    var itemHint = (res.unlockedItems && res.unlockedItems.length > 0) ? ('Открыто: ' + res.unlockedItems[0].name) : ('Ранг: ' + rank.title);
-                    lpShowLevelUpToast('Уровень ' + res.newLevel + ' — ' + rank.title + '!', itemHint, '★ ' + res.newLevel);
-                    if (behavior) behavior.celebrate('Мурр! Уровень ' + res.newLevel + '!');
-                } else if (res.unlockedAchievements && res.unlockedAchievements.length > 0) {
-                    var ach = res.unlockedAchievements[0];
-                    lpShowLevelUpToast('Достижение: ' + ach.title, ach.desc, '🏆');
-                }
-            },
-            onRevive: function () {
-                lpShowLevelUpToast('Котик спасён!', 'Спасибо за просмотр — здоровье восстановлено на 100%!', '♥');
-                if (behavior) { behavior.refreshAppearance(); behavior.celebrate('Мурр! Я снова полон сил!'); }
-            },
-            onAppearanceChange: function () { if (behavior) behavior.refreshAppearance(); },
-            onSettingsChange: function () { if (behavior) behavior.applySettings(); },
-            onReset: function () { if (behavior) { behavior.refreshAppearance(); behavior.showBubble('Снова маленький котёнок!', 2500); } }
+          });
         });
-    
-        behavior = lpCreateBehaviorEngine(progression);
-    
-        var HubComponent = lpCreateHubComponent(progression, behavior);
-        if (window.Lampa && Lampa.Component && typeof Lampa.Component.add === 'function') {
-            Lampa.Component.add('lampa_pet_hub', HubComponent);
+        grid.append(focusable(tile));
+      });
+    }
+    function petInfo(p) {
+      var box = $('<div class="lpet-modal"></div>');
+      box.append($('<div class="lpet-modal__pic"></div>').append(renderPortrait(p, p.stage, 'idle', 0, 5)));
+      var tt = topTraits(p);
+      var lines = [[t('pet_species'), t('pet_species_' + p.species)], [t('pet_breed'), t('breed_' + p.breed)], [t('pet_coat'), t('coat_' + p.coat)], [t('pet_age'), petAge(p)], [t('pet_level'), p.level], [t('pet_stage'), t('pet_stage_' + p.stage)], [t('pet_views'), p.views], [t('pet_mood'), Math.round(p.mood) + '%'], [t('pet_fullness'), Math.round(p.fullness) + '%'], [t('pet_character'), t('trait_' + tt[0]) + ', ' + t('trait_' + tt[1])], [t('pet_rarity'), t('pet_rarity_' + p.rarity)], ['ID', p.id]];
+      var kvb = $('<div class="lpet-kv"></div>');
+      lines.forEach(function (l) {
+        kvb.append('<div class="lpet-kv__k">' + escape$1(l[0]) + '</div><div class="lpet-kv__v">' + escape$1(l[1]) + '</div>');
+      });
+      box.append(kvb);
+      Lampa.Modal.open({
+        title: p.name,
+        html: box,
+        size: 'medium',
+        onBack: function onBack() {
+          Lampa.Modal.close();
+          backToContent();
         }
-    
-        var tracker = lpCreateWatchTracker(progression, {
-            onPlayerState: function (isPlaying) { behavior.setPlayerActive(isPlaying); }
+      });
+    }
+
+    // ---------- 4. Кормление ----------
+
+    function drawFeeding() {
+      var p = active();
+      var S = get();
+      var s1 = section(t('pet_tab_feeding'));
+      s1.append(bar(t('pet_fullness'), p.fullness, '#ff9f43'));
+      s1.append('<div class="lpet-note">' + escape$1(t('pet_feed_info')) + '</div>');
+      var rw = $('<div class="lpet-note lpet-note--grid"></div>');
+      rw.append('<div>' + escape$1(t('pet_kind_movie')) + ': +' + VIEW_FOOD.movie + ' / ' + VIEW_XP.movie + ' XP</div>');
+      rw.append('<div>' + escape$1(t('pet_kind_episode')) + ': +' + VIEW_FOOD.episode + ' / ' + VIEW_XP.episode + ' XP</div>');
+      rw.append('<div>' + escape$1(t('pet_kind_short')) + ': +' + VIEW_FOOD.short + ' / ' + VIEW_XP.short + ' XP</div>');
+      s1.append(rw);
+      var kib = kibbleReadyIn(p);
+      s1.append($('<div class="lpet-row"></div>').append(button(kib ? t('pet_kibble_wait').replace('{t}', formatDuration(kib, t)) : t('pet_do_feed'), function () {
+        var r = feedKibble(p);
+        if (!r) return noty(t('pet_kibble_wait').replace('{t}', formatDuration(kibbleReadyIn(p), t)));
+        feedScene(null, r, '+' + r.food);
+        redraw();
+      }, 'lpet-btn--accent', 'bowl')));
+      var s2 = section(t('pet_treats'));
+      var grid = $('<div class="lpet-grid lpet-grid--small"></div>');
+      var any = false;
+      TREATS.forEach(function (tr) {
+        if (tr.id === 'tr_kibble') return;
+        var n = S.inventory.treats[tr.id] || 0;
+        var tile = $('<div class="lpet-tile lpet-tile--small selector' + (n ? '' : ' lpet-tile--locked') + '" style="border-color:' + rarity(tr.rarity).color + '"></div>');
+        tile.append('<div class="lpet-tile__pic">' + iconHTML(tr.id, 5) + '</div>');
+        tile.append('<div class="lpet-tile__name">' + escape$1(itemName(tr.id)) + '</div>');
+        tile.append('<div class="lpet-tile__rar">x' + n + ' · +' + tr.food + '</div>');
+        if (n) any = true;
+        tile.on('hover:enter', function () {
+          if (!n) return noty(t('pet_no_treat'));
+          var r = feedTreat(tr.id, p);
+          if (r) {
+            feedScene(null, r, '+' + r.food);
+            noty(t('pet_fed_treat').replace('{n}', p.name).replace('{t}', itemName(tr.id)));
+          }
+          redraw();
         });
-    
-        behavior.mount();
-        tracker.attachListeners();
-        lpRegisterMenuItem();
-        lpRegisterSettingsApi(progression);
-    
-        if (window.Lampa && Lampa.Listener && typeof Lampa.Listener.follow === 'function') {
-            Lampa.Listener.follow('activity', function (e) {
-                if (!e) return;
-                if (e.type === 'start' || e.type === 'active' || e.type === 'backward' || e.type === 'destroy') {
-                    setTimeout(function () {
-                        behavior.evaluateVisibility();
-                        var ctx = behavior.detectUIContext();
-                        if (ctx === 'main') {
-                            var cel = tracker.consumePendingCelebration();
-                            if (cel) behavior.celebrate('С возвращением! Отличный просмотр!');
-                            else behavior.evaluateHealthBehavior();
-                        } else if (ctx !== 'hub') {
-                            behavior.reactToContextChange(ctx);
-                        }
-                    }, 140);
-                }
+        grid.append(focusable(tile));
+      });
+      s2.append(grid);
+      if (!any) s2.append('<div class="lpet-note">' + escape$1(t('pet_no_treats_hint')) + '</div>');
+      var s3 = section(t('pet_feed_history'));
+      var list = $('<div class="lpet-list"></div>');
+      if (!S.feedLog.length) list.append('<div class="lpet-note">' + escape$1(t('pet_feed_empty')) + '</div>');
+      S.feedLog.slice(0, 25).forEach(function (f) {
+        var who = pet(f.petId);
+        var what = f.kind === 'view' ? '🎬 ' + (f.title || t('pet_view')) : itemName(f.id);
+        var loot = (f.loot || []).map(function (l) {
+          return itemName(l.converted || l.id);
+        }).join(', ');
+        list.append('<div class="lpet-list__item"><span class="lpet-dim">' + formatDate(f.ts) + '</span> ' + escape$1(what) + ' <b>+' + f.food + '</b> · ' + f.xp + ' XP' + (who ? ' · ' + escape$1(who.name) : '') + (f.genre ? ' · ' + escape$1(t('genre_' + f.genre)) : '') + (loot ? '<div class="lpet-dim">' + escape$1(t('pet_loot')) + ': ' + escape$1(loot) + '</div>' : '') + '</div>');
+      });
+      s3.append(list);
+    }
+
+    // ---------- 5. Игрушки ----------
+
+    function drawToys() {
+      var S = get();
+      var s1 = section(t('pet_tab_toys'));
+      s1.append('<div class="lpet-note">' + escape$1(t('pet_toys_hint')) + '</div>');
+      var row = $('<div class="lpet-row"></div>');
+      row.append(button(t('pet_play_now') + ': ' + itemName(S.selectedToy || 'toy_ball'), function () {
+        playWithToy(S.selectedToy || 'toy_ball');
+        noty(t('pet_playing'));
+      }, 'lpet-btn--accent', S.selectedToy || 'toy_ball'));
+      if (actorsList().length > 1) row.append(button(t('pet_play_together'), function () {
+        forceSocial();
+        noty(t('pet_playing'));
+      }, '', 'heart'));
+      s1.append(row);
+      var grid = $('<div class="lpet-grid lpet-grid--small"></div>');
+      TOYS.forEach(function (ty) {
+        var n = S.inventory.toys[ty.id] || 0;
+        var sel = S.selectedToy === ty.id;
+        var tile = $('<div class="lpet-tile lpet-tile--small selector' + (n ? '' : ' lpet-tile--locked') + (sel ? ' lpet-tile--on' : '') + '" style="border-color:' + rarity(ty.rarity).color + '"></div>');
+        tile.append('<div class="lpet-tile__pic">' + (n ? iconHTML(ty.id, 5) : iconHTML('lock', 4)) + '</div>');
+        tile.append('<div class="lpet-tile__name">' + escape$1(n ? itemName(ty.id) : '???') + '</div>');
+        tile.append('<div class="lpet-tile__rar" style="color:' + rarity(ty.rarity).color + '">' + escape$1(t('pet_rarity_' + ty.rarity)) + (ty.species ? ' · ' + escape$1(t('pet_species_' + ty.species)) : '') + '</div>');
+        if (sel) tile.append('<div class="lpet-tile__badge">&#10003;</div>');
+        tile.on('hover:enter', function () {
+          if (!n) return noty(t('pet_locked_hint'));
+          selectToy(ty.id);
+          playWithToy(ty.id);
+          redraw();
+        });
+        grid.append(focusable(tile));
+      });
+      body.append(grid);
+      var tr = section(t('pet_trinkets'));
+      var tg = $('<div class="lpet-row lpet-row--wrap"></div>');
+      var has = false;
+      for (var k in S.inventory.trinkets) {
+        has = true;
+        tg.append('<div class="lpet-chip">' + iconHTML(k, 3) + ' ' + escape$1(itemName(k)) + ' x' + S.inventory.trinkets[k] + '</div>');
+      }
+      if (!has) tg.append('<div class="lpet-note">' + escape$1(t('pet_trinkets_empty')) + '</div>');
+      tr.append(tg);
+    }
+
+    // ---------- 6. Достижения ----------
+
+    function drawAchievements() {
+      var S = get();
+      var snap = statsSnapshot();
+      var done = 0;
+      ACHIEVEMENTS.forEach(function (a) {
+        if (S.achievements[a.id]) done++;
+      });
+      var s = section(t('pet_tab_achievements') + ' (' + done + '/' + ACHIEVEMENTS.length + ')');
+      var st = $('<div class="lpet-note lpet-note--grid"></div>');
+      st.append('<div>' + escape$1(t('pet_stat_views')) + ': ' + snap.views + '</div>');
+      st.append('<div>' + escape$1(t('pet_stat_movies')) + ': ' + snap.movies + '</div>');
+      st.append('<div>' + escape$1(t('pet_stat_episodes')) + ': ' + snap.episodes + '</div>');
+      st.append('<div>' + escape$1(t('pet_stat_hours')) + ': ' + Math.round((snap.watchMinutes || 0) / 6) / 10 + '</div>');
+      st.append('<div>' + escape$1(t('pet_stat_trailers')) + ': ' + snap.trailers + '</div>');
+      st.append('<div>' + escape$1(t('pet_stat_pets')) + ': ' + snap.pets + '</div>');
+      genres().forEach(function (g) {
+        if (snap['genre_' + g.id]) st.append('<div>' + escape$1(t('genre_' + g.id)) + ': ' + snap['genre_' + g.id] + '</div>');
+      });
+      s.append(st);
+      var list = $('<div class="lpet-ach-list"></div>');
+      var sorted = ACHIEVEMENTS.slice().sort(function (a, b) {
+        return (S.achievements[a.id] ? 1 : 0) - (S.achievements[b.id] ? 1 : 0);
+      });
+      sorted.forEach(function (a) {
+        var pr = achievementProgress(a, snap);
+        var el = $('<div class="lpet-ach selector' + (pr.done ? ' lpet-ach--done' : '') + '"></div>');
+        el.append('<div class="lpet-ach__icon">' + iconHTML(pr.done ? 'trophy' : 'lock', 3) + '</div>');
+        var mid = $('<div class="lpet-ach__mid"></div>');
+        mid.append('<div class="lpet-ach__name">' + escape$1(t(a.id)) + '</div>');
+        mid.append('<div class="lpet-ach__desc">' + escape$1(t(a.id + '_d')) + '</div>');
+        mid.append(bar('', pr.value / pr.goal * 100, pr.done ? '#5fd38a' : '#ffd23d', pr.value + ' / ' + pr.goal));
+        el.append(mid);
+        el.append('<div class="lpet-ach__reward">' + escape$1(t('pet_reward')) + ':<br>' + escape$1(rewardText(a.reward)) + (pr.done ? '<br><span class="lpet-dim">' + formatDate(S.achievements[a.id]) + '</span>' : '') + '</div>');
+        list.append(focusable(el));
+      });
+      body.append(list);
+    }
+    function rewardText(r) {
+      if (!r) return '';
+      if (r.item) return itemName(r.item);
+      if (r.toy) return itemName(r.toy);
+      if (r.treat) return itemName(r.treat) + ' x' + (r.count || 1);
+      if (r.capsule) return itemName('capsule');
+      return '';
+    }
+
+    // ---------- 7. Подарки ----------
+
+    function drawGifts() {
+      var S = get();
+      var s = section(t('pet_tab_gifts'));
+      var server = serverEnabled();
+      s.append('<div class="lpet-note">' + escape$1(server ? t('pet_gift_server_on') : t('pet_gift_server_off')) + '</div>');
+      var row = $('<div class="lpet-row"></div>');
+      row.append(button(t('pet_gift_send'), function () {
+        if (S.pets.length <= 1) return noty(t('pet_gift_last'));
+        select(t('pet_gift_send'), S.pets.map(function (p) {
+          return {
+            title: p.name,
+            subtitle: t('breed_' + p.breed) + ' · ' + t('pet_level') + ' ' + p.level,
+            id: p.id
+          };
+        }), function (it) {
+          giftPet(pet(it.id));
+        });
+      }, 'lpet-btn--accent', 'gift'));
+      row.append(button(t('pet_gift_receive'), function () {
+        Lampa.Input.edit({
+          title: t('pet_gift_enter_code'),
+          value: '',
+          free: true,
+          nosave: true
+        }, function (v) {
+          backToContent();
+          v = String(v || '').trim();
+          if (!v) return;
+          if (v.indexOf('LP1-') === 0) {
+            var r = receiveOffline(v);
+            giftResult(r);
+          } else {
+            claimServer(v, giftResult);
+          }
+        });
+      }, '', 'capsule'));
+      if (server) row.append(button(t('pet_gift_refresh'), function () {
+        refreshStatuses(function () {
+          redraw();
+        });
+      }, '', 'sparkle'));
+      s.append(row);
+      var s2 = section(t('pet_gift_sent'));
+      var l2 = $('<div class="lpet-list"></div>');
+      if (!S.gifts.sent.length) l2.append('<div class="lpet-note">—</div>');
+      S.gifts.sent.forEach(function (g) {
+        var it = $('<div class="lpet-list__item selector"></div>');
+        it.html('<span class="lpet-dim">' + formatDate(g.ts) + '</span> ' + escape$1(g.name) + ' (' + escape$1(t('breed_' + g.breed)) + ') · ' + escape$1(g.mode === 'server' ? t('pet_gift_status_' + (g.status || 'pending')) + ' · ' + g.code : t('pet_gift_offline')));
+        it.on('hover:enter', function () {
+          if (g.mode === 'server' && g.status === 'pending') {
+            select(g.name, [{
+              title: t('pet_gift_show_code')
+            }, {
+              title: t('pet_gift_cancel'),
+              cancel: true
+            }], function (x) {
+              if (x.cancel) cancelServer(g, function (r) {
+                if (r.error) noty(t('pet_gift_err_' + r.error) || r.error);else noty(t('pet_gift_cancelled'));
+                redraw();
+              });else showCode(g.code, true);
             });
-            Lampa.Listener.follow('full', function (e) {
-                if (e && (e.type === 'complite' || e.type === 'complete') && e.data && e.data.movie) {
-                    setTimeout(function () { behavior.reactToMovieCard(e.data.movie); }, 500);
-                }
-            });
-            Lampa.Listener.follow('settings', function (e) { if (e && (e.type === 'open' || e.type === 'show')) setTimeout(function () { behavior.reactToContextChange('settings'); }, 150); });
-            Lampa.Listener.follow('search', function (e) { if (e && (e.type === 'open' || e.type === 'start')) setTimeout(function () { behavior.reactToContextChange('search'); }, 150); });
-            Lampa.Listener.follow('menu', function (e) { if (e && (e.type === 'open' || e.type === 'action')) setTimeout(function () { behavior.reactToContextChange('menu'); }, 120); });
+          } else if (g.mode === 'offline') showCode(g.code, false);
+        });
+        l2.append(focusable(it));
+      });
+      s2.append(l2);
+      var s3 = section(t('pet_gift_received'));
+      var l3 = $('<div class="lpet-list"></div>');
+      if (!S.gifts.received.length) l3.append('<div class="lpet-note">—</div>');
+      S.gifts.received.forEach(function (g) {
+        l3.append('<div class="lpet-list__item"><span class="lpet-dim">' + formatDate(g.ts) + '</span> ' + escape$1(g.name) + ' (' + escape$1(t('breed_' + g.breed)) + ')</div>');
+      });
+      s3.append(l3);
+      var s4 = section(t('pet_gift_how'));
+      s4.append('<div class="lpet-note">' + escape$1(t('pet_gift_how_text')) + '</div>');
+    }
+    function giftResult(r) {
+      if (r.error) noty(t('pet_gift_err_' + r.error) !== 'pet_gift_err_' + r.error ? t('pet_gift_err_' + r.error) : r.error);else {
+        noty(t('pet_gift_got').replace('{n}', r.pet.name));
+        react('return', {});
+      }
+      redraw();
+    }
+    function giftPet(p) {
+      if (!p) return;
+      if (get().pets.length <= 1) return noty(t('pet_gift_last'));
+      var server = serverEnabled();
+      select(t('pet_gift_confirm').replace('{n}', p.name), [{
+        title: server ? t('pet_gift_via_server') : t('pet_gift_via_code'),
+        go: true,
+        subtitle: server ? '' : t('pet_gift_offline_warn')
+      }, {
+        title: t('pet_cancel')
+      }], function (it) {
+        if (!it.go) return;
+        if (server) {
+          giftServer(p.id, function (r) {
+            if (r.error) return noty(t('pet_gift_err_' + r.error) !== 'pet_gift_err_' + r.error ? t('pet_gift_err_' + r.error) : r.error);
+            showCode(r.code, true);
+            redraw();
+          });
+        } else {
+          var r = giftOffline(p.id);
+          if (r.error) return noty(t('pet_gift_err_' + r.error));
+          showCode(r.code, false);
+          redraw();
         }
-    
-        window.LampaPet = {
-            version: LP_VERSION,
-            openHub: lpOpenHubActivity,
-            getState: function () { return progression.getState(); },
-            getSettings: function () { return progression.getSettings(); },
-            getGrowth: function () { return progression.getGrowth(); },
-            getRank: function () { return progression.getRank(); },
-            getHealth: function () { return progression.getHealth(); },
-            setCoat: function (id) { return progression.setCoat(id); },
-            cycleName: function () { return progression.cycleName(); },
-            scratchPoster: function () { return behavior.scratchPoster(null); },
-            sleepOnPoster: function () { return behavior.sleepOnPoster(null); },
-            chaseLaser: function () { return behavior.chaseLaserDot(); },
-            triggerRareEvent: function () { return behavior.triggerRareEvent(); },
-            registerWardrobeItem: function (item) {
-                if (item && item.id && item.category && item.svg && !lpGetWardrobeItem(item.id)) {
-                    LP_WARDROBE_CATALOG.push(item);
-                    lpSyncUnlockedItems(progression.getState());
-                    return true;
-                }
-                return false;
-            },
-            _internal: { progression: progression, tracker: tracker, behavior: behavior }
+      });
+    }
+    function showCode(code, short) {
+      var box = $('<div class="lpet-modal"><div class="lpet-code' + (short ? ' lpet-code--short' : '') + '">' + escape$1(code) + '</div><div class="lpet-note">' + escape$1(short ? t('pet_gift_code_short') : t('pet_gift_code_long')) + '</div></div>');
+      var buttons = [];
+      if (Lampa.Utils && Lampa.Utils.copyTextToClipboard) buttons.push({
+        name: t('pet_copy'),
+        onSelect: function onSelect() {
+          Lampa.Utils.copyTextToClipboard(code, function () {
+            noty(t('pet_copied'));
+          }, function () {});
+        }
+      });
+      Lampa.Modal.open({
+        title: t('pet_gift_code'),
+        html: box,
+        size: 'medium',
+        buttons: buttons.length ? buttons : undefined,
+        onBack: function onBack() {
+          Lampa.Modal.close();
+          backToContent();
+        }
+      });
+    }
+
+    // ---------- 8. Настройки ----------
+
+    function drawSettings() {
+      var st = settings();
+      var s = section(t('pet_tab_settings'));
+      var list = $('<div class="lpet-settings"></div>');
+      s.append(list);
+      function row(label, value, onEnter, descr) {
+        var r = $('<div class="lpet-set selector"><div class="lpet-set__l"><div class="lpet-set__name">' + escape$1(label) + '</div>' + (descr ? '<div class="lpet-set__descr">' + escape$1(descr) + '</div>' : '') + '</div><div class="lpet-set__v">' + escape$1(value) + '</div></div>');
+        r.on('hover:enter', function () {
+          onEnter(r);
+        });
+        list.append(focusable(r));
+        return r;
+      }
+      function toggle(name, label, descr) {
+        row(label, st[name] ? t('pet_on') : t('pet_off'), function () {
+          setSetting(name, !st[name]);
+          if (name === 'voice') voiceToggle();
+          redraw();
+        }, descr);
+      }
+      function choice(name, label, options, descr) {
+        var cur = null;
+        options.forEach(function (o) {
+          if (o.v === st[name]) cur = o.title;
+        });
+        row(label, cur || String(st[name]), function () {
+          select(label, options.map(function (o) {
+            return {
+              title: o.title,
+              v: o.v,
+              selected: o.v === st[name]
+            };
+          }), function (it) {
+            setSetting(name, it.v);
+            redraw();
+          });
+        }, descr);
+      }
+      toggle('enabled', t('set_enabled'), t('set_enabled_d'));
+      choice('size', t('set_size'), [{
+        v: 'small',
+        title: t('set_size_small')
+      }, {
+        v: 'auto',
+        title: t('set_auto')
+      }, {
+        v: 'large',
+        title: t('set_size_large')
+      }]);
+      choice('fps', t('set_fps'), [{
+        v: 'auto',
+        title: t('set_auto')
+      }, {
+        v: '30',
+        title: '30'
+      }, {
+        v: '20',
+        title: '20'
+      }, {
+        v: '12',
+        title: t('set_fps_eco')
+      }], t('set_fps_d'));
+      toggle('sounds', t('set_sounds'));
+      choice('volume', t('set_volume'), [10, 25, 40, 60, 80, 100].map(function (v) {
+        return {
+          v: v,
+          title: v + '%'
         };
+      }));
+      choice('mischief', t('set_mischief'), [{
+        v: 'off',
+        title: t('set_mischief_off')
+      }, {
+        v: 'rare',
+        title: t('set_mischief_rare')
+      }, {
+        v: 'normal',
+        title: t('set_mischief_normal')
+      }, {
+        v: 'often',
+        title: t('set_mischief_often')
+      }], t('set_mischief_d'));
+      choice('companions', t('pet_companions'), [0, 1, 2].map(function (v) {
+        return {
+          v: v,
+          title: String(v)
+        };
+      }), t('set_companions_d'));
+      toggle('trailerBuddy', t('set_trailer'), t('set_trailer_d'));
+      if (voiceSupported()) toggle('voice', t('set_voice'), t('set_voice_d'));
+      toggle('pointer', t('set_pointer'), t('set_pointer_d'));
+      var s2 = section(t('set_behavior'));
+      list = $('<div class="lpet-settings"></div>');
+      s2.append(list);
+      toggle('allowRoam', t('set_roam'));
+      toggle('allowClimb', t('set_climb'));
+      toggle('allowScratch', t('set_scratch'));
+      toggle('allowNudge', t('set_nudge'));
+      toggle('allowTitles', t('set_titles'));
+      toggle('allowGenre', t('set_genre'));
+      row(isSleeping() ? t('pet_do_wake') : t('pet_do_sleep'), '', function () {
+        if (isSleeping()) return wakeUp(), redraw();
+        select(t('pet_do_sleep'), [{
+          title: '30 ' + t('pet_unit_m'),
+          m: 30
+        }, {
+          title: '1 ' + t('pet_unit_h'),
+          m: 60
+        }, {
+          title: '3 ' + t('pet_unit_h'),
+          m: 180
+        }, {
+          title: '8 ' + t('pet_unit_h'),
+          m: 480
+        }], function (it) {
+          putToSleep(it.m);
+          redraw();
+        });
+      }, t('set_sleep_d'));
+      row(isHidden() ? t('pet_do_show') : t('pet_do_hide'), '', toggleHidden, t('set_hide_d'));
+      var s3 = section(t('set_data'));
+      list = $('<div class="lpet-settings"></div>');
+      s3.append(list);
+      row(t('set_gift_server'), st.giftServer || t('pet_off'), function () {
+        Lampa.Input.edit({
+          title: t('set_gift_server'),
+          value: st.giftServer || '',
+          free: true,
+          nosave: true
+        }, function (v) {
+          backToContent();
+          v = String(v || '').trim();
+          if (!v) {
+            setSetting('giftServer', '');
+            return redraw();
+          }
+          ping(v, function (ok) {
+            if (ok) {
+              setSetting('giftServer', v);
+              noty(t('set_gift_server_ok'));
+            } else noty(t('set_gift_server_fail'));
+            redraw();
+          });
+        });
+      }, t('set_gift_server_d'));
+      row(t('set_export'), '', function () {
+        var code = exportString(get());
+        var box = $('<div class="lpet-modal"><div class="lpet-note">' + escape$1(t('set_export_d')) + '</div><textarea class="lpet-export" readonly>' + escape$1(code) + '</textarea></div>');
+        var btns = [];
+        if (Lampa.Utils && Lampa.Utils.copyTextToClipboard) btns.push({
+          name: t('pet_copy'),
+          onSelect: function onSelect() {
+            Lampa.Utils.copyTextToClipboard(code, function () {
+              noty(t('pet_copied'));
+            }, function () {});
+          }
+        });
+        Lampa.Modal.open({
+          title: t('set_export'),
+          html: box,
+          size: 'large',
+          buttons: btns.length ? btns : undefined,
+          onBack: function onBack() {
+            Lampa.Modal.close();
+            backToContent();
+          }
+        });
+      });
+      row(t('set_import'), '', function () {
+        Lampa.Input.edit({
+          title: t('set_import'),
+          value: '',
+          free: true,
+          nosave: true
+        }, function (v) {
+          backToContent();
+          if (!v) return;
+          var obj = null;
+          try {
+            obj = JSON.parse(v);
+          } catch (e) {}
+          if (obj && replaceState(obj)) noty(t('set_import_ok'));else noty(t('set_import_fail'));
+          redraw();
+        });
+      });
+      row(t('set_reset'), '', function () {
+        select(t('set_reset_confirm'), [{
+          title: t('pet_cancel')
+        }, {
+          title: t('set_reset_yes'),
+          yes: true
+        }], function (it) {
+          if (!it.yes) return;
+          resetAll();
+          noty(t('set_reset_done'));
+          redraw();
+        });
+      }, t('set_reset_d'));
+      body.append('<div class="lpet-note lpet-dim">Lampa Pet v' + (typeof LAMPA_PET_VERSION !== 'undefined' ? LAMPA_PET_VERSION : 'dev') + '</div>');
     }
-    
-    if (typeof window !== 'undefined') {
-        if (window.appready) lpStartPlugin();
-        else if (window.Lampa && Lampa.Listener && typeof Lampa.Listener.follow === 'function') {
-            Lampa.Listener.follow('app', function (e) { if (e && e.type === 'ready') lpStartPlugin(); });
-        }
+    function voiceToggle() {
+      if (settings().voice) {
+        var ok = voiceStart(function () {
+          react('voice');
+        });
+        if (!ok) noty(t('set_voice_fail'));
+      } else voiceStop();
     }
-    
 
+    // ---------- Контракт компонента Lampa ----------
+
+    function onChange() {
+      if (!alive) return;
+      clearTimeout(self._chg);
+      self._chg = setTimeout(function () {
+        // во время ввода/выбора не перерисовываем
+        var name = Lampa.Controller.enabled().name;
+        if (name === 'content') redraw();
+      }, 400);
+    }
+    this.create = function () {
+      buildTabs();
+      draw();
+      var ev = ['change', 'fed', 'view', 'grow', 'levelup', 'achievement', 'pet-added'];
+      ev.forEach(function (n) {
+        busListeners.push([n, bus.on(n, onChange)]);
+      });
+      setSuppressed('menu', true);
+      try {
+        if (this.activity && this.activity.loader) this.activity.loader(false);
+      } catch (e) {}
+      return this.render();
+    };
+    this.start = function () {
+      Lampa.Controller.add('content', {
+        toggle: function toggle() {
+          Lampa.Controller.collectionSet(html);
+          Lampa.Controller.collectionFocus(last || false, html);
+        },
+        left: function left() {
+          if (Navigator.canmove('left')) Navigator.move('left');else Lampa.Controller.toggle('menu');
+        },
+        right: function right() {
+          if (Navigator.canmove('right')) Navigator.move('right');
+        },
+        up: function up() {
+          if (Navigator.canmove('up')) Navigator.move('up');else Lampa.Controller.toggle('head');
+        },
+        down: function down() {
+          if (Navigator.canmove('down')) Navigator.move('down');
+        },
+        back: function back() {
+          Lampa.Activity.backward();
+        }
+      });
+      Lampa.Controller.toggle('content');
+      setSuppressed('menu', true);
+    };
+    this.pause = function () {
+      setSuppressed('menu', false);
+    };
+    this.stop = function () {
+      setSuppressed('menu', false);
+    };
+    this.render = function () {
+      return html;
+    };
+    this.destroy = function () {
+      alive = false;
+      clearTimers();
+      busListeners.forEach(function (l) {
+        bus.off(l[0], l[1]);
+      });
+      setSuppressed('menu', false);
+      scroll.destroy();
+      html.remove();
+    };
+  }
+  function openMenu(tabId) {
+    Lampa.Activity.push({
+      url: '',
+      title: 'Lampa Pet',
+      component: 'lampa_pet',
+      page: 1,
+      tab: tabId || 'pet'
+    });
+  }
+
+  // LAMPA PET — точка входа плагина.
+  // Подключает модель, мир, учёт просмотров и меню к Lampa через проверенные API:
+  // Lampa.Listener (app/full/activity), Lampa.Player.listener, Lampa.PlayerVideo.listener,
+  // Lampa.Keypad.listener, Lampa.Component, Lampa.Activity, Lampa.Head.addIcon, Lampa.SettingsApi,
+  // Lampa.Select, Lampa.Noty, Lampa.Controller, Lampa.Storage, Lampa.Lang.
+
+  var PAW_SVG = '<svg viewBox="0 0 24 24" width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill="currentColor">' + '<rect x="4" y="7" width="3" height="4"/><rect x="9" y="4" width="3" height="4"/><rect x="13" y="4" width="3" height="4"/>' + '<rect x="18" y="7" width="3" height="4"/><rect x="8" y="12" width="9" height="3"/><rect x="7" y="15" width="11" height="4"/>' + '<rect x="9" y="19" width="7" height="2"/></svg>';
+  function noty(text) {
+    try {
+      if (Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show(text);
+    } catch (e) {}
+  }
+  function fmt(s, map) {
+    for (var k in map) s = s.split('{' + k + '}').join(map[k]);
+    return s;
+  }
+  function injectCss() {
+    if (document.getElementById('lampa-pet-style')) return;
+    var st = document.createElement('style');
+    st.id = 'lampa-pet-style';
+    st.textContent = css;
+    document.head.appendChild(st);
+  }
+
+  // ---------- Учёт просмотров ----------
+
+  function bindViewing() {
+    on('onStart', function () {
+      setSuppressed('player', true);
+    });
+    on('onTrailer', function (on) {
+      if (on) setSuppressed('player', true);
+      setTrailerMode(on);
+    });
+    on('onReturn', function (s) {
+      setSuppressed('player', false);
+      if (s.trailer) return;
+      var p = active();
+      if (s.result) {
+        // засчитанный просмотр: питомец ест, показываем, сколько он получил
+        setTimeout(function () {
+          feedScene(null, s.result, '+' + s.result.food);
+        }, 700);
+        noty(fmt(t('pet_noty_view'), {
+          n: p.name,
+          f: s.result.food
+        }));
+      } else {
+        if (s.duplicate) noty(t('pet_noty_dup'));
+        react('return', {
+          long: s.watched > 40 * 60
+        });
+      }
+    });
+    init$2();
+  }
+
+  // ---------- Lampa: события интерфейса ----------
+
+  function bindLampa() {
+    Lampa.Listener.follow('full', function (e) {
+      if (!e || e.type !== 'complite' || !e.data || !e.data.movie) return;
+      setLastCard(e.data.movie);
+      invalidate();
+      setTimeout(function () {
+        react('card-open', {
+          genres: detectGenres(e.data.movie)
+        });
+      }, 600);
+    });
+    Lampa.Listener.follow('activity', function (e) {
+      invalidate();
+    });
+    if (Lampa.Keypad && Lampa.Keypad.listener) {
+      Lampa.Keypad.listener.follow('keydown', function (e) {
+        if (!visible()) return;
+        react('key', {
+          enter: e && e.code === 13
+        });
+      });
+    }
+  }
+
+  // ---------- Меню, шапка, настройки ----------
+
+  function quickMenu() {
+    var prev = 'content';
+    try {
+      prev = Lampa.Controller.enabled().name;
+    } catch (e) {}
+    var p = active();
+    var kib = kibbleReadyIn(p);
+    var items = [{
+      title: t('pet_do_pet'),
+      a: 'pet'
+    }, {
+      title: kib ? t('pet_kibble_wait').replace('{t}', Math.ceil(kib / 60000) + ' ' + t('pet_unit_m')) : t('pet_do_feed'),
+      a: 'feed',
+      ghost: !!kib
+    }, {
+      title: t('pet_do_play'),
+      a: 'play'
+    }, {
+      title: isSleeping() ? t('pet_do_wake') : t('pet_do_sleep'),
+      a: 'sleep'
+    }, {
+      title: isHidden() ? t('pet_do_show') : t('pet_do_hide'),
+      a: 'hide'
+    }, {
+      title: t('set_open_menu'),
+      a: 'menu'
+    }];
+    Lampa.Select.show({
+      title: p.name,
+      items: items,
+      onSelect: function onSelect(it) {
+        Lampa.Controller.toggle(prev);
+        if (it.a === 'pet') petActor();else if (it.a === 'feed') {
+          var r = feedKibble(p);
+          if (r) feedScene(null, r, '+' + r.food);
+        } else if (it.a === 'play') playWithToy(get().selectedToy || 'toy_ball');else if (it.a === 'sleep') {
+          if (isSleeping()) wakeUp();else putToSleep(60);
+        } else if (it.a === 'hide') {
+          if (isHidden()) {
+            if (!settings().enabled) setSetting('enabled', true);
+            hideFor(0);
+          } else hideFor(30);
+        } else if (it.a === 'menu') openMenu('pet');
+      },
+      onBack: function onBack() {
+        Lampa.Controller.toggle(prev);
+      }
+    });
+  }
+  function addMenuItem() {
+    var li = $('<li class="menu__item selector lpet-menu-icon"><div class="menu__ico">' + PAW_SVG + '</div><div class="menu__text">' + t('pet_menu_title') + '</div></li>');
+    li.on('hover:enter', function () {
+      openMenu('pet');
+    });
+    var list = $('.menu .menu__list').eq(0);
+    if (list.length) list.append(li);
+  }
+  function addHeadIcon() {
+    try {
+      if (Lampa.Head && Lampa.Head.addIcon) {
+        var el = Lampa.Head.addIcon(PAW_SVG, quickMenu);
+        if (el && el.addClass) el.addClass('lpet-head-icon');
+      }
+    } catch (e) {
+      log('head icon error', e);
+    }
+  }
+  function addSettings() {
+    if (!Lampa.SettingsApi || !Lampa.SettingsApi.addComponent) return;
+    Lampa.SettingsApi.addComponent({
+      component: 'lampa_pet',
+      name: t('pet_menu_title'),
+      icon: PAW_SVG
+    });
+    // Настройка «Включено» хранится в модели питомца; поле Lampa синхронизируем с ней
+    try {
+      Lampa.Storage.set('lampa_pet_enabled', !!settings().enabled, true);
+    } catch (e) {}
+    Lampa.SettingsApi.addParam({
+      component: 'lampa_pet',
+      param: {
+        name: 'lampa_pet_enabled',
+        type: 'trigger',
+        default: true
+      },
+      field: {
+        name: t('set_enabled'),
+        description: t('set_enabled_d')
+      },
+      onChange: function onChange(v) {
+        setSetting('enabled', v === true || v === 'true');
+      }
+    });
+    Lampa.SettingsApi.addParam({
+      component: 'lampa_pet',
+      param: {
+        name: 'lampa_pet_open',
+        type: 'button'
+      },
+      field: {
+        name: t('set_open_menu'),
+        description: t('pet_menu_descr')
+      },
+      onChange: function onChange() {
+        openMenu('settings');
+      }
+    });
+  }
+
+  // ---------- Уведомления модели ----------
+
+  function bindNotices() {
+    bus.on('achievement', function (d) {
+      noty(fmt(t('pet_noty_achievement'), {
+        a: t(d.id)
+      }));
+    });
+    bus.on('grow', function (d) {
+      noty(fmt(t('pet_noty_grow'), {
+        n: d.pet.name,
+        s: t('pet_stage_' + d.to)
+      }));
+    });
+    bus.on('recovered', function () {
+      noty(t('pet_noty_recovered'));
+    });
+    bus.on('settings', function (d) {
+      if (d.name === 'voice') applyVoice();
+      if (d.name === 'enabled') {
+        try {
+          Lampa.Storage.set('lampa_pet_enabled', !!d.value, true);
+        } catch (e) {}
+      }
+    });
+  }
+  function applyVoice() {
+    if (settings().voice && voiceSupported()) {
+      voiceStart(function () {
+        if (visible()) react('voice');
+      });
+    } else voiceStop();
+  }
+
+  // ---------- Запуск ----------
+
+  var started = false;
+  function start() {
+    if (started) return;
+    started = true;
+    try {
+      injectCss();
+      registerLampa();
+      bindNotices();
+      var S = init$4();
+      var firstRun = !!S.firstRun;
+      init$3(settings);
+      init();
+      bindViewing();
+      bindLampa();
+      Lampa.Component.add('lampa_pet', PetMenu);
+      addMenuItem();
+      addHeadIcon();
+      addSettings();
+      if (settings().voice) applyVoice();
+      if (firstRun) {
+        setTimeout(function () {
+          noty(fmt(t('pet_noty_welcome'), {
+            n: active().name
+          }));
+        }, 2500);
+      }
+      window.addEventListener('beforeunload', function () {
+        flush();
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) flush();
+      });
+      log('started', LAMPA_PET_VERSION);
+    } catch (e) {
+      // Ошибка плагина не должна ломать Lampa
+      started = false;
+      if (window.console) console.error('[LampaPet] start failed', e);
+    }
+  }
+  function boot() {
+    if (window.lampa_pet_ready) return;
+    window.lampa_pet_ready = true;
+    window.LampaPet = {
+      version: LAMPA_PET_VERSION,
+      registerGenre: registerGenre,
+      registerBehavior: registerBehavior,
+      openMenu: openMenu,
+      state: state,
+      world: world$1,
+      icon: iconHTML
+    };
+    if (window.appready) start();else {
+      Lampa.Listener.follow('app', function (e) {
+        if (e.type === 'ready') start();
+      });
+    }
+  }
+
+  // Обычно Lampa загружает плагины, когда window.Lampa уже есть. Если скрипт подключён раньше
+  // (например, тегом в index.html), ждём появления Lampa (до 60 с).
+  if (window.Lampa && window.Lampa.Listener) boot();else {
+    var waited = 0;
+    var waitTimer = setInterval(function () {
+      waited += 250;
+      if (window.Lampa && window.Lampa.Listener) {
+        clearInterval(waitTimer);
+        boot();
+      } else if (waited > 60000) clearInterval(waitTimer);
+    }, 250);
+  }
 
 })();
