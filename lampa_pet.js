@@ -1997,6 +1997,11 @@
         watchMinutes: 0
       },
       counted: {},
+      memory: {
+        watched: {},
+        opened: {},
+        genres: {}
+      },
       achievements: {},
       feedLog: [],
       settings: extend({}, DEFAULT_SETTINGS),
@@ -2019,6 +2024,11 @@
     for (var k in f) if (!(k in s)) s[k] = f[k];
     s.settings = extend({}, DEFAULT_SETTINGS, s.settings || {});
     s.stats = extend({}, f.stats, s.stats || {});
+    s.memory = extend({
+      watched: {},
+      opened: {},
+      genres: {}
+    }, s.memory || {});
     s.inventory = extend({
       items: {},
       toys: {},
@@ -2510,6 +2520,11 @@
     var t = now();
     S.counted[info.key] = t;
     pruneCounted();
+    // память питомца: что смотрели и какие жанры
+    var mem = S.memory;
+    if (info.cardId) mem.watched[info.cardId] = t;
+    for (var gi = 0; info.genres && gi < info.genres.length; gi++) mem.genres[info.genres[gi]] = (mem.genres[info.genres[gi]] || 0) + 1;
+    pruneMap(mem.watched, 400);
     var p = active();
     var st = S.stats;
     st.views++;
@@ -2828,6 +2843,52 @@
     log('state', S);
   }
 
+  // ---------- Память питомца ----------
+
+  function pruneMap(m, max) {
+    var keys = Object.keys(m);
+    if (keys.length <= max) return;
+    keys.sort(function (a, b) {
+      return (m[a].t || m[a]) - (m[b].t || m[b]);
+    });
+    for (var i = 0; i < keys.length - max; i++) delete m[keys[i]];
+  }
+  function memory() {
+    return S.memory;
+  }
+
+  // Открыли карточку фильма: возвращает прошлую запись (или null) и запоминает новую
+  function rememberOpen(card) {
+    if (!card || card.id == null) return null;
+    var m = S.memory.opened;
+    var prev = m[card.id] ? {
+      n: m[card.id].n,
+      t: m[card.id].t
+    } : null;
+    m[card.id] = {
+      n: (prev ? prev.n : 0) + 1,
+      t: now()
+    };
+    pruneMap(m, 300);
+    save();
+    return prev;
+  }
+  function wasWatched(id) {
+    return id != null && !!S.memory.watched[id];
+  }
+
+  // Любимый жанр — тот, что смотрели чаще всего (минимум 2 раза)
+  function favoriteGenre() {
+    var g = S.memory.genres;
+    var best = null;
+    var bn = 1;
+    for (var k in g) if (g[k] > bn) {
+      bn = g[k];
+      best = k;
+    }
+    return best;
+  }
+
   var state = /*#__PURE__*/Object.freeze({
     __proto__: null,
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,
@@ -2850,6 +2911,7 @@
     emote: emote,
     emotionMap: emotionMap,
     equip: equip,
+    favoriteGenre: favoriteGenre,
     feedKibble: feedKibble,
     feedTreat: feedTreat,
     findTrinket: findTrinket,
@@ -2864,6 +2926,7 @@
     isHidden: isHidden,
     isSleeping: isSleeping,
     kibbleReadyIn: kibbleReadyIn,
+    memory: memory,
     openCapsule: openCapsule,
     owns: owns,
     pet: pet,
@@ -2871,6 +2934,7 @@
     pets: pets,
     played: played,
     putToSleep: putToSleep,
+    rememberOpen: rememberOpen,
     removePet: removePet,
     rename: rename,
     replaceState: replaceState,
@@ -2886,6 +2950,7 @@
     trailerWatched: trailerWatched,
     unequip: unequip,
     wakeUp: wakeUp$1,
+    wasWatched: wasWatched,
     xpForNext: xpForNext
   });
 
@@ -6566,6 +6631,395 @@
     if (this.el.parentNode) this.el.parentNode.removeChild(this.el);
   };
 
+  var _D;
+  // Локализация: [українська, русский, english]. Язык — из настроек Lampa (Storage 'language').
+
+  var D = (_D = {
+    // Вкладки
+    pet_tab_pet: ['Мій улюбленець', 'Мой питомец', 'My pet'],
+    pet_tab_wardrobe: ['Гардероб', 'Гардероб', 'Wardrobe'],
+    pet_tab_collection: ['Колекція', 'Коллекция', 'Collection'],
+    pet_tab_feeding: ['Годування', 'Кормление', 'Feeding'],
+    pet_tab_toys: ['Іграшки', 'Игрушки', 'Toys'],
+    pet_tab_achievements: ['Досягнення', 'Достижения', 'Achievements'],
+    pet_tab_gifts: ['Подарунки', 'Подарки', 'Gifts'],
+    pet_tab_settings: ['Налаштування', 'Настройки', 'Settings'],
+    pet_menu_title: ['Lampa Pet', 'Lampa Pet', 'Lampa Pet'],
+    pet_menu_descr: ['Віртуальний улюбленець у Lampa', 'Виртуальный питомец в Lampa', 'Virtual pet in Lampa'],
+    // Редкость
+    pet_rarity: ['Рідкісність', 'Редкость', 'Rarity'],
+    pet_rarity_common: ['Звичайний', 'Обычный', 'Common'],
+    pet_rarity_uncommon: ['Незвичайний', 'Необычный', 'Uncommon'],
+    pet_rarity_rare: ['Рідкісний', 'Редкий', 'Rare'],
+    pet_rarity_epic: ['Епічний', 'Эпический', 'Epic'],
+    pet_rarity_legendary: ['Легендарний', 'Легендарный', 'Legendary'],
+    // Вид, порода
+    pet_species: ['Вид', 'Вид', 'Species'],
+    pet_species_cat: ['Кіт', 'Кошка', 'Cat'],
+    pet_species_dog: ['Собака', 'Собака', 'Dog'],
+    pet_breed: ['Порода', 'Порода', 'Breed'],
+    pet_coat: ['Окрас', 'Окрас', 'Coat'],
+    breed_cat_tabby: ['Смугастий', 'Полосатый', 'Tabby'],
+    breed_cat_tuxedo: ['Кіт у смокінгу', 'Кот в смокинге', 'Tuxedo cat'],
+    breed_cat_black: ['Чорний кіт', 'Чёрный кот', 'Black cat'],
+    breed_cat_british: ['Британський', 'Британская', 'British Shorthair'],
+    breed_cat_calico: ['Триколірна', 'Трёхцветная', 'Calico'],
+    breed_cat_siamese: ['Сіамська', 'Сиамская', 'Siamese'],
+    breed_cat_fold: ['Шотландська висловуха', 'Шотландская вислоухая', 'Scottish Fold'],
+    breed_cat_maine: ['Мейн-кун', 'Мейн-кун', 'Maine Coon'],
+    breed_cat_bengal: ['Бенгальська', 'Бенгальская', 'Bengal'],
+    breed_cat_persian: ['Перська', 'Персидская', 'Persian'],
+    breed_cat_sphynx: ['Сфінкс', 'Сфинкс', 'Sphynx'],
+    breed_cat_ragdoll: ['Регдол', 'Рэгдолл', 'Ragdoll'],
+    breed_dog_mongrel: ['Дворняжка', 'Дворняжка', 'Mixed breed'],
+    breed_dog_corgi: ['Коргі', 'Корги', 'Corgi'],
+    breed_dog_beagle: ['Бігль', 'Бигль', 'Beagle'],
+    breed_dog_lab: ['Лабрадор', 'Лабрадор', 'Labrador'],
+    breed_dog_shiba: ['Сіба-іну', 'Сиба-ину', 'Shiba Inu'],
+    breed_dog_dachshund: ['Такса', 'Такса', 'Dachshund'],
+    breed_dog_pug: ['Мопс', 'Мопс', 'Pug'],
+    breed_dog_dalmatian: ['Далматинець', 'Далматинец', 'Dalmatian'],
+    breed_dog_husky: ['Хаскі', 'Хаски', 'Husky'],
+    breed_dog_shepherd: ['Вівчарка', 'Овчарка', 'Shepherd'],
+    breed_dog_poodle: ['Пудель', 'Пудель', 'Poodle'],
+    breed_dog_samoyed: ['Самоїд', 'Самоед', 'Samoyed'],
+    coat_grey: ['сірий', 'серый', 'grey'],
+    coat_silver: ['сріблястий', 'серебристый', 'silver'],
+    coat_orange: ['рудий', 'рыжий', 'orange'],
+    coat_cream: ['кремовий', 'кремовый', 'cream'],
+    coat_brown: ['коричневий', 'коричневый', 'brown'],
+    coat_black: ['чорний', 'чёрный', 'black'],
+    coat_white: ['білий', 'белый', 'white'],
+    coat_bluegrey: ['блакитний', 'голубой', 'blue'],
+    coat_lilac: ['бузковий', 'лиловый', 'lilac'],
+    coat_chocolate: ['шоколадний', 'шоколадный', 'chocolate'],
+    coat_golden: ['золотистий', 'золотистый', 'golden'],
+    coat_red: ['рудо-червоний', 'рыже-красный', 'red'],
+    coat_fawn: ['палевий', 'палевый', 'fawn'],
+    coat_tan: ['підпалий', 'подпалый', 'tan'],
+    coat_pink: ['рожевий', 'розовый', 'pink'],
+    pet_eyes: ['Очі', 'Глаза', 'Eyes'],
+    eye_green: ['зелені', 'зелёные', 'green'],
+    eye_yellow: ['жовті', 'жёлтые', 'yellow'],
+    eye_amber: ['бурштинові', 'янтарные', 'amber'],
+    eye_blue: ['блакитні', 'голубые', 'blue'],
+    eye_copper: ['мідні', 'медные', 'copper'],
+    eye_brown: ['карі', 'карие', 'brown'],
+    eye_hazel: ['горіхові', 'ореховые', 'hazel'],
+    eye_ice: ['крижані', 'ледяные', 'ice'],
+    pet_features: ['Особливості', 'Особенности', 'Features'],
+    feat_heterochromia: ['гетерохромія', 'гетерохромия', 'heterochromia'],
+    feat_white_socks: ['білі шкарпетки', 'белые носочки', 'white socks'],
+    feat_white_chest: ['біла грудка', 'белая грудка', 'white chest'],
+    feat_tail_tip: ['світлий кінчик хвоста', 'светлый кончик хвоста', 'tail tip'],
+    feat_eye_patch: ['пляма біля ока', 'пятно у глаза', 'eye patch'],
+    feat_freckles: ['веснянки', 'веснушки', 'freckles'],
+    feat_crooked_ear: ['кривеньке вушко', 'кривое ушко', 'crooked ear'],
+    feat_tiny_fang: ['ікло', 'клычок', 'tiny fang'],
+    feat_blush: ['рум’янець', 'румянец', 'blush'],
+    feat_star_mark: ['зірочка на лобі', 'звёздочка на лбу', 'star mark'],
+    pet_character: ['Характер', 'Характер', 'Character'],
+    trait_playful: ['грайливий', 'игривый', 'playful'],
+    trait_lazy: ['лінивий', 'ленивый', 'lazy'],
+    trait_curious: ['допитливий', 'любопытный', 'curious'],
+    trait_mischief: ['шкідливий', 'вредный', 'mischievous'],
+    trait_affection: ['ласкавий', 'ласковый', 'affectionate'],
+    trait_brave: ['хоробрий', 'смелый', 'brave'],
+    trait_glutton: ['ласун', 'обжора', 'glutton'],
+    trait_social: ['товариський', 'общительный', 'social'],
+    // Эмоции
+    emo_joy: ['Радість', 'Радость', 'Joy'],
+    emo_sadness: ['Смуток', 'Грусть', 'Sadness'],
+    emo_anger: ['Злість', 'Злость', 'Anger'],
+    emo_sleepy: ['Сонливість', 'Сонливость', 'Sleepiness'],
+    emo_curiosity: ['Цікавість', 'Любопытство', 'Curiosity'],
+    emo_playful: ['Грайливість', 'Игривость', 'Playfulness'],
+    emo_hunger: ['Голод', 'Голод', 'Hunger'],
+    emo_resentment: ['Образа', 'Обида', 'Resentment'],
+    emo_surprise: ['Здивування', 'Удивление', 'Surprise'],
+    emo_fear: ['Страх', 'Страх', 'Fear'],
+    emo_love: ['Закоханість', 'Влюблённость', 'Love'],
+    emo_brave: ['Бойовий дух', 'Боевой дух', 'Fighting spirit'],
+    emo_calm: ['Спокій', 'Спокойствие', 'Calm'],
+    // Мой питомец
+    pet_age: ['Вік', 'Возраст', 'Age'],
+    pet_stage: ['Етап розвитку', 'Этап развития', 'Stage'],
+    pet_stage_0: ['Малюк', 'Малыш', 'Baby'],
+    pet_stage_1: ['Підліток', 'Подросток', 'Teen'],
+    pet_stage_2: ['Дорослий', 'Взрослый', 'Adult'],
+    pet_next_stage: ['ще {n} перегл.', 'ещё {n} просм.', '{n} more views'],
+    pet_level: ['Рівень', 'Уровень', 'Level'],
+    pet_views: ['Переглядів', 'Просмотров', 'Views'],
+    pet_mood_now: ['Зараз', 'Сейчас', 'Now'],
+    pet_xp: ['Досвід', 'Опыт', 'Experience'],
+    pet_needs: ['Стан', 'Состояние', 'Condition'],
+    pet_mood: ['Настрій', 'Настроение', 'Mood'],
+    pet_fullness: ['Ситість', 'Сытость', 'Fullness'],
+    pet_energy: ['Енергія', 'Энергия', 'Energy'],
+    pet_affection: ['Прив’язаність', 'Привязанность', 'Affection'],
+    pet_actions: ['Дії', 'Действия', 'Actions'],
+    pet_do_pet: ['Погладити', 'Погладить', 'Pet'],
+    pet_do_feed: ['Насипати корм', 'Насыпать корм', 'Give kibble'],
+    pet_kibble_wait: ['Корм через {t}', 'Корм через {t}', 'Kibble in {t}'],
+    pet_do_play: ['Грати', 'Играть', 'Play'],
+    pet_do_sleep: ['Вкласти спати', 'Уложить спать', 'Put to sleep'],
+    pet_do_wake: ['Розбудити', 'Разбудить', 'Wake up'],
+    pet_do_rename: ['Змінити ім’я', 'Изменить имя', 'Rename'],
+    pet_do_hide: ['Сховати', 'Спрятать', 'Hide'],
+    pet_do_show: ['Показати', 'Показать', 'Show'],
+    pet_emotions: ['Емоції', 'Эмоции', 'Emotions'],
+    pet_genre_mood: ['Вплив фільму', 'Влияние фильма', 'Movie influence'],
+    pet_genre_mood_text: ['Після перегляду жанру «{g}» улюбленець поводиться відповідно ще {t}.', 'После просмотра жанра «{g}» питомец ведёт себя соответственно ещё {t}.', 'After watching «{g}» your pet acts accordingly for {t}.'],
+    pet_history: ['Історія розвитку', 'История развития', 'History'],
+    hist_born_start: ['З’явився у Lampa', 'Появился в Lampa', 'Arrived in Lampa'],
+    hist_born_capsule: ['Вилупився з капсули', 'Вылупился из капсулы', 'Hatched from a capsule'],
+    hist_born_gift: ['Отримано в подарунок', 'Получен в подарок', 'Received as a gift'],
+    hist_born_returned: ['Повернувся додому', 'Вернулся домой', 'Came back home'],
+    hist_view: ['Переглянуто', 'Просмотрено', 'Watched'],
+    hist_level: ['Новий рівень {n}', 'Новый уровень {n}', 'Level {n} reached'],
+    hist_stage: ['Подорослішав', 'Повзрослел', 'Grew up'],
+    hist_rename: ['Нове ім’я', 'Новое имя', 'New name'],
+    hist_gift_in: ['Прибув як подарунок', 'Прибыл как подарок', 'Arrived as a gift'],
+    pet_m_watched: ['Ми це вже дивилися!', 'Мы это уже смотрели!', 'We watched this one!'],
+    pet_m_scary: ['Ой… це страшне?', 'Ой… это страшное?', 'Eek… is it scary?'],
+    pet_m_again: ['Знову цей? Вмикай уже!', 'Опять этот? Включай уже!', 'This one again? Just play it!'],
+    pet_m_fav: ['Мій улюблений жанр — {g}!', 'Мой любимый жанр — {g}!', 'My favourite: {g}!'],
+    pet_m_hungry: ['Увімкни — я голодний!', 'Включи — я голодный!', 'Play it — I’m hungry!'],
+    pet_m_good: ['★ {r} — гарний!', '★ {r} — хороший!', '★ {r} — a good one!'],
+    pet_m_meh: ['★ {r}… ну таке', '★ {r}… так себе', '★ {r}… meh'],
+    pet_m_menu_hi: ['Це моя кімната!', 'Это моя комната!', 'This is my room!'],
+    pet_m_wardrobe: ['Що вдягнемо?', 'Что наденем?', 'What shall I wear?'],
+    pet_m_feeding: ['Смаколик?', 'Вкусняшку?', 'A treat?'],
+    pet_m_toys: ['Пограємо!', 'Поиграем!', 'Let’s play!'],
+    pet_m_gifts: ['Це мені?', 'Это мне?', 'For me?'],
+    pet_m_present: ['Це тобі!', 'Это тебе!', 'This is for you!'],
+    pet_th_hungry: ['Хочу кіно… і їсти', 'Хочу кино… и кушать', 'I want a movie… and food'],
+    pet_th_late: ['Вже пізно… спати?', 'Уже поздно… спать?', 'It’s late… bedtime?'],
+    pet_th_morning: ['Доброго ранку!', 'Доброе утро!', 'Good morning!'],
+    pet_th_pet_me: ['Погладь мене…', 'Погладь меня…', 'Pet me…'],
+    pet_th_fav: ['Може, {g}?', 'Может, {g}?', 'Maybe some {g}?'],
+    pet_th_play: ['Хочу гратися!', 'Хочу играть!', 'I wanna play!'],
+    pet_th_bored: ['Нудно…', 'Скучно…', 'Bored…'],
+    pet_th_what: ['Що дивитимемось?', 'Что будем смотреть?', 'What are we watching?'],
+    pet_found: ['Знахідка', 'Находка', 'Found'],
+    pet_renamed: ['Тепер улюбленця звуть {n}', 'Теперь питомца зовут {n}', 'Your pet is now called {n}'],
+    pet_shown: ['Улюбленець знову з вами', 'Питомец снова с вами', 'Your pet is back'],
+    pet_hidden: ['Улюбленця сховано', 'Питомец спрятан', 'Pet hidden'],
+    pet_hide_30: ['На 30 хвилин', 'На 30 минут', 'For 30 minutes'],
+    pet_hide_120: ['На 2 години', 'На 2 часа', 'For 2 hours'],
+    pet_hide_off: ['Поки не ввімкну', 'Пока не включу', 'Until I turn it on'],
+    pet_forgiven: ['Пробачив!', 'Простил!', 'Forgiven!'],
+    pet_missed_you: ['Сумував!', 'Скучал!', 'Missed you!'],
+    // Гардероб
+    slot_skin: ['Скіни', 'Скины', 'Skins'],
+    slot_hat: ['Шапки', 'Шапки', 'Hats'],
+    slot_glasses: ['Окуляри', 'Очки', 'Glasses'],
+    slot_clothes: ['Одяг', 'Одежда', 'Clothes'],
+    slot_accessory: ['Аксесуари', 'Аксессуары', 'Accessories'],
+    pet_collection_progress: ['Зібрано {a} з {b}', 'Собрано {a} из {b}', 'Collected {a} of {b}'],
+    pet_wearing: ['Вдягнено', 'Надето', 'Wearing'],
+    pet_nothing: ['нічого', 'ничего', 'nothing'],
+    pet_undress: ['Зняти все', 'Снять всё', 'Remove all'],
+    pet_locked_hint: ['Ще не отримано. Предмети випадають за перегляди, події та досягнення.', 'Ещё не получено. Предметы выпадают за просмотры, события и достижения.', 'Not unlocked yet. Items drop from views, events and achievements.'],
+    pet_from_genre: ['жанр', 'жанр', 'genre'],
+    // Коллекция
+    pet_open_capsule: ['Відкрити капсулу ({n})', 'Открыть капсулу ({n})', 'Open capsule ({n})'],
+    pet_collection_full: ['Колекція заповнена', 'Коллекция заполнена', 'Collection is full'],
+    pet_new_pet: ['Новий улюбленець: {n} ({b})!', 'Новый питомец: {n} ({b})!', 'New pet: {n} ({b})!'],
+    pet_capsule_hint: ['Нові улюбленці вилуплюються з капсул: за 5-й перегляд, потім кожні 10, а також за досягнення.', 'Новые питомцы вылупляются из капсул: за 5-й просмотр, затем каждые 10, а также за достижения.', 'New pets hatch from capsules: at the 5th view, then every 10 views, and from achievements.'],
+    pet_companions: ['Компаньйони на екрані', 'Компаньоны на экране', 'Companions on screen'],
+    pet_info: ['Докладніше', 'Подробнее', 'Details'],
+    pet_make_active: ['Зробити активним', 'Сделать активным', 'Make active'],
+    pet_gift_this: ['Подарувати', 'Подарить', 'Gift'],
+    pet_now_active: ['Активний улюбленець: {n}', 'Активный питомец: {n}', 'Active pet: {n}'],
+    // Кормление
+    pet_feed_info: ['Головна їжа — перегляди. Улюбленець наїдається, коли ви справді дивитеся фільм чи серію в плеєрі Lampa (враховується лише реально відтворений час, перемотування не рахується). Повторний перегляд того самого не годує вдруге.', 'Главная еда — просмотры. Питомец наедается, когда вы действительно смотрите фильм или серию в плеере Lampa (учитывается только реально воспроизведённое время, перемотка не считается). Повторный просмотр того же не кормит второй раз.', 'Views are the main food. Your pet gets fed when you actually watch a movie or an episode in the Lampa player (only real playback time counts, seeking does not). Re-watching the same title does not feed twice.'],
+    pet_kind_movie: ['Фільм (від 60 хв, переглянуто 40 хв або 60%)', 'Фильм (от 60 мин, просмотрено 40 мин или 60%)', 'Movie (60+ min, 40 min or 60% watched)'],
+    pet_kind_episode: ['Серія (20–60 хв, 60%)', 'Серия (20–60 мин, 60%)', 'Episode (20–60 min, 60%)'],
+    pet_kind_short: ['Коротке відео (5–20 хв, 70%)', 'Короткое видео (5–20 мин, 70%)', 'Short video (5–20 min, 70%)'],
+    pet_treats: ['Смаколики', 'Угощения', 'Treats'],
+    pet_no_treat: ['Цього смаколика немає', 'Этого угощения нет', 'You have none of this treat'],
+    pet_fed_treat: ['{n} з’їв: {t}', '{n} съел: {t}', '{n} ate: {t}'],
+    pet_no_treats_hint: ['Смаколики випадають за перегляди та досягнення.', 'Угощения выпадают за просмотры и достижения.', 'Treats drop from views and achievements.'],
+    pet_feed_history: ['Історія харчування', 'История питания', 'Feeding history'],
+    pet_feed_empty: ['Поки порожньо — подивіться щось разом!', 'Пока пусто — посмотрите что-нибудь вместе!', 'Empty so far — watch something together!'],
+    pet_view: ['Перегляд', 'Просмотр', 'View'],
+    pet_loot: ['Нагорода', 'Награда', 'Reward'],
+    // Игрушки
+    pet_toys_hint: ['Оберіть іграшку — улюбленець одразу почне гратися у вікні Lampa.', 'Выберите игрушку — питомец сразу начнёт играть в окне Lampa.', 'Pick a toy — your pet will start playing right away.'],
+    pet_play_now: ['Грати', 'Играть', 'Play'],
+    pet_playing: ['Граємося! Вийдіть із меню, щоб подивитися.', 'Играем! Выйдите из меню, чтобы посмотреть.', 'Playing! Leave the menu to watch.'],
+    pet_play_together: ['Гра улюбленців разом', 'Игра питомцев вместе', 'Pets play together'],
+    pet_trinkets: ['Знахідки', 'Находки', 'Found trinkets'],
+    pet_trinkets_empty: ['Улюбленець ще нічого не приносив.', 'Питомец ещё ничего не приносил.', 'Your pet has not brought anything yet.'],
+    // Статистика / достижения
+    pet_stat_views: ['Переглядів', 'Просмотров', 'Views'],
+    pet_stat_movies: ['Фільмів', 'Фильмов', 'Movies'],
+    pet_stat_episodes: ['Серій', 'Серий', 'Episodes'],
+    pet_stat_hours: ['Годин разом', 'Часов вместе', 'Hours together'],
+    pet_stat_trailers: ['Трейлерів', 'Трейлеров', 'Trailers'],
+    pet_stat_pets: ['Погладжувань', 'Поглаживаний', 'Pets'],
+    pet_reward: ['Нагорода', 'Награда', 'Reward'],
+    genre_action: ['Бойовик', 'Боевик', 'Action'],
+    genre_comedy: ['Комедія', 'Комедия', 'Comedy'],
+    genre_horror: ['Жахи', 'Ужасы', 'Horror'],
+    genre_scifi: ['Фантастика', 'Фантастика', 'Sci-Fi'],
+    genre_romance: ['Мелодрама', 'Мелодрама', 'Romance'],
+    genre_family: ['Мультфільм', 'Мультфильм', 'Animation'],
+    ach_first_view: ['Перший сеанс', 'Первый сеанс', 'First screening'],
+    ach_first_view_d: ['Подивіться перший фільм чи серію', 'Посмотрите первый фильм или серию', 'Watch your first movie or episode'],
+    ach_views_10: ['Кіноман', 'Киноман', 'Cinephile'],
+    ach_views_10_d: ['10 переглядів', '10 просмотров', '10 views'],
+    ach_views_50: ['Завсідник', 'Завсегдатай', 'Regular'],
+    ach_views_50_d: ['50 переглядів', '50 просмотров', '50 views'],
+    ach_views_100: ['Король кінозалу', 'Король кинозала', 'King of the cinema'],
+    ach_views_100_d: ['100 переглядів', '100 просмотров', '100 views'],
+    ach_movie_night: ['Кіновечір', 'Киновечер', 'Movie night'],
+    ach_movie_night_d: ['Подивіться повнометражний фільм', 'Посмотрите полнометражный фильм', 'Watch a feature film'],
+    ach_binge: ['Марафон', 'Марафон', 'Binge'],
+    ach_binge_d: ['3 перегляди за день', '3 просмотра за день', '3 views in a day'],
+    ach_night_owl: ['Нічна сова', 'Ночная сова', 'Night owl'],
+    ach_night_owl_d: ['Перегляд після 23:00', 'Просмотр после 23:00', 'Watch after 11 PM'],
+    ach_teen: ['Підріс', 'Подрос', 'Growing up'],
+    ach_teen_d: ['Улюбленець став підлітком', 'Питомец стал подростком', 'A pet became a teen'],
+    ach_adult: ['Дорослий', 'Взрослый', 'All grown up'],
+    ach_adult_d: ['Улюбленець став дорослим', 'Питомец стал взрослым', 'A pet became an adult'],
+    ach_level_10: ['Досвідчений', 'Опытный', 'Experienced'],
+    ach_level_10_d: ['Досягніть 10 рівня', 'Достигните 10 уровня', 'Reach level 10'],
+    ach_pets_10: ['Ніжність', 'Нежность', 'Tenderness'],
+    ach_pets_10_d: ['Погладьте улюбленця 10 разів', 'Погладьте питомца 10 раз', 'Pet your pet 10 times'],
+    ach_pets_100: ['Найкращий друг', 'Лучший друг', 'Best friend'],
+    ach_pets_100_d: ['Погладьте 100 разів', 'Погладьте 100 раз', 'Pet 100 times'],
+    ach_play_20: ['Граймо!', 'Играем!', 'Let’s play!'],
+    ach_play_20_d: ['20 ігор з іграшками', '20 игр с игрушками', '20 toy games'],
+    ach_feed_10: ['Шеф-кухар', 'Шеф-повар', 'Chef'],
+    ach_feed_10_d: ['Пригостіть 10 смаколиками', 'Угостите 10 угощениями', 'Give 10 treats'],
+    ach_wardrobe_10: ['Модник', 'Модник', 'Fashionista'],
+    ach_wardrobe_10_d: ['Зберіть 10 предметів гардероба', 'Соберите 10 предметов гардероба', 'Collect 10 wardrobe items'],
+    ach_legendary: ['Легенда', 'Легенда', 'Legend'],
+    ach_legendary_d: ['Отримайте легендарний предмет', 'Получите легендарный предмет', 'Get a legendary item'],
+    ach_collector_3: ['Зграя', 'Стая', 'The pack'],
+    ach_collector_3_d: ['Майте 3 улюбленців', 'Имейте 3 питомцев', 'Have 3 pets'],
+    ach_genre_action: ['Герой бойовиків', 'Герой боевиков', 'Action hero'],
+    ach_genre_action_d: ['5 бойовиків', '5 боевиков', '5 action titles'],
+    ach_genre_comedy: ['Весельчак', 'Весельчак', 'Joker'],
+    ach_genre_comedy_d: ['5 комедій', '5 комедий', '5 comedies'],
+    ach_genre_horror: ['Сміливець', 'Смельчак', 'Daredevil'],
+    ach_genre_horror_d: ['5 жахів чи трилерів', '5 ужасов или триллеров', '5 horror/thriller titles'],
+    ach_genre_scifi: ['Космонавт', 'Космонавт', 'Astronaut'],
+    ach_genre_scifi_d: ['5 фантастичних фільмів', '5 фантастических фильмов', '5 sci-fi titles'],
+    ach_genre_romance: ['Романтик', 'Романтик', 'Romantic'],
+    ach_genre_romance_d: ['5 мелодрам чи драм', '5 мелодрам или драм', '5 romance/drama titles'],
+    ach_trinkets: ['Скарбошукач', 'Кладоискатель', 'Treasure hunter'],
+    ach_trinkets_d: ['Улюбленець приніс 10 знахідок', 'Питомец принёс 10 находок', 'Your pet brought 10 trinkets'],
+    ach_trailers: ['Анонсник', 'Анонсер', 'Trailer fan'],
+    ach_trailers_d: ['Подивіться 5 трейлерів', 'Посмотрите 5 трейлеров', 'Watch 5 trailers'],
+    ach_friends: ['Нерозлийвода', 'Не разлей вода', 'Inseparable'],
+    ach_friends_d: ['Дружба двох улюбленців досягла 50', 'Дружба двух питомцев достигла 50', 'Two pets reached friendship 50'],
+    ach_gift: ['Щедра душа', 'Щедрая душа', 'Generous soul'],
+    ach_gift_d: ['Надішліть або отримайте подарунок', 'Отправьте или получите подарок', 'Send or receive a gift'],
+    // Подарки
+    pet_gift_server_on: ['Сервер подарунків підключено: улюбленець передається одноразовим коротким кодом.', 'Сервер подарков подключён: питомец передаётся одноразовым коротким кодом.', 'Gift server connected: pets are sent with a one-time short code.'],
+    pet_gift_server_off: ['Сервер подарунків не налаштовано. Доступний офлайн-код: улюбленець передається довгим кодом без сервера (одноразовість на різних пристроях не гарантується). Адресу сервера можна вказати в Налаштуваннях.', 'Сервер подарков не настроен. Доступен офлайн-код: питомец передаётся длинным кодом без сервера (одноразовость на разных устройствах не гарантируется). Адрес сервера можно указать в Настройках.', 'No gift server configured. Offline code is available: the pet is sent as a long code without a server (single use across devices is not guaranteed). Set a server address in Settings.'],
+    pet_gift_send: ['Подарувати улюбленця', 'Подарить питомца', 'Gift a pet'],
+    pet_gift_receive: ['Отримати подарунок', 'Получить подарок', 'Receive a gift'],
+    pet_gift_enter_code: ['Код подарунка', 'Код подарка', 'Gift code'],
+    pet_gift_refresh: ['Оновити статуси', 'Обновить статусы', 'Refresh statuses'],
+    pet_gift_sent: ['Надіслані', 'Отправленные', 'Sent'],
+    pet_gift_received: ['Отримані', 'Полученные', 'Received'],
+    pet_gift_status_pending: ['очікує', 'ожидает', 'pending'],
+    pet_gift_status_claimed: ['отримано', 'получен', 'claimed'],
+    pet_gift_status_cancelled: ['скасовано', 'отменён', 'cancelled'],
+    pet_gift_status_expired: ['термін минув', 'истёк', 'expired'],
+    pet_gift_offline: ['офлайн-код', 'офлайн-код', 'offline code'],
+    pet_gift_show_code: ['Показати код', 'Показать код', 'Show code'],
+    pet_gift_cancel: ['Відкликати подарунок', 'Отозвать подарок', 'Cancel the gift'],
+    pet_gift_cancelled: ['Подарунок відкликано, улюбленець повернувся', 'Подарок отозван, питомец вернулся', 'Gift cancelled, your pet is back'],
+    pet_gift_last: ['Не можна подарувати єдиного улюбленця', 'Нельзя подарить единственного питомца', 'You cannot gift your only pet'],
+    pet_gift_got: ['Новий улюбленець: {n}!', 'Новый питомец: {n}!', 'New pet: {n}!'],
+    pet_gift_confirm: ['Подарувати {n}?', 'Подарить {n}?', 'Gift {n}?'],
+    pet_gift_via_server: ['Так, створити код подарунка', 'Да, создать код подарка', 'Yes, create a gift code'],
+    pet_gift_via_code: ['Так, створити офлайн-код', 'Да, создать офлайн-код', 'Yes, create an offline code'],
+    pet_gift_offline_warn: ['Улюбленець зникне з вашої колекції', 'Питомец исчезнет из вашей коллекции', 'The pet will leave your collection'],
+    pet_gift_code: ['Код подарунка', 'Код подарка', 'Gift code'],
+    pet_gift_code_short: ['Передайте цей код другу: він вводить його в Lampa Pet → Подарунки → Отримати подарунок. Код одноразовий.', 'Передайте этот код другу: он вводит его в Lampa Pet → Подарки → Получить подарок. Код одноразовый.', 'Give this code to a friend: they enter it in Lampa Pet → Gifts → Receive. The code works once.'],
+    pet_gift_code_long: ['Скопіюйте та передайте код другу (Lampa Pet → Подарунки → Отримати подарунок). Код без сервера, тому зберігайте його в таємниці.', 'Скопируйте и передайте код другу (Lampa Pet → Подарки → Получить подарок). Код без сервера, поэтому храните его в тайне.', 'Copy and send the code to a friend (Lampa Pet → Gifts → Receive). It is a serverless code — keep it private.'],
+    pet_gift_how: ['Як це працює', 'Как это работает', 'How it works'],
+    pet_gift_how_text: ['Подарунок передає «гени» улюбленця (зовнішність), ім’я, рівень і прогрес. Речі з гардероба залишаються у вас. Для надійної одноразової передачі між різними пристроями потрібен сервер подарунків (див. інструкцію плагіна).', 'Подарок передаёт «гены» питомца (внешность), имя, уровень и прогресс. Вещи из гардероба остаются у вас. Для надёжной одноразовой передачи между разными устройствами нужен сервер подарков (см. инструкцию плагина).', 'A gift transfers the pet’s genes (look), name, level and progress. Wardrobe items stay with you. Reliable one-time transfer between devices needs the gift server (see plugin docs).'],
+    pet_gift_err_last: ['Не можна подарувати єдиного улюбленця', 'Нельзя подарить единственного питомца', 'You cannot gift your only pet'],
+    pet_gift_err_used: ['Цей подарунок уже отримано на цьому пристрої', 'Этот подарок уже получен на этом устройстве', 'This gift was already received on this device'],
+    pet_gift_err_own: ['Це ваш власний подарунок', 'Это ваш собственный подарок', 'This is your own gift'],
+    pet_gift_err_full: ['Колекція заповнена (12)', 'Коллекция заполнена (12)', 'Collection is full (12)'],
+    pet_gift_err_format: ['Невірний код', 'Неверный код', 'Invalid code'],
+    pet_gift_err_checksum: ['Код пошкоджено', 'Код повреждён', 'The code is damaged'],
+    pet_gift_err_network: ['Сервер подарунків недоступний', 'Сервер подарков недоступен', 'Gift server unreachable'],
+    pet_gift_err_noserver: ['Сервер подарунків не налаштовано', 'Сервер подарков не настроен', 'Gift server is not configured'],
+    pet_gift_err_not_found: ['Подарунок не знайдено', 'Подарок не найден', 'Gift not found'],
+    pet_gift_err_claimed: ['Подарунок уже отримано', 'Подарок уже получен', 'Gift already claimed'],
+    pet_gift_err_expired: ['Термін подарунка минув', 'Срок подарка истёк', 'Gift expired'],
+    pet_gift_err_server: ['Помилка сервера', 'Ошибка сервера', 'Server error'],
+    pet_gift_err_cancelled: ['Подарунок відкликано', 'Подарок отозван', 'Gift was cancelled'],
+    pet_gift_err_forbidden: ['Немає доступу до цього подарунка', 'Нет доступа к этому подарку', 'No access to this gift'],
+    pet_gift_err_bad_request: ['Сервер відхилив запит', 'Сервер отклонил запрос', 'Request rejected by server'],
+    pet_gift_err_rate: ['Забагато запитів, спробуйте пізніше', 'Слишком много запросов, попробуйте позже', 'Too many requests, try later'],
+    pet_cancel: ['Скасувати', 'Отмена', 'Cancel'],
+    pet_copy: ['Копіювати', 'Копировать', 'Copy'],
+    pet_copied: ['Скопійовано', 'Скопировано', 'Copied'],
+    // Настройки
+    pet_on: ['Увімк.', 'Вкл.', 'On'],
+    pet_off: ['Вимк.', 'Выкл.', 'Off'],
+    set_enabled: ['Улюбленець в інтерфейсі', 'Питомец в интерфейсе', 'Pet in the interface'],
+    set_enabled_d: ['Показувати улюбленця поверх Lampa', 'Показывать питомца поверх Lampa', 'Show the pet on top of Lampa'],
+    set_size: ['Розмір', 'Размер', 'Size'],
+    set_size_small: ['Маленький', 'Маленький', 'Small'],
+    set_size_large: ['Великий', 'Большой', 'Large'],
+    set_auto: ['Авто', 'Авто', 'Auto'],
+    set_fps: ['Частота анімації', 'Частота анимации', 'Animation rate'],
+    set_fps_eco: ['12 (економ)', '12 (эконом)', '12 (eco)'],
+    set_home: ['Де живе улюбленець', 'Где живёт питомец', 'Where the pet lives'],
+    set_home_d: ['На банерах: стрибає по постерах, кнопках та іконках', 'На баннерах: прыгает по постерам, кнопкам и иконкам', 'On banners: hops across posters, buttons and icons'],
+    set_home_banners: ['На банерах', 'На баннерах', 'On banners'],
+    set_home_floor: ['Внизу екрана', 'Внизу экрана', 'At the bottom']
+  }, _D["set_home_d"] = ['На банерах: стрибає по постерах, кнопках та іконках', 'На баннерах: прыгает по постерам, кнопкам и иконкам', 'On banners: hops across posters, buttons and icons'], _D["set_home_banners"] = ['На банерах', 'На баннерах', 'On banners'], _D["set_home_floor"] = ['Внизу екрана', 'Внизу экрана', 'At the bottom'], _D.set_fps_d = ['Менше — легше для слабких ТВ', 'Меньше — легче для слабых ТВ', 'Lower is lighter for weak TVs'], _D.set_sounds = ['Звуки улюбленця', 'Звуки питомца', 'Pet sounds'], _D.set_volume = ['Гучність', 'Громкость', 'Volume'], _D.set_mischief = ['Частота пустощів і подій', 'Частота шалостей и событий', 'Mischief & events'], _D.set_mischief_off = ['Вимкнено', 'Выключено', 'Off'], _D.set_mischief_rare = ['Рідко', 'Редко', 'Rare'], _D.set_mischief_normal = ['Звичайно', 'Обычно', 'Normal'], _D.set_mischief_often = ['Часто', 'Часто', 'Often'], _D.set_mischief_d = ['Як часто улюбленець пустує і влаштовує випадкові події', 'Как часто питомец шалит и устраивает случайные события', 'How often the pet makes mischief and random events'], _D.set_companions_d = ['Скільки ще улюбленців з колекції гуляє разом з активним', 'Сколько ещё питомцев из коллекции гуляет вместе с активным', 'How many other pets walk with the active one'], _D.set_trailer = ['Дивитися трейлери разом', 'Смотреть трейлеры вместе', 'Watch trailers together'], _D.set_trailer_d = ['Під час трейлера улюбленець сидить у кутку екрана', 'Во время трейлера питомец сидит в углу экрана', 'During trailers the pet sits in the corner'], _D.set_voice = ['Реакція на голос', 'Реакция на голос', 'React to voice'], _D.set_voice_d = ['Потрібен мікрофон. Аналізується лише гучність, нічого не записується', 'Нужен микрофон. Анализируется только громкость, ничего не записывается', 'Needs a microphone. Only loudness is analysed, nothing is recorded'], _D.set_voice_fail = ['Мікрофон недоступний', 'Микрофон недоступен', 'Microphone unavailable'], _D.set_pointer = ['Гладити кліком', 'Гладить кликом', 'Pet by click'], _D.set_pointer_d = ['Клік або дотик по улюбленцю (миша/сенсор)', 'Клик или касание по питомцу (мышь/сенсор)', 'Click or tap the pet (mouse/touch)'], _D.set_behavior = ['Поведінка', 'Поведение', 'Behaviour'], _D.set_roam = ['Гуляти екраном', 'Гулять по экрану', 'Roam the screen'], _D.set_climb = ['Залазити на постери та кнопки', 'Залезать на постеры и кнопки', 'Climb posters and buttons'], _D.set_scratch = ['Дряпати постери', 'Царапать постеры', 'Scratch posters'], _D.set_nudge = ['Штовхати картки', 'Толкать карточки', 'Nudge cards'], _D.set_titles = ['Гратися з назвами', 'Играть с названиями', 'Play with titles'], _D.set_genre = ['Реакція на жанри', 'Реакция на жанры', 'React to genres'], _D.set_sleep_d = ['Улюбленець спатиме вказаний час', 'Питомец будет спать указанное время', 'The pet will sleep for the chosen time'], _D.set_hide_d = ['Тимчасово прибрати улюбленця з екрана', 'Временно убрать питомца с экрана', 'Temporarily remove the pet from the screen'], _D.set_data = ['Дані', 'Данные', 'Data'], _D.set_gift_server = ['Сервер подарунків', 'Сервер подарков', 'Gift server'], _D.set_gift_server_d = ['Адреса сервера, напр. https://pets.example.com', 'Адрес сервера, напр. https://pets.example.com', 'Server address, e.g. https://pets.example.com'], _D.set_gift_server_ok = ['Сервер підключено', 'Сервер подключён', 'Server connected'], _D.set_gift_server_fail = ['Сервер не відповідає', 'Сервер не отвечает', 'Server does not respond'], _D.set_export = ['Резервна копія (експорт)', 'Резервная копия (экспорт)', 'Backup (export)'], _D.set_export_d = ['Збережіть цей текст — його можна імпортувати на іншому пристрої', 'Сохраните этот текст — его можно импортировать на другом устройстве', 'Keep this text — it can be imported on another device'], _D.set_import = ['Відновити з копії (імпорт)', 'Восстановить из копии (импорт)', 'Restore (import)'], _D.set_import_ok = ['Дані відновлено', 'Данные восстановлены', 'Data restored'], _D.set_import_fail = ['Не вдалося прочитати копію', 'Не удалось прочитать копию', 'Could not read the backup'], _D.set_reset = ['Почати спочатку', 'Начать заново', 'Start over'], _D.set_reset_d = ['Видалити всіх улюбленців і прогрес', 'Удалить всех питомцев и прогресс', 'Delete all pets and progress'], _D.set_reset_confirm = ['Видалити все без можливості відновлення?', 'Удалить всё без возможности восстановления?', 'Delete everything permanently?'], _D.set_reset_yes = ['Так, видалити', 'Да, удалить', 'Yes, delete'], _D.set_reset_done = ['Новий улюбленець уже чекає!', 'Новый питомец уже ждёт!', 'A new pet is waiting!'], _D.set_open_menu = ['Відкрити Lampa Pet', 'Открыть Lampa Pet', 'Open Lampa Pet'], _D.pet_unit_d = ['д', 'д', 'd'], _D.pet_unit_h = ['год', 'ч', 'h'], _D.pet_unit_m = ['хв', 'мин', 'min'], _D.pet_noty_view = ['{n} поїв завдяки перегляду: +{f}', '{n} поел благодаря просмотру: +{f}', '{n} ate thanks to your view: +{f}'], _D.pet_noty_dup = ['Цей перегляд уже зарахований', 'Этот просмотр уже засчитан', 'This view was already counted'], _D.pet_noty_achievement = ['Досягнення: {a}', 'Достижение: {a}', 'Achievement: {a}'], _D.pet_noty_grow = ['{n} подорослішав: {s}!', '{n} повзрослел: {s}!', '{n} grew up: {s}!'], _D.pet_noty_welcome = ['Знайомтеся: {n}! Ваш улюбленець тепер живе в Lampa.', 'Знакомьтесь: {n}! Ваш питомец теперь живёт в Lampa.', 'Meet {n}! Your pet now lives in Lampa.'], _D.pet_noty_recovered = ['Lampa Pet: дані відновлено з резервної копії', 'Lampa Pet: данные восстановлены из резервной копии', 'Lampa Pet: data restored from backup'], _D.pet_quick = ['Улюбленець', 'Питомец', 'Pet'], _D.hat_cap = ['Кепка', 'Кепка', 'Cap'], _D.hat_beanie = ['Шапка з помпоном', 'Шапка с помпоном', 'Beanie'], _D.hat_bow = ['Бантик', 'Бантик', 'Bow'], _D.hat_flower = ['Квіточка', 'Цветочек', 'Flower'], _D.hat_party = ['Святковий ковпак', 'Праздничный колпак', 'Party hat'], _D.hat_chef = ['Ковпак кухаря', 'Колпак повара', 'Chef hat'], _D.hat_santa = ['Шапка Санти', 'Шапка Санты', 'Santa hat'], _D.hat_cowboy = ['Ковбойський капелюх', 'Ковбойская шляпа', 'Cowboy hat'], _D.hat_top = ['Циліндр', 'Цилиндр', 'Top hat'], _D.hat_wizard = ['Капелюх чарівника', 'Шляпа волшебника', 'Wizard hat'], _D.hat_viking = ['Шолом вікінга', 'Шлем викинга', 'Viking helmet'], _D.hat_headband = ['Бойова пов’язка', 'Боевая повязка', 'Headband'], _D.hat_space = ['Космічний шолом', 'Космический шлем', 'Space helmet'], _D.hat_horns = ['Ріжки', 'Рожки', 'Horns'], _D.hat_crown = ['Корона', 'Корона', 'Crown'], _D.hat_halo = ['Німб', 'Нимб', 'Halo'], _D.gl_round = ['Круглі окуляри', 'Круглые очки', 'Round glasses'], _D.gl_sun = ['Сонцезахисні окуляри', 'Солнечные очки', 'Sunglasses'], _D.gl_heart = ['Окуляри-сердечка', 'Очки-сердечки', 'Heart glasses'], _D.gl_3d = ['3D-окуляри', '3D-очки', '3D glasses'], _D.gl_ski = ['Гірськолижна маска', 'Горнолыжная маска', 'Ski goggles'], _D.gl_monocle = ['Монокль', 'Монокль', 'Monocle'], _D.gl_visor = ['Кібер-візор', 'Кибер-визор', 'Cyber visor'], _D.gl_pixel = ['Піксельні окуляри', 'Пиксельные очки', 'Pixel shades'], _D.cl_scarf = ['Шарф', 'Шарф', 'Scarf'], _D.cl_bandana = ['Бандана', 'Бандана', 'Bandana'], _D.cl_sweater = ['Светр', 'Свитер', 'Sweater'], _D.cl_hoodie = ['Худі', 'Худи', 'Hoodie'], _D.cl_tie = ['Краватка', 'Галстук', 'Tie'], _D.cl_raincoat = ['Дощовик', 'Дождевик', 'Raincoat'], _D.cl_cape = ['Плащ героя', 'Плащ героя', 'Hero cape'], _D.cl_tuxedo = ['Смокінг', 'Смокинг', 'Tuxedo'], _D.cl_spacesuit = ['Скафандр', 'Скафандр', 'Spacesuit'], _D.cl_ghost = ['Костюм привида', 'Костюм привидения', 'Ghost costume'], _D.cl_armor = ['Лицарські обладунки', 'Рыцарские доспехи', 'Knight armor'], _D.ac_bell = ['Нашийник з дзвіночком', 'Ошейник с колокольчиком', 'Bell collar'], _D.ac_bowtie = ['Метелик', 'Бабочка', 'Bow tie'], _D.ac_headphones = ['Навушники', 'Наушники', 'Headphones'], _D.ac_backpack = ['Рюкзак', 'Рюкзак', 'Backpack'], _D.ac_rose = ['Троянда', 'Роза', 'Rose'], _D.ac_medal = ['Медаль', 'Медаль', 'Medal'], _D.ac_blaster = ['Іграшковий бластер', 'Игрушечный бластер', 'Toy blaster'], _D.ac_raygun = ['Променева пушка', 'Лучевая пушка', 'Ray gun'], _D.ac_bat_wings = ['Крила кажана', 'Крылья летучей мыши', 'Bat wings'], _D.ac_angel_wings = ['Крила янгола', 'Крылья ангела', 'Angel wings'], _D.sk_ash = ['Попелястий', 'Пепельный', 'Ash'], _D.sk_ginger = ['Імбирний', 'Имбирный', 'Ginger'], _D.sk_snow = ['Сніжний', 'Снежный', 'Snow'], _D.sk_cocoa = ['Какао', 'Какао', 'Cocoa'], _D.sk_candy = ['Цукерковий', 'Конфетный', 'Candy'], _D.sk_ice = ['Крижаний', 'Ледяной', 'Ice'], _D.sk_neon = ['Неон', 'Неон', 'Neon'], _D.sk_retro = ['Ретро-консоль', 'Ретро-консоль', 'Retro console'], _D.sk_shadow = ['Тінь', 'Тень', 'Shadow'], _D.sk_golden = ['Золотий', 'Золотой', 'Golden'], _D.sk_ghost = ['Примарний', 'Призрачный', 'Ghostly'], _D.sk_lava = ['Лавовий', 'Лавовый', 'Lava'], _D.sk_galaxy = ['Галактика', 'Галактика', 'Galaxy'], _D.sk_rainbow = ['Веселка', 'Радуга', 'Rainbow'], _D.toy_ball = ['М’ячик', 'Мячик', 'Ball'], _D.toy_yarn = ['Клубок', 'Клубок', 'Yarn'], _D.toy_bone = ['Кісточка', 'Косточка', 'Bone'], _D.toy_mouse = ['Мишка', 'Мышка', 'Toy mouse'], _D.toy_frisbee = ['Фрісбі', 'Фрисби', 'Frisbee'], _D.toy_feather = ['Пір’їнка', 'Пёрышко', 'Feather'], _D.toy_duck = ['Гумова качечка', 'Резиновая уточка', 'Rubber duck'], _D.toy_laser = ['Лазерна указка', 'Лазерная указка', 'Laser pointer'], _D.toy_robot = ['Робомишка', 'Робомышь', 'Robo mouse'], _D.toy_golden_ball = ['Золотий м’ячик', 'Золотой мячик', 'Golden ball'], _D.tr_kibble = ['Корм', 'Корм', 'Kibble'], _D.tr_fish = ['Рибка', 'Рыбка', 'Fish'], _D.tr_bone = ['Кісточка', 'Косточка', 'Bone treat'], _D.tr_milk = ['Молоко', 'Молоко', 'Milk'], _D.tr_cookie = ['Печиво', 'Печенье', 'Cookie'], _D.tr_sushi = ['Суші', 'Суши', 'Sushi'], _D.tr_steak = ['Стейк', 'Стейк', 'Steak'], _D.tr_cake = ['Тортик', 'Тортик', 'Cake'], _D.tr_golden_fish = ['Золота рибка', 'Золотая рыбка', 'Golden fish'], _D.trinket_sock = ['Шкарпетка', 'Носок', 'Sock'], _D.trinket_leaf = ['Листочок', 'Листочек', 'Leaf'], _D.trinket_coin = ['Монетка', 'Монетка', 'Coin'], _D.trinket_button = ['Ґудзик', 'Пуговица', 'Button'], _D.trinket_popcorn = ['Попкорн', 'Попкорн', 'Popcorn'], _D.trinket_remote = ['Пульт', 'Пульт', 'Remote'], _D.trinket_ticket = ['Квиток у кіно', 'Билет в кино', 'Cinema ticket'], _D.trinket_star = ['Зірочка', 'Звёздочка', 'Star'], _D.capsule = ['Капсула улюбленця', 'Капсула питомца', 'Pet capsule'], _D);
+  function langIndex() {
+    var code = 'ru';
+    try {
+      if (window.Lampa && Lampa.Storage) code = Lampa.Storage.get('language', 'ru') || 'ru';
+    } catch (e) {}
+    if (code === 'uk' || code === 'ua') return 0;
+    if (code === 'ru' || code === 'be') return 1;
+    return 2;
+  }
+  var idx = null;
+  function t(key) {
+    if (idx === null) idx = langIndex();
+    var v = D[key];
+    if (!v) return key;
+    return v[idx] || v[1] || key;
+  }
+  function itemName(id) {
+    return D[id] ? t(id) : id;
+  }
+  function itemDesc(it) {
+    if (!it) return '';
+    return t('slot_' + it.slot) + ' · ' + t('pet_rarity_' + it.rarity) + (it.genre ? ' · ' + t('pet_from_genre') + ': ' + t('genre_' + it.genre) : '');
+  }
+
+  // Для подписи в настройках Lampa (Lang.add) — регистрируем ключи, чтобы Lampa.Lang.translate тоже их знала
+  function registerLampa() {
+    try {
+      if (!window.Lampa || !Lampa.Lang || !Lampa.Lang.add) return;
+      var add = {};
+      var keys = ['pet_menu_title', 'pet_menu_descr', 'set_enabled', 'set_enabled_d', 'set_open_menu'];
+      for (var i = 0; i < keys.length; i++) add[keys[i]] = {
+        uk: D[keys[i]][0],
+        ru: D[keys[i]][1],
+        en: D[keys[i]][2]
+      };
+      Lampa.Lang.add(add);
+    } catch (e) {}
+  }
+
   // Библиотека поведений. Каждое поведение:
   //   weight(c) — желание выполнить его сейчас (0 — невозможно), c — контекст (эмоции, черты, жанр, настройки)
   //   build(a, c) — сценарий (массив шагов для Actor.run) или null
@@ -6628,6 +7082,20 @@
         rect: sc.buttons[i].rect,
         kind: 'button'
       });
+    }
+    // открыто меню плагина — сидит на вкладках, плитках и кнопках меню
+    var menu = document.querySelector('.activity--active .lpet-menu');
+    if (menu) {
+      var ms = menu.querySelectorAll('.selector');
+      for (i = 0; i < ms.length && list.length < 40; i++) {
+        var mr = rectOf(ms[i]);
+        if (!mr || mr.width < 40 || !inZone(mr) || ms[i].classList.contains('focus')) continue;
+        list.push({
+          el: ms[i],
+          rect: mr,
+          kind: 'button'
+        });
+      }
     }
     // открыта карточка фильма — постер тоже место
     var poster = document.querySelector('.activity--active .full-start-new__poster, .activity--active .full-start__poster');
@@ -9038,374 +9506,93 @@
       }];
     }
   });
-
-  var _D;
-  // Локализация: [українська, русский, english]. Язык — из настроек Lampa (Storage 'language').
-
-  var D = (_D = {
-    // Вкладки
-    pet_tab_pet: ['Мій улюбленець', 'Мой питомец', 'My pet'],
-    pet_tab_wardrobe: ['Гардероб', 'Гардероб', 'Wardrobe'],
-    pet_tab_collection: ['Колекція', 'Коллекция', 'Collection'],
-    pet_tab_feeding: ['Годування', 'Кормление', 'Feeding'],
-    pet_tab_toys: ['Іграшки', 'Игрушки', 'Toys'],
-    pet_tab_achievements: ['Досягнення', 'Достижения', 'Achievements'],
-    pet_tab_gifts: ['Подарунки', 'Подарки', 'Gifts'],
-    pet_tab_settings: ['Налаштування', 'Настройки', 'Settings'],
-    pet_menu_title: ['Lampa Pet', 'Lampa Pet', 'Lampa Pet'],
-    pet_menu_descr: ['Віртуальний улюбленець у Lampa', 'Виртуальный питомец в Lampa', 'Virtual pet in Lampa'],
-    // Редкость
-    pet_rarity: ['Рідкісність', 'Редкость', 'Rarity'],
-    pet_rarity_common: ['Звичайний', 'Обычный', 'Common'],
-    pet_rarity_uncommon: ['Незвичайний', 'Необычный', 'Uncommon'],
-    pet_rarity_rare: ['Рідкісний', 'Редкий', 'Rare'],
-    pet_rarity_epic: ['Епічний', 'Эпический', 'Epic'],
-    pet_rarity_legendary: ['Легендарний', 'Легендарный', 'Legendary'],
-    // Вид, порода
-    pet_species: ['Вид', 'Вид', 'Species'],
-    pet_species_cat: ['Кіт', 'Кошка', 'Cat'],
-    pet_species_dog: ['Собака', 'Собака', 'Dog'],
-    pet_breed: ['Порода', 'Порода', 'Breed'],
-    pet_coat: ['Окрас', 'Окрас', 'Coat'],
-    breed_cat_tabby: ['Смугастий', 'Полосатый', 'Tabby'],
-    breed_cat_tuxedo: ['Кіт у смокінгу', 'Кот в смокинге', 'Tuxedo cat'],
-    breed_cat_black: ['Чорний кіт', 'Чёрный кот', 'Black cat'],
-    breed_cat_british: ['Британський', 'Британская', 'British Shorthair'],
-    breed_cat_calico: ['Триколірна', 'Трёхцветная', 'Calico'],
-    breed_cat_siamese: ['Сіамська', 'Сиамская', 'Siamese'],
-    breed_cat_fold: ['Шотландська висловуха', 'Шотландская вислоухая', 'Scottish Fold'],
-    breed_cat_maine: ['Мейн-кун', 'Мейн-кун', 'Maine Coon'],
-    breed_cat_bengal: ['Бенгальська', 'Бенгальская', 'Bengal'],
-    breed_cat_persian: ['Перська', 'Персидская', 'Persian'],
-    breed_cat_sphynx: ['Сфінкс', 'Сфинкс', 'Sphynx'],
-    breed_cat_ragdoll: ['Регдол', 'Рэгдолл', 'Ragdoll'],
-    breed_dog_mongrel: ['Дворняжка', 'Дворняжка', 'Mixed breed'],
-    breed_dog_corgi: ['Коргі', 'Корги', 'Corgi'],
-    breed_dog_beagle: ['Бігль', 'Бигль', 'Beagle'],
-    breed_dog_lab: ['Лабрадор', 'Лабрадор', 'Labrador'],
-    breed_dog_shiba: ['Сіба-іну', 'Сиба-ину', 'Shiba Inu'],
-    breed_dog_dachshund: ['Такса', 'Такса', 'Dachshund'],
-    breed_dog_pug: ['Мопс', 'Мопс', 'Pug'],
-    breed_dog_dalmatian: ['Далматинець', 'Далматинец', 'Dalmatian'],
-    breed_dog_husky: ['Хаскі', 'Хаски', 'Husky'],
-    breed_dog_shepherd: ['Вівчарка', 'Овчарка', 'Shepherd'],
-    breed_dog_poodle: ['Пудель', 'Пудель', 'Poodle'],
-    breed_dog_samoyed: ['Самоїд', 'Самоед', 'Samoyed'],
-    coat_grey: ['сірий', 'серый', 'grey'],
-    coat_silver: ['сріблястий', 'серебристый', 'silver'],
-    coat_orange: ['рудий', 'рыжий', 'orange'],
-    coat_cream: ['кремовий', 'кремовый', 'cream'],
-    coat_brown: ['коричневий', 'коричневый', 'brown'],
-    coat_black: ['чорний', 'чёрный', 'black'],
-    coat_white: ['білий', 'белый', 'white'],
-    coat_bluegrey: ['блакитний', 'голубой', 'blue'],
-    coat_lilac: ['бузковий', 'лиловый', 'lilac'],
-    coat_chocolate: ['шоколадний', 'шоколадный', 'chocolate'],
-    coat_golden: ['золотистий', 'золотистый', 'golden'],
-    coat_red: ['рудо-червоний', 'рыже-красный', 'red'],
-    coat_fawn: ['палевий', 'палевый', 'fawn'],
-    coat_tan: ['підпалий', 'подпалый', 'tan'],
-    coat_pink: ['рожевий', 'розовый', 'pink'],
-    pet_eyes: ['Очі', 'Глаза', 'Eyes'],
-    eye_green: ['зелені', 'зелёные', 'green'],
-    eye_yellow: ['жовті', 'жёлтые', 'yellow'],
-    eye_amber: ['бурштинові', 'янтарные', 'amber'],
-    eye_blue: ['блакитні', 'голубые', 'blue'],
-    eye_copper: ['мідні', 'медные', 'copper'],
-    eye_brown: ['карі', 'карие', 'brown'],
-    eye_hazel: ['горіхові', 'ореховые', 'hazel'],
-    eye_ice: ['крижані', 'ледяные', 'ice'],
-    pet_features: ['Особливості', 'Особенности', 'Features'],
-    feat_heterochromia: ['гетерохромія', 'гетерохромия', 'heterochromia'],
-    feat_white_socks: ['білі шкарпетки', 'белые носочки', 'white socks'],
-    feat_white_chest: ['біла грудка', 'белая грудка', 'white chest'],
-    feat_tail_tip: ['світлий кінчик хвоста', 'светлый кончик хвоста', 'tail tip'],
-    feat_eye_patch: ['пляма біля ока', 'пятно у глаза', 'eye patch'],
-    feat_freckles: ['веснянки', 'веснушки', 'freckles'],
-    feat_crooked_ear: ['кривеньке вушко', 'кривое ушко', 'crooked ear'],
-    feat_tiny_fang: ['ікло', 'клычок', 'tiny fang'],
-    feat_blush: ['рум’янець', 'румянец', 'blush'],
-    feat_star_mark: ['зірочка на лобі', 'звёздочка на лбу', 'star mark'],
-    pet_character: ['Характер', 'Характер', 'Character'],
-    trait_playful: ['грайливий', 'игривый', 'playful'],
-    trait_lazy: ['лінивий', 'ленивый', 'lazy'],
-    trait_curious: ['допитливий', 'любопытный', 'curious'],
-    trait_mischief: ['шкідливий', 'вредный', 'mischievous'],
-    trait_affection: ['ласкавий', 'ласковый', 'affectionate'],
-    trait_brave: ['хоробрий', 'смелый', 'brave'],
-    trait_glutton: ['ласун', 'обжора', 'glutton'],
-    trait_social: ['товариський', 'общительный', 'social'],
-    // Эмоции
-    emo_joy: ['Радість', 'Радость', 'Joy'],
-    emo_sadness: ['Смуток', 'Грусть', 'Sadness'],
-    emo_anger: ['Злість', 'Злость', 'Anger'],
-    emo_sleepy: ['Сонливість', 'Сонливость', 'Sleepiness'],
-    emo_curiosity: ['Цікавість', 'Любопытство', 'Curiosity'],
-    emo_playful: ['Грайливість', 'Игривость', 'Playfulness'],
-    emo_hunger: ['Голод', 'Голод', 'Hunger'],
-    emo_resentment: ['Образа', 'Обида', 'Resentment'],
-    emo_surprise: ['Здивування', 'Удивление', 'Surprise'],
-    emo_fear: ['Страх', 'Страх', 'Fear'],
-    emo_love: ['Закоханість', 'Влюблённость', 'Love'],
-    emo_brave: ['Бойовий дух', 'Боевой дух', 'Fighting spirit'],
-    emo_calm: ['Спокій', 'Спокойствие', 'Calm'],
-    // Мой питомец
-    pet_age: ['Вік', 'Возраст', 'Age'],
-    pet_stage: ['Етап розвитку', 'Этап развития', 'Stage'],
-    pet_stage_0: ['Малюк', 'Малыш', 'Baby'],
-    pet_stage_1: ['Підліток', 'Подросток', 'Teen'],
-    pet_stage_2: ['Дорослий', 'Взрослый', 'Adult'],
-    pet_next_stage: ['ще {n} перегл.', 'ещё {n} просм.', '{n} more views'],
-    pet_level: ['Рівень', 'Уровень', 'Level'],
-    pet_views: ['Переглядів', 'Просмотров', 'Views'],
-    pet_mood_now: ['Зараз', 'Сейчас', 'Now'],
-    pet_xp: ['Досвід', 'Опыт', 'Experience'],
-    pet_needs: ['Стан', 'Состояние', 'Condition'],
-    pet_mood: ['Настрій', 'Настроение', 'Mood'],
-    pet_fullness: ['Ситість', 'Сытость', 'Fullness'],
-    pet_energy: ['Енергія', 'Энергия', 'Energy'],
-    pet_affection: ['Прив’язаність', 'Привязанность', 'Affection'],
-    pet_actions: ['Дії', 'Действия', 'Actions'],
-    pet_do_pet: ['Погладити', 'Погладить', 'Pet'],
-    pet_do_feed: ['Насипати корм', 'Насыпать корм', 'Give kibble'],
-    pet_kibble_wait: ['Корм через {t}', 'Корм через {t}', 'Kibble in {t}'],
-    pet_do_play: ['Грати', 'Играть', 'Play'],
-    pet_do_sleep: ['Вкласти спати', 'Уложить спать', 'Put to sleep'],
-    pet_do_wake: ['Розбудити', 'Разбудить', 'Wake up'],
-    pet_do_rename: ['Змінити ім’я', 'Изменить имя', 'Rename'],
-    pet_do_hide: ['Сховати', 'Спрятать', 'Hide'],
-    pet_do_show: ['Показати', 'Показать', 'Show'],
-    pet_emotions: ['Емоції', 'Эмоции', 'Emotions'],
-    pet_genre_mood: ['Вплив фільму', 'Влияние фильма', 'Movie influence'],
-    pet_genre_mood_text: ['Після перегляду жанру «{g}» улюбленець поводиться відповідно ще {t}.', 'После просмотра жанра «{g}» питомец ведёт себя соответственно ещё {t}.', 'After watching «{g}» your pet acts accordingly for {t}.'],
-    pet_history: ['Історія розвитку', 'История развития', 'History'],
-    hist_born_start: ['З’явився у Lampa', 'Появился в Lampa', 'Arrived in Lampa'],
-    hist_born_capsule: ['Вилупився з капсули', 'Вылупился из капсулы', 'Hatched from a capsule'],
-    hist_born_gift: ['Отримано в подарунок', 'Получен в подарок', 'Received as a gift'],
-    hist_born_returned: ['Повернувся додому', 'Вернулся домой', 'Came back home'],
-    hist_view: ['Переглянуто', 'Просмотрено', 'Watched'],
-    hist_level: ['Новий рівень {n}', 'Новый уровень {n}', 'Level {n} reached'],
-    hist_stage: ['Подорослішав', 'Повзрослел', 'Grew up'],
-    hist_rename: ['Нове ім’я', 'Новое имя', 'New name'],
-    hist_gift_in: ['Прибув як подарунок', 'Прибыл как подарок', 'Arrived as a gift'],
-    pet_found: ['Знахідка', 'Находка', 'Found'],
-    pet_renamed: ['Тепер улюбленця звуть {n}', 'Теперь питомца зовут {n}', 'Your pet is now called {n}'],
-    pet_shown: ['Улюбленець знову з вами', 'Питомец снова с вами', 'Your pet is back'],
-    pet_hidden: ['Улюбленця сховано', 'Питомец спрятан', 'Pet hidden'],
-    pet_hide_30: ['На 30 хвилин', 'На 30 минут', 'For 30 minutes'],
-    pet_hide_120: ['На 2 години', 'На 2 часа', 'For 2 hours'],
-    pet_hide_off: ['Поки не ввімкну', 'Пока не включу', 'Until I turn it on'],
-    pet_forgiven: ['Пробачив!', 'Простил!', 'Forgiven!'],
-    pet_missed_you: ['Сумував!', 'Скучал!', 'Missed you!'],
-    // Гардероб
-    slot_skin: ['Скіни', 'Скины', 'Skins'],
-    slot_hat: ['Шапки', 'Шапки', 'Hats'],
-    slot_glasses: ['Окуляри', 'Очки', 'Glasses'],
-    slot_clothes: ['Одяг', 'Одежда', 'Clothes'],
-    slot_accessory: ['Аксесуари', 'Аксессуары', 'Accessories'],
-    pet_collection_progress: ['Зібрано {a} з {b}', 'Собрано {a} из {b}', 'Collected {a} of {b}'],
-    pet_wearing: ['Вдягнено', 'Надето', 'Wearing'],
-    pet_nothing: ['нічого', 'ничего', 'nothing'],
-    pet_undress: ['Зняти все', 'Снять всё', 'Remove all'],
-    pet_locked_hint: ['Ще не отримано. Предмети випадають за перегляди, події та досягнення.', 'Ещё не получено. Предметы выпадают за просмотры, события и достижения.', 'Not unlocked yet. Items drop from views, events and achievements.'],
-    pet_from_genre: ['жанр', 'жанр', 'genre'],
-    // Коллекция
-    pet_open_capsule: ['Відкрити капсулу ({n})', 'Открыть капсулу ({n})', 'Open capsule ({n})'],
-    pet_collection_full: ['Колекція заповнена', 'Коллекция заполнена', 'Collection is full'],
-    pet_new_pet: ['Новий улюбленець: {n} ({b})!', 'Новый питомец: {n} ({b})!', 'New pet: {n} ({b})!'],
-    pet_capsule_hint: ['Нові улюбленці вилуплюються з капсул: за 5-й перегляд, потім кожні 10, а також за досягнення.', 'Новые питомцы вылупляются из капсул: за 5-й просмотр, затем каждые 10, а также за достижения.', 'New pets hatch from capsules: at the 5th view, then every 10 views, and from achievements.'],
-    pet_companions: ['Компаньйони на екрані', 'Компаньоны на экране', 'Companions on screen'],
-    pet_info: ['Докладніше', 'Подробнее', 'Details'],
-    pet_make_active: ['Зробити активним', 'Сделать активным', 'Make active'],
-    pet_gift_this: ['Подарувати', 'Подарить', 'Gift'],
-    pet_now_active: ['Активний улюбленець: {n}', 'Активный питомец: {n}', 'Active pet: {n}'],
-    // Кормление
-    pet_feed_info: ['Головна їжа — перегляди. Улюбленець наїдається, коли ви справді дивитеся фільм чи серію в плеєрі Lampa (враховується лише реально відтворений час, перемотування не рахується). Повторний перегляд того самого не годує вдруге.', 'Главная еда — просмотры. Питомец наедается, когда вы действительно смотрите фильм или серию в плеере Lampa (учитывается только реально воспроизведённое время, перемотка не считается). Повторный просмотр того же не кормит второй раз.', 'Views are the main food. Your pet gets fed when you actually watch a movie or an episode in the Lampa player (only real playback time counts, seeking does not). Re-watching the same title does not feed twice.'],
-    pet_kind_movie: ['Фільм (від 60 хв, переглянуто 40 хв або 60%)', 'Фильм (от 60 мин, просмотрено 40 мин или 60%)', 'Movie (60+ min, 40 min or 60% watched)'],
-    pet_kind_episode: ['Серія (20–60 хв, 60%)', 'Серия (20–60 мин, 60%)', 'Episode (20–60 min, 60%)'],
-    pet_kind_short: ['Коротке відео (5–20 хв, 70%)', 'Короткое видео (5–20 мин, 70%)', 'Short video (5–20 min, 70%)'],
-    pet_treats: ['Смаколики', 'Угощения', 'Treats'],
-    pet_no_treat: ['Цього смаколика немає', 'Этого угощения нет', 'You have none of this treat'],
-    pet_fed_treat: ['{n} з’їв: {t}', '{n} съел: {t}', '{n} ate: {t}'],
-    pet_no_treats_hint: ['Смаколики випадають за перегляди та досягнення.', 'Угощения выпадают за просмотры и достижения.', 'Treats drop from views and achievements.'],
-    pet_feed_history: ['Історія харчування', 'История питания', 'Feeding history'],
-    pet_feed_empty: ['Поки порожньо — подивіться щось разом!', 'Пока пусто — посмотрите что-нибудь вместе!', 'Empty so far — watch something together!'],
-    pet_view: ['Перегляд', 'Просмотр', 'View'],
-    pet_loot: ['Нагорода', 'Награда', 'Reward'],
-    // Игрушки
-    pet_toys_hint: ['Оберіть іграшку — улюбленець одразу почне гратися у вікні Lampa.', 'Выберите игрушку — питомец сразу начнёт играть в окне Lampa.', 'Pick a toy — your pet will start playing right away.'],
-    pet_play_now: ['Грати', 'Играть', 'Play'],
-    pet_playing: ['Граємося! Вийдіть із меню, щоб подивитися.', 'Играем! Выйдите из меню, чтобы посмотреть.', 'Playing! Leave the menu to watch.'],
-    pet_play_together: ['Гра улюбленців разом', 'Игра питомцев вместе', 'Pets play together'],
-    pet_trinkets: ['Знахідки', 'Находки', 'Found trinkets'],
-    pet_trinkets_empty: ['Улюбленець ще нічого не приносив.', 'Питомец ещё ничего не приносил.', 'Your pet has not brought anything yet.'],
-    // Статистика / достижения
-    pet_stat_views: ['Переглядів', 'Просмотров', 'Views'],
-    pet_stat_movies: ['Фільмів', 'Фильмов', 'Movies'],
-    pet_stat_episodes: ['Серій', 'Серий', 'Episodes'],
-    pet_stat_hours: ['Годин разом', 'Часов вместе', 'Hours together'],
-    pet_stat_trailers: ['Трейлерів', 'Трейлеров', 'Trailers'],
-    pet_stat_pets: ['Погладжувань', 'Поглаживаний', 'Pets'],
-    pet_reward: ['Нагорода', 'Награда', 'Reward'],
-    genre_action: ['Бойовик', 'Боевик', 'Action'],
-    genre_comedy: ['Комедія', 'Комедия', 'Comedy'],
-    genre_horror: ['Жахи', 'Ужасы', 'Horror'],
-    genre_scifi: ['Фантастика', 'Фантастика', 'Sci-Fi'],
-    genre_romance: ['Мелодрама', 'Мелодрама', 'Romance'],
-    genre_family: ['Мультфільм', 'Мультфильм', 'Animation'],
-    ach_first_view: ['Перший сеанс', 'Первый сеанс', 'First screening'],
-    ach_first_view_d: ['Подивіться перший фільм чи серію', 'Посмотрите первый фильм или серию', 'Watch your first movie or episode'],
-    ach_views_10: ['Кіноман', 'Киноман', 'Cinephile'],
-    ach_views_10_d: ['10 переглядів', '10 просмотров', '10 views'],
-    ach_views_50: ['Завсідник', 'Завсегдатай', 'Regular'],
-    ach_views_50_d: ['50 переглядів', '50 просмотров', '50 views'],
-    ach_views_100: ['Король кінозалу', 'Король кинозала', 'King of the cinema'],
-    ach_views_100_d: ['100 переглядів', '100 просмотров', '100 views'],
-    ach_movie_night: ['Кіновечір', 'Киновечер', 'Movie night'],
-    ach_movie_night_d: ['Подивіться повнометражний фільм', 'Посмотрите полнометражный фильм', 'Watch a feature film'],
-    ach_binge: ['Марафон', 'Марафон', 'Binge'],
-    ach_binge_d: ['3 перегляди за день', '3 просмотра за день', '3 views in a day'],
-    ach_night_owl: ['Нічна сова', 'Ночная сова', 'Night owl'],
-    ach_night_owl_d: ['Перегляд після 23:00', 'Просмотр после 23:00', 'Watch after 11 PM'],
-    ach_teen: ['Підріс', 'Подрос', 'Growing up'],
-    ach_teen_d: ['Улюбленець став підлітком', 'Питомец стал подростком', 'A pet became a teen'],
-    ach_adult: ['Дорослий', 'Взрослый', 'All grown up'],
-    ach_adult_d: ['Улюбленець став дорослим', 'Питомец стал взрослым', 'A pet became an adult'],
-    ach_level_10: ['Досвідчений', 'Опытный', 'Experienced'],
-    ach_level_10_d: ['Досягніть 10 рівня', 'Достигните 10 уровня', 'Reach level 10'],
-    ach_pets_10: ['Ніжність', 'Нежность', 'Tenderness'],
-    ach_pets_10_d: ['Погладьте улюбленця 10 разів', 'Погладьте питомца 10 раз', 'Pet your pet 10 times'],
-    ach_pets_100: ['Найкращий друг', 'Лучший друг', 'Best friend'],
-    ach_pets_100_d: ['Погладьте 100 разів', 'Погладьте 100 раз', 'Pet 100 times'],
-    ach_play_20: ['Граймо!', 'Играем!', 'Let’s play!'],
-    ach_play_20_d: ['20 ігор з іграшками', '20 игр с игрушками', '20 toy games'],
-    ach_feed_10: ['Шеф-кухар', 'Шеф-повар', 'Chef'],
-    ach_feed_10_d: ['Пригостіть 10 смаколиками', 'Угостите 10 угощениями', 'Give 10 treats'],
-    ach_wardrobe_10: ['Модник', 'Модник', 'Fashionista'],
-    ach_wardrobe_10_d: ['Зберіть 10 предметів гардероба', 'Соберите 10 предметов гардероба', 'Collect 10 wardrobe items'],
-    ach_legendary: ['Легенда', 'Легенда', 'Legend'],
-    ach_legendary_d: ['Отримайте легендарний предмет', 'Получите легендарный предмет', 'Get a legendary item'],
-    ach_collector_3: ['Зграя', 'Стая', 'The pack'],
-    ach_collector_3_d: ['Майте 3 улюбленців', 'Имейте 3 питомцев', 'Have 3 pets'],
-    ach_genre_action: ['Герой бойовиків', 'Герой боевиков', 'Action hero'],
-    ach_genre_action_d: ['5 бойовиків', '5 боевиков', '5 action titles'],
-    ach_genre_comedy: ['Весельчак', 'Весельчак', 'Joker'],
-    ach_genre_comedy_d: ['5 комедій', '5 комедий', '5 comedies'],
-    ach_genre_horror: ['Сміливець', 'Смельчак', 'Daredevil'],
-    ach_genre_horror_d: ['5 жахів чи трилерів', '5 ужасов или триллеров', '5 horror/thriller titles'],
-    ach_genre_scifi: ['Космонавт', 'Космонавт', 'Astronaut'],
-    ach_genre_scifi_d: ['5 фантастичних фільмів', '5 фантастических фильмов', '5 sci-fi titles'],
-    ach_genre_romance: ['Романтик', 'Романтик', 'Romantic'],
-    ach_genre_romance_d: ['5 мелодрам чи драм', '5 мелодрам или драм', '5 romance/drama titles'],
-    ach_trinkets: ['Скарбошукач', 'Кладоискатель', 'Treasure hunter'],
-    ach_trinkets_d: ['Улюбленець приніс 10 знахідок', 'Питомец принёс 10 находок', 'Your pet brought 10 trinkets'],
-    ach_trailers: ['Анонсник', 'Анонсер', 'Trailer fan'],
-    ach_trailers_d: ['Подивіться 5 трейлерів', 'Посмотрите 5 трейлеров', 'Watch 5 trailers'],
-    ach_friends: ['Нерозлийвода', 'Не разлей вода', 'Inseparable'],
-    ach_friends_d: ['Дружба двох улюбленців досягла 50', 'Дружба двух питомцев достигла 50', 'Two pets reached friendship 50'],
-    ach_gift: ['Щедра душа', 'Щедрая душа', 'Generous soul'],
-    ach_gift_d: ['Надішліть або отримайте подарунок', 'Отправьте или получите подарок', 'Send or receive a gift'],
-    // Подарки
-    pet_gift_server_on: ['Сервер подарунків підключено: улюбленець передається одноразовим коротким кодом.', 'Сервер подарков подключён: питомец передаётся одноразовым коротким кодом.', 'Gift server connected: pets are sent with a one-time short code.'],
-    pet_gift_server_off: ['Сервер подарунків не налаштовано. Доступний офлайн-код: улюбленець передається довгим кодом без сервера (одноразовість на різних пристроях не гарантується). Адресу сервера можна вказати в Налаштуваннях.', 'Сервер подарков не настроен. Доступен офлайн-код: питомец передаётся длинным кодом без сервера (одноразовость на разных устройствах не гарантируется). Адрес сервера можно указать в Настройках.', 'No gift server configured. Offline code is available: the pet is sent as a long code without a server (single use across devices is not guaranteed). Set a server address in Settings.'],
-    pet_gift_send: ['Подарувати улюбленця', 'Подарить питомца', 'Gift a pet'],
-    pet_gift_receive: ['Отримати подарунок', 'Получить подарок', 'Receive a gift'],
-    pet_gift_enter_code: ['Код подарунка', 'Код подарка', 'Gift code'],
-    pet_gift_refresh: ['Оновити статуси', 'Обновить статусы', 'Refresh statuses'],
-    pet_gift_sent: ['Надіслані', 'Отправленные', 'Sent'],
-    pet_gift_received: ['Отримані', 'Полученные', 'Received'],
-    pet_gift_status_pending: ['очікує', 'ожидает', 'pending'],
-    pet_gift_status_claimed: ['отримано', 'получен', 'claimed'],
-    pet_gift_status_cancelled: ['скасовано', 'отменён', 'cancelled'],
-    pet_gift_status_expired: ['термін минув', 'истёк', 'expired'],
-    pet_gift_offline: ['офлайн-код', 'офлайн-код', 'offline code'],
-    pet_gift_show_code: ['Показати код', 'Показать код', 'Show code'],
-    pet_gift_cancel: ['Відкликати подарунок', 'Отозвать подарок', 'Cancel the gift'],
-    pet_gift_cancelled: ['Подарунок відкликано, улюбленець повернувся', 'Подарок отозван, питомец вернулся', 'Gift cancelled, your pet is back'],
-    pet_gift_last: ['Не можна подарувати єдиного улюбленця', 'Нельзя подарить единственного питомца', 'You cannot gift your only pet'],
-    pet_gift_got: ['Новий улюбленець: {n}!', 'Новый питомец: {n}!', 'New pet: {n}!'],
-    pet_gift_confirm: ['Подарувати {n}?', 'Подарить {n}?', 'Gift {n}?'],
-    pet_gift_via_server: ['Так, створити код подарунка', 'Да, создать код подарка', 'Yes, create a gift code'],
-    pet_gift_via_code: ['Так, створити офлайн-код', 'Да, создать офлайн-код', 'Yes, create an offline code'],
-    pet_gift_offline_warn: ['Улюбленець зникне з вашої колекції', 'Питомец исчезнет из вашей коллекции', 'The pet will leave your collection'],
-    pet_gift_code: ['Код подарунка', 'Код подарка', 'Gift code'],
-    pet_gift_code_short: ['Передайте цей код другу: він вводить його в Lampa Pet → Подарунки → Отримати подарунок. Код одноразовий.', 'Передайте этот код другу: он вводит его в Lampa Pet → Подарки → Получить подарок. Код одноразовый.', 'Give this code to a friend: they enter it in Lampa Pet → Gifts → Receive. The code works once.'],
-    pet_gift_code_long: ['Скопіюйте та передайте код другу (Lampa Pet → Подарунки → Отримати подарунок). Код без сервера, тому зберігайте його в таємниці.', 'Скопируйте и передайте код другу (Lampa Pet → Подарки → Получить подарок). Код без сервера, поэтому храните его в тайне.', 'Copy and send the code to a friend (Lampa Pet → Gifts → Receive). It is a serverless code — keep it private.'],
-    pet_gift_how: ['Як це працює', 'Как это работает', 'How it works'],
-    pet_gift_how_text: ['Подарунок передає «гени» улюбленця (зовнішність), ім’я, рівень і прогрес. Речі з гардероба залишаються у вас. Для надійної одноразової передачі між різними пристроями потрібен сервер подарунків (див. інструкцію плагіна).', 'Подарок передаёт «гены» питомца (внешность), имя, уровень и прогресс. Вещи из гардероба остаются у вас. Для надёжной одноразовой передачи между разными устройствами нужен сервер подарков (см. инструкцию плагина).', 'A gift transfers the pet’s genes (look), name, level and progress. Wardrobe items stay with you. Reliable one-time transfer between devices needs the gift server (see plugin docs).'],
-    pet_gift_err_last: ['Не можна подарувати єдиного улюбленця', 'Нельзя подарить единственного питомца', 'You cannot gift your only pet'],
-    pet_gift_err_used: ['Цей подарунок уже отримано на цьому пристрої', 'Этот подарок уже получен на этом устройстве', 'This gift was already received on this device'],
-    pet_gift_err_own: ['Це ваш власний подарунок', 'Это ваш собственный подарок', 'This is your own gift'],
-    pet_gift_err_full: ['Колекція заповнена (12)', 'Коллекция заполнена (12)', 'Collection is full (12)'],
-    pet_gift_err_format: ['Невірний код', 'Неверный код', 'Invalid code'],
-    pet_gift_err_checksum: ['Код пошкоджено', 'Код повреждён', 'The code is damaged'],
-    pet_gift_err_network: ['Сервер подарунків недоступний', 'Сервер подарков недоступен', 'Gift server unreachable'],
-    pet_gift_err_noserver: ['Сервер подарунків не налаштовано', 'Сервер подарков не настроен', 'Gift server is not configured'],
-    pet_gift_err_not_found: ['Подарунок не знайдено', 'Подарок не найден', 'Gift not found'],
-    pet_gift_err_claimed: ['Подарунок уже отримано', 'Подарок уже получен', 'Gift already claimed'],
-    pet_gift_err_expired: ['Термін подарунка минув', 'Срок подарка истёк', 'Gift expired'],
-    pet_gift_err_server: ['Помилка сервера', 'Ошибка сервера', 'Server error'],
-    pet_gift_err_cancelled: ['Подарунок відкликано', 'Подарок отозван', 'Gift was cancelled'],
-    pet_gift_err_forbidden: ['Немає доступу до цього подарунка', 'Нет доступа к этому подарку', 'No access to this gift'],
-    pet_gift_err_bad_request: ['Сервер відхилив запит', 'Сервер отклонил запрос', 'Request rejected by server'],
-    pet_gift_err_rate: ['Забагато запитів, спробуйте пізніше', 'Слишком много запросов, попробуйте позже', 'Too many requests, try later'],
-    pet_cancel: ['Скасувати', 'Отмена', 'Cancel'],
-    pet_copy: ['Копіювати', 'Копировать', 'Copy'],
-    pet_copied: ['Скопійовано', 'Скопировано', 'Copied'],
-    // Настройки
-    pet_on: ['Увімк.', 'Вкл.', 'On'],
-    pet_off: ['Вимк.', 'Выкл.', 'Off'],
-    set_enabled: ['Улюбленець в інтерфейсі', 'Питомец в интерфейсе', 'Pet in the interface'],
-    set_enabled_d: ['Показувати улюбленця поверх Lampa', 'Показывать питомца поверх Lampa', 'Show the pet on top of Lampa'],
-    set_size: ['Розмір', 'Размер', 'Size'],
-    set_size_small: ['Маленький', 'Маленький', 'Small'],
-    set_size_large: ['Великий', 'Большой', 'Large'],
-    set_auto: ['Авто', 'Авто', 'Auto'],
-    set_fps: ['Частота анімації', 'Частота анимации', 'Animation rate'],
-    set_fps_eco: ['12 (економ)', '12 (эконом)', '12 (eco)'],
-    set_home: ['Де живе улюбленець', 'Где живёт питомец', 'Where the pet lives'],
-    set_home_d: ['На банерах: стрибає по постерах, кнопках та іконках', 'На баннерах: прыгает по постерам, кнопкам и иконкам', 'On banners: hops across posters, buttons and icons'],
-    set_home_banners: ['На банерах', 'На баннерах', 'On banners'],
-    set_home_floor: ['Внизу екрана', 'Внизу экрана', 'At the bottom']
-  }, _D["set_home_d"] = ['На банерах: стрибає по постерах, кнопках та іконках', 'На баннерах: прыгает по постерам, кнопкам и иконкам', 'On banners: hops across posters, buttons and icons'], _D["set_home_banners"] = ['На банерах', 'На баннерах', 'On banners'], _D["set_home_floor"] = ['Внизу екрана', 'Внизу экрана', 'At the bottom'], _D.set_fps_d = ['Менше — легше для слабких ТВ', 'Меньше — легче для слабых ТВ', 'Lower is lighter for weak TVs'], _D.set_sounds = ['Звуки улюбленця', 'Звуки питомца', 'Pet sounds'], _D.set_volume = ['Гучність', 'Громкость', 'Volume'], _D.set_mischief = ['Частота пустощів і подій', 'Частота шалостей и событий', 'Mischief & events'], _D.set_mischief_off = ['Вимкнено', 'Выключено', 'Off'], _D.set_mischief_rare = ['Рідко', 'Редко', 'Rare'], _D.set_mischief_normal = ['Звичайно', 'Обычно', 'Normal'], _D.set_mischief_often = ['Часто', 'Часто', 'Often'], _D.set_mischief_d = ['Як часто улюбленець пустує і влаштовує випадкові події', 'Как часто питомец шалит и устраивает случайные события', 'How often the pet makes mischief and random events'], _D.set_companions_d = ['Скільки ще улюбленців з колекції гуляє разом з активним', 'Сколько ещё питомцев из коллекции гуляет вместе с активным', 'How many other pets walk with the active one'], _D.set_trailer = ['Дивитися трейлери разом', 'Смотреть трейлеры вместе', 'Watch trailers together'], _D.set_trailer_d = ['Під час трейлера улюбленець сидить у кутку екрана', 'Во время трейлера питомец сидит в углу экрана', 'During trailers the pet sits in the corner'], _D.set_voice = ['Реакція на голос', 'Реакция на голос', 'React to voice'], _D.set_voice_d = ['Потрібен мікрофон. Аналізується лише гучність, нічого не записується', 'Нужен микрофон. Анализируется только громкость, ничего не записывается', 'Needs a microphone. Only loudness is analysed, nothing is recorded'], _D.set_voice_fail = ['Мікрофон недоступний', 'Микрофон недоступен', 'Microphone unavailable'], _D.set_pointer = ['Гладити кліком', 'Гладить кликом', 'Pet by click'], _D.set_pointer_d = ['Клік або дотик по улюбленцю (миша/сенсор)', 'Клик или касание по питомцу (мышь/сенсор)', 'Click or tap the pet (mouse/touch)'], _D.set_behavior = ['Поведінка', 'Поведение', 'Behaviour'], _D.set_roam = ['Гуляти екраном', 'Гулять по экрану', 'Roam the screen'], _D.set_climb = ['Залазити на постери та кнопки', 'Залезать на постеры и кнопки', 'Climb posters and buttons'], _D.set_scratch = ['Дряпати постери', 'Царапать постеры', 'Scratch posters'], _D.set_nudge = ['Штовхати картки', 'Толкать карточки', 'Nudge cards'], _D.set_titles = ['Гратися з назвами', 'Играть с названиями', 'Play with titles'], _D.set_genre = ['Реакція на жанри', 'Реакция на жанры', 'React to genres'], _D.set_sleep_d = ['Улюбленець спатиме вказаний час', 'Питомец будет спать указанное время', 'The pet will sleep for the chosen time'], _D.set_hide_d = ['Тимчасово прибрати улюбленця з екрана', 'Временно убрать питомца с экрана', 'Temporarily remove the pet from the screen'], _D.set_data = ['Дані', 'Данные', 'Data'], _D.set_gift_server = ['Сервер подарунків', 'Сервер подарков', 'Gift server'], _D.set_gift_server_d = ['Адреса сервера, напр. https://pets.example.com', 'Адрес сервера, напр. https://pets.example.com', 'Server address, e.g. https://pets.example.com'], _D.set_gift_server_ok = ['Сервер підключено', 'Сервер подключён', 'Server connected'], _D.set_gift_server_fail = ['Сервер не відповідає', 'Сервер не отвечает', 'Server does not respond'], _D.set_export = ['Резервна копія (експорт)', 'Резервная копия (экспорт)', 'Backup (export)'], _D.set_export_d = ['Збережіть цей текст — його можна імпортувати на іншому пристрої', 'Сохраните этот текст — его можно импортировать на другом устройстве', 'Keep this text — it can be imported on another device'], _D.set_import = ['Відновити з копії (імпорт)', 'Восстановить из копии (импорт)', 'Restore (import)'], _D.set_import_ok = ['Дані відновлено', 'Данные восстановлены', 'Data restored'], _D.set_import_fail = ['Не вдалося прочитати копію', 'Не удалось прочитать копию', 'Could not read the backup'], _D.set_reset = ['Почати спочатку', 'Начать заново', 'Start over'], _D.set_reset_d = ['Видалити всіх улюбленців і прогрес', 'Удалить всех питомцев и прогресс', 'Delete all pets and progress'], _D.set_reset_confirm = ['Видалити все без можливості відновлення?', 'Удалить всё без возможности восстановления?', 'Delete everything permanently?'], _D.set_reset_yes = ['Так, видалити', 'Да, удалить', 'Yes, delete'], _D.set_reset_done = ['Новий улюбленець уже чекає!', 'Новый питомец уже ждёт!', 'A new pet is waiting!'], _D.set_open_menu = ['Відкрити Lampa Pet', 'Открыть Lampa Pet', 'Open Lampa Pet'], _D.pet_unit_d = ['д', 'д', 'd'], _D.pet_unit_h = ['год', 'ч', 'h'], _D.pet_unit_m = ['хв', 'мин', 'min'], _D.pet_noty_view = ['{n} поїв завдяки перегляду: +{f}', '{n} поел благодаря просмотру: +{f}', '{n} ate thanks to your view: +{f}'], _D.pet_noty_dup = ['Цей перегляд уже зарахований', 'Этот просмотр уже засчитан', 'This view was already counted'], _D.pet_noty_achievement = ['Досягнення: {a}', 'Достижение: {a}', 'Achievement: {a}'], _D.pet_noty_grow = ['{n} подорослішав: {s}!', '{n} повзрослел: {s}!', '{n} grew up: {s}!'], _D.pet_noty_welcome = ['Знайомтеся: {n}! Ваш улюбленець тепер живе в Lampa.', 'Знакомьтесь: {n}! Ваш питомец теперь живёт в Lampa.', 'Meet {n}! Your pet now lives in Lampa.'], _D.pet_noty_recovered = ['Lampa Pet: дані відновлено з резервної копії', 'Lampa Pet: данные восстановлены из резервной копии', 'Lampa Pet: data restored from backup'], _D.pet_quick = ['Улюбленець', 'Питомец', 'Pet'], _D.hat_cap = ['Кепка', 'Кепка', 'Cap'], _D.hat_beanie = ['Шапка з помпоном', 'Шапка с помпоном', 'Beanie'], _D.hat_bow = ['Бантик', 'Бантик', 'Bow'], _D.hat_flower = ['Квіточка', 'Цветочек', 'Flower'], _D.hat_party = ['Святковий ковпак', 'Праздничный колпак', 'Party hat'], _D.hat_chef = ['Ковпак кухаря', 'Колпак повара', 'Chef hat'], _D.hat_santa = ['Шапка Санти', 'Шапка Санты', 'Santa hat'], _D.hat_cowboy = ['Ковбойський капелюх', 'Ковбойская шляпа', 'Cowboy hat'], _D.hat_top = ['Циліндр', 'Цилиндр', 'Top hat'], _D.hat_wizard = ['Капелюх чарівника', 'Шляпа волшебника', 'Wizard hat'], _D.hat_viking = ['Шолом вікінга', 'Шлем викинга', 'Viking helmet'], _D.hat_headband = ['Бойова пов’язка', 'Боевая повязка', 'Headband'], _D.hat_space = ['Космічний шолом', 'Космический шлем', 'Space helmet'], _D.hat_horns = ['Ріжки', 'Рожки', 'Horns'], _D.hat_crown = ['Корона', 'Корона', 'Crown'], _D.hat_halo = ['Німб', 'Нимб', 'Halo'], _D.gl_round = ['Круглі окуляри', 'Круглые очки', 'Round glasses'], _D.gl_sun = ['Сонцезахисні окуляри', 'Солнечные очки', 'Sunglasses'], _D.gl_heart = ['Окуляри-сердечка', 'Очки-сердечки', 'Heart glasses'], _D.gl_3d = ['3D-окуляри', '3D-очки', '3D glasses'], _D.gl_ski = ['Гірськолижна маска', 'Горнолыжная маска', 'Ski goggles'], _D.gl_monocle = ['Монокль', 'Монокль', 'Monocle'], _D.gl_visor = ['Кібер-візор', 'Кибер-визор', 'Cyber visor'], _D.gl_pixel = ['Піксельні окуляри', 'Пиксельные очки', 'Pixel shades'], _D.cl_scarf = ['Шарф', 'Шарф', 'Scarf'], _D.cl_bandana = ['Бандана', 'Бандана', 'Bandana'], _D.cl_sweater = ['Светр', 'Свитер', 'Sweater'], _D.cl_hoodie = ['Худі', 'Худи', 'Hoodie'], _D.cl_tie = ['Краватка', 'Галстук', 'Tie'], _D.cl_raincoat = ['Дощовик', 'Дождевик', 'Raincoat'], _D.cl_cape = ['Плащ героя', 'Плащ героя', 'Hero cape'], _D.cl_tuxedo = ['Смокінг', 'Смокинг', 'Tuxedo'], _D.cl_spacesuit = ['Скафандр', 'Скафандр', 'Spacesuit'], _D.cl_ghost = ['Костюм привида', 'Костюм привидения', 'Ghost costume'], _D.cl_armor = ['Лицарські обладунки', 'Рыцарские доспехи', 'Knight armor'], _D.ac_bell = ['Нашийник з дзвіночком', 'Ошейник с колокольчиком', 'Bell collar'], _D.ac_bowtie = ['Метелик', 'Бабочка', 'Bow tie'], _D.ac_headphones = ['Навушники', 'Наушники', 'Headphones'], _D.ac_backpack = ['Рюкзак', 'Рюкзак', 'Backpack'], _D.ac_rose = ['Троянда', 'Роза', 'Rose'], _D.ac_medal = ['Медаль', 'Медаль', 'Medal'], _D.ac_blaster = ['Іграшковий бластер', 'Игрушечный бластер', 'Toy blaster'], _D.ac_raygun = ['Променева пушка', 'Лучевая пушка', 'Ray gun'], _D.ac_bat_wings = ['Крила кажана', 'Крылья летучей мыши', 'Bat wings'], _D.ac_angel_wings = ['Крила янгола', 'Крылья ангела', 'Angel wings'], _D.sk_ash = ['Попелястий', 'Пепельный', 'Ash'], _D.sk_ginger = ['Імбирний', 'Имбирный', 'Ginger'], _D.sk_snow = ['Сніжний', 'Снежный', 'Snow'], _D.sk_cocoa = ['Какао', 'Какао', 'Cocoa'], _D.sk_candy = ['Цукерковий', 'Конфетный', 'Candy'], _D.sk_ice = ['Крижаний', 'Ледяной', 'Ice'], _D.sk_neon = ['Неон', 'Неон', 'Neon'], _D.sk_retro = ['Ретро-консоль', 'Ретро-консоль', 'Retro console'], _D.sk_shadow = ['Тінь', 'Тень', 'Shadow'], _D.sk_golden = ['Золотий', 'Золотой', 'Golden'], _D.sk_ghost = ['Примарний', 'Призрачный', 'Ghostly'], _D.sk_lava = ['Лавовий', 'Лавовый', 'Lava'], _D.sk_galaxy = ['Галактика', 'Галактика', 'Galaxy'], _D.sk_rainbow = ['Веселка', 'Радуга', 'Rainbow'], _D.toy_ball = ['М’ячик', 'Мячик', 'Ball'], _D.toy_yarn = ['Клубок', 'Клубок', 'Yarn'], _D.toy_bone = ['Кісточка', 'Косточка', 'Bone'], _D.toy_mouse = ['Мишка', 'Мышка', 'Toy mouse'], _D.toy_frisbee = ['Фрісбі', 'Фрисби', 'Frisbee'], _D.toy_feather = ['Пір’їнка', 'Пёрышко', 'Feather'], _D.toy_duck = ['Гумова качечка', 'Резиновая уточка', 'Rubber duck'], _D.toy_laser = ['Лазерна указка', 'Лазерная указка', 'Laser pointer'], _D.toy_robot = ['Робомишка', 'Робомышь', 'Robo mouse'], _D.toy_golden_ball = ['Золотий м’ячик', 'Золотой мячик', 'Golden ball'], _D.tr_kibble = ['Корм', 'Корм', 'Kibble'], _D.tr_fish = ['Рибка', 'Рыбка', 'Fish'], _D.tr_bone = ['Кісточка', 'Косточка', 'Bone treat'], _D.tr_milk = ['Молоко', 'Молоко', 'Milk'], _D.tr_cookie = ['Печиво', 'Печенье', 'Cookie'], _D.tr_sushi = ['Суші', 'Суши', 'Sushi'], _D.tr_steak = ['Стейк', 'Стейк', 'Steak'], _D.tr_cake = ['Тортик', 'Тортик', 'Cake'], _D.tr_golden_fish = ['Золота рибка', 'Золотая рыбка', 'Golden fish'], _D.trinket_sock = ['Шкарпетка', 'Носок', 'Sock'], _D.trinket_leaf = ['Листочок', 'Листочек', 'Leaf'], _D.trinket_coin = ['Монетка', 'Монетка', 'Coin'], _D.trinket_button = ['Ґудзик', 'Пуговица', 'Button'], _D.trinket_popcorn = ['Попкорн', 'Попкорн', 'Popcorn'], _D.trinket_remote = ['Пульт', 'Пульт', 'Remote'], _D.trinket_ticket = ['Квиток у кіно', 'Билет в кино', 'Cinema ticket'], _D.trinket_star = ['Зірочка', 'Звёздочка', 'Star'], _D.capsule = ['Капсула улюбленця', 'Капсула питомца', 'Pet capsule'], _D);
-  function langIndex() {
-    var code = 'ru';
-    try {
-      if (window.Lampa && Lampa.Storage) code = Lampa.Storage.get('language', 'ru') || 'ru';
-    } catch (e) {}
-    if (code === 'uk' || code === 'ua') return 0;
-    if (code === 'ru' || code === 'be') return 1;
-    return 2;
-  }
-  var idx = null;
-  function t(key) {
-    if (idx === null) idx = langIndex();
-    var v = D[key];
-    if (!v) return key;
-    return v[idx] || v[1] || key;
-  }
-  function itemName(id) {
-    return D[id] ? t(id) : id;
-  }
-  function itemDesc(it) {
-    if (!it) return '';
-    return t('slot_' + it.slot) + ' · ' + t('pet_rarity_' + it.rarity) + (it.genre ? ' · ' + t('pet_from_genre') + ': ' + t('genre_' + it.genre) : '');
-  }
-
-  // Для подписи в настройках Lampa (Lang.add) — регистрируем ключи, чтобы Lampa.Lang.translate тоже их знала
-  function registerLampa() {
-    try {
-      if (!window.Lampa || !Lampa.Lang || !Lampa.Lang.add) return;
-      var add = {};
-      var keys = ['pet_menu_title', 'pet_menu_descr', 'set_enabled', 'set_enabled_d', 'set_open_menu'];
-      for (var i = 0; i < keys.length; i++) add[keys[i]] = {
-        uk: D[keys[i]][0],
-        ru: D[keys[i]][1],
-        en: D[keys[i]][2]
-      };
-      Lampa.Lang.add(add);
-    } catch (e) {}
-  }
+  registerBehavior('bring_poster', {
+    // приносит «подарок»: снимает постер с баннера и тащит в зубах к тому, что выбрал пользователь
+    weight: function weight(c) {
+      return 0;
+    },
+    build: function build(a, c) {
+      var cards = c.scan.cards.filter(function (cd) {
+        return !cd.focus && inZone(cd.rect);
+      });
+      if (!cards.length) return null;
+      var cd = pick(cards);
+      var img = cd.view.querySelector('img') || cd.view;
+      var home = cd.rect.left + cd.rect.width / 2;
+      var s = travel(a, home, true);
+      s.push({
+        anim: 'crouch',
+        dur: 200
+      });
+      s.push({
+        jump: function jump(b) {
+          var r = rectOf(cd.view);
+          return r ? onEl(cd.view, r, 0.5, 0, 'card') : null;
+        }
+      });
+      s.push({
+        anim: 'eat',
+        dur: 800,
+        tick: function tick(b, t) {
+          if (!b._bp || t - b._bp > 300 || t < b._bp) {
+            b._bp = t;
+            poke(cd.view, 'lpet-wobble', 400);
+          }
+        }
+      });
+      s.push({
+        call: function call(b) {
+          b.carry = grab(img, {
+            maxW: 22 * b.ps,
+            maxMs: 30000
+          });
+          b.world.sound('pop', b);
+        }
+      });
+      s.push({
+        call: function call(b) {
+          var f = focused();
+          b._giftX = f ? f.rect.left + f.rect.width / 2 : vw() / 2;
+        }
+      });
+      s.push({
+        anim: 'walk',
+        dur: 1
+      });
+      s.push({
+        call: function call(b) {
+          var steps = travel(b, b._giftX, false);
+          steps.push({
+            face: 'center'
+          }, {
+            call: function call(bb) {
+              label(t('pet_m_present'), bb.headX(), bb.headY() - 34, 2600);
+              burst('heart', bb.headX(), bb.headY(), 3);
+            }
+          }, {
+            anim: 'hold',
+            dur: 2600
+          }, {
+            anim: 'happy',
+            dur: 900
+          });
+          steps.push({
+            call: function call(bb) {
+              if (bb.carry) {
+                release(bb.carry, true);
+                bb.carry = null;
+              }
+            }
+          }, {
+            anim: 'sit',
+            dur: 1200
+          });
+          b.script.splice.apply(b.script, [b.step + 1, 0].concat(steps));
+        }
+      });
+      return s;
+    }
+  });
 
   // Мир питомцев: слой поверх интерфейса Lampa, акторы, игровой цикл, «мозг» (выбор поведения),
   // случайные события, взаимодействие питомцев между собой и реакции на события Lampa.
@@ -9491,6 +9678,7 @@
       }
     });
     bindState();
+    bindMenuBus();
     applyVisibility();
     scheduleEvent(true);
     nextSocialAt = now() + rand(40000, 90000);
@@ -9579,6 +9767,7 @@
     var hidden = isHidden();
     var sup = isSuppressed();
     var show = !hidden && (!sup || trailerMode && suppress.player && Object.keys(suppress).length === 1);
+    if (menuOpen && suppress.menu) show = false;
     layer.style.display = show ? '' : 'none';
     layer.className = 'lpet-layer' + (trailerMode ? ' lpet-layer--trailer' : '');
     if (show) start$1();else stop();
@@ -9978,72 +10167,463 @@
     }], 4);
   }
 
-  // Открыт фильм: прибегает, запрыгивает на постер, обнюхивает, реагирует на жанр
-  function cardOpenScript(a, data) {
-    var c = context(a);
-    var s = [{
-      wait: 500
-    }, {
+  // Открыт фильм: питомец «думает» о нём — вспоминает, оценивает рейтинг и жанр, подсказывает
+  function playButton() {
+    return document.querySelector('.activity--active .full-start__button.button--play, .activity--active .full-start__button.selector');
+  }
+  function say(text, ms) {
+    return {
       call: function call(b) {
-        bubble(chance(0.5) ? 'exclaim' : 'question', b.headX(), b.headY() - 30, 1100);
+        label(text, b.headX(), b.headY() - 34 * b.ps / 4, ms || 2600);
       }
-    }, {
+    };
+  }
+  function toPlayButton(a) {
+    var btn = playButton();
+    if (!btn || !rectOf(btn)) return [];
+    return [{
       anim: 'crouch',
-      dur: 220
+      dur: 180
+    }, {
+      jump: function jump(b) {
+        return perchOn(btn) || floorTarget(b.x, b);
+      }
+    }];
+  }
+  function cardOpenScript(a, data) {
+    data = data || {};
+    var c = context(a);
+    var p = a.pet;
+    var g = data.genres && data.genres.length ? data.genres[0] : null;
+    var fav = favoriteGenre();
+    var favHit = fav && data.genres && data.genres.indexOf(fav) >= 0;
+    var scary = data.genres && data.genres.indexOf('horror') >= 0 && p.traits.brave < 0.55;
+    var rating = data.rating || 0;
+    var s = [{
+      wait: 400
     }];
     var poster = document.querySelector('.activity--active .full-start-new__poster, .activity--active .full-start__poster');
-    if (poster && rectOf(poster)) {
-      s.push({
+    var onPoster = function onPoster() {
+      return [{
+        anim: 'crouch',
+        dur: 200
+      }, {
         jump: function jump(b) {
-          return perchOn(poster) || floorTarget(b.x, b);
+          return poster && perchOn(poster) || floorTarget(b.x, b);
         }
-      });
-    } else {
+      }];
+    };
+
+    // 1. Уже смотрели вместе
+    if (data.watched) {
+      s = s.concat(onPoster());
       s.push({
-        jump: function jump(b) {
-          return floorTarget(b.x, b);
+        call: function call(b) {
+          burst('heart', b.headX(), b.headY(), 3);
         }
+      }, say(t('pet_m_watched')), {
+        anim: 'happy',
+        dur: 1400
+      }, {
+        anim: 'sit',
+        dur: 1500
       });
+      return s;
     }
+    // 2. Страшный жанр, а питомец трусишка
+    if (scary) {
+      s.push({
+        call: function call(b) {
+          bubble('exclaim', b.headX(), b.headY() - 30, 1000);
+        }
+      }, {
+        anim: 'scared',
+        dur: 700
+      });
+      s.push(say(t('pet_m_scary')));
+      if (BEHAVIORS.hide_behind) {
+        var hb = BEHAVIORS.hide_behind.build(a, c);
+        if (hb) return s.concat(hb);
+      }
+      s.push({
+        anim: 'scared',
+        dur: 2500,
+        tick: function tick(b, tt) {
+          b.rot = Math.sin(tt / 30) * 3;
+          b.dirty = true;
+        }
+      }, {
+        call: function call(b) {
+          b.rot = 0;
+        }
+      });
+      return s;
+    }
+    s = s.concat(onPoster());
     s.push({
       anim: 'idle',
-      dur: 900,
+      dur: 800,
       tick: function tick(b, tt) {
         b.squash = 1 + Math.sin(tt / 70) * 0.04;
         b.dirty = true;
       }
+    }, {
+      call: function call(b) {
+        b.squash = 1;
+      }
     });
-    var g = data && data.genres && data.genres.length ? data.genres[0] : null;
+    // 3. Открывают уже не первый раз, но так и не посмотрели — уговаривает
+    if (data.opened >= 1 && chance(0.8)) {
+      s.push(say(t('pet_m_again')));
+      s = s.concat(toPlayButton());
+      s.push({
+        anim: 'beg',
+        dur: 2200
+      }, {
+        anim: 'sit',
+        dur: 1500
+      });
+      return s;
+    }
+    // 4. Любимый жанр
+    if (favHit && chance(0.85)) {
+      s.push({
+        call: function call(b) {
+          burst('heart', b.headX(), b.headY(), 4, {
+            spread: 26
+          });
+        }
+      });
+      s.push(say(t('pet_m_fav').replace('{g}', t('genre_' + fav))));
+      s.push({
+        anim: 'dance',
+        dur: 1800
+      }, {
+        anim: 'happy',
+        dur: 800
+      });
+      if (chance(0.5)) s = s.concat(toPlayButton(), [{
+        anim: 'beg',
+        dur: 1500
+      }]);
+      return s;
+    }
+    // 5. Голоден — «включи, покорми меня»
+    if (c.hunger > 60) {
+      s.push(say(t('pet_m_hungry')));
+      s = s.concat(toPlayButton());
+      s.push({
+        anim: 'beg',
+        dur: 2500
+      }, {
+        anim: 'sad',
+        dur: 900
+      });
+      return s;
+    }
+    // 6. Оценивает рейтинг
+    if (rating >= 7.5) {
+      s.push({
+        call: function call(b) {
+          burst('star', b.headX(), b.headY(), 4, {
+            spread: 30
+          });
+        }
+      });
+      s.push(say(t('pet_m_good').replace('{r}', rating.toFixed(1))));
+      s.push({
+        anim: 'happy',
+        dur: 1300
+      });
+    } else if (rating > 0 && rating < 5.8) {
+      s.push({
+        anim: 'idle',
+        dur: 900
+      }, {
+        face: -a.facing
+      });
+      s.push(say(t('pet_m_meh').replace('{r}', rating.toFixed(1))));
+      s.push({
+        anim: 'lie',
+        dur: 2500
+      }, {
+        face: a.facing
+      });
+      return s;
+    }
+    // 7. Реакция на жанр
     var gb = g && settings().allowGenre ? genre(g) : null;
-    var r = Math.random();
-    if (gb && r < 0.55) {
+    if (gb && chance(0.65)) {
       var bid = pick(gb.behaviors);
       var st = BEHAVIORS[bid] && BEHAVIORS[bid].build(a, extendCtx(c, {
         genre: g,
         genreStrength: 0.7
       }));
       if (st) return s.concat([{
-        wait: 400
+        wait: 300
       }], st);
     }
-    if (r < 0.7) s.push({
+    if (chance(0.5)) s = s.concat(toPlayButton(), [{
+      anim: 'sit',
+      dur: 1800
+    }]);else s.push({
       call: function call(b) {
-        burst('heart', b.headX(), b.headY(), 2);
+        bubble('question', b.headX(), b.headY() - 30, 1200);
       }
     }, {
-      anim: 'happy',
-      dur: 1200
-    }, {
       anim: 'sit',
-      dur: 2000
-    });else if (r < 0.85 && BEHAVIORS.button_tour) {
-      var bt = BEHAVIORS.button_tour.build(a, c);
-      if (bt) s = s.concat(bt);
-    } else s.push({
-      anim: 'lie',
-      dur: 3000
+      dur: 1800
     });
     return s;
+  }
+
+  // ---------- Меню плагина: питомец живёт и в нём ----------
+
+  var menuOpen = false;
+  var menuTab = 'pet';
+  function menuMode(on, tab) {
+    var was = menuOpen;
+    menuOpen = !!on;
+    invalidate();
+    applyVisibility();
+    var a = actors[0];
+    if (!a || !menuOpen) return;
+    if (tab) menuTab = tab;
+    if (!was) setTimeout(function () {
+      menuReact('open');
+    }, 350);
+  }
+  function menuEvent(type, data) {
+    if (!menuOpen) return;
+    if (type === 'tab') {
+      menuTab = data;
+      invalidate();
+      setTimeout(function () {
+        menuReact('tab');
+      }, 250);
+    }
+  }
+  function menuReact(kind) {
+    var a = actors[0];
+    if (!a || !menuOpen || a.priority >= 3) return;
+    a._napping = false;
+    var s = [{
+      anim: 'crouch',
+      dur: 160
+    }, {
+      jump: function jump(b) {
+        return floorTarget(b.x, b);
+      }
+    }];
+    var look = {
+      call: function call(b) {
+        var f = focused();
+        if (f) b.facing = f.rect.left + f.rect.width / 2 > b.x ? 1 : -1;
+        b.dirty = true;
+      }
+    };
+    if (kind === 'open') {
+      s.push({
+        call: function call(b) {
+          burst('heart', b.headX(), b.headY(), 2);
+          world.sound('hello', b);
+        }
+      }, say(t('pet_m_menu_hi')), {
+        anim: 'happy',
+        dur: 1200
+      }, look, {
+        anim: 'sit',
+        dur: 1500
+      });
+      a.run(s, 2);
+      return;
+    }
+    switch (menuTab) {
+      case 'pet':
+        s.push(look, {
+          anim: 'happy',
+          dur: 900
+        }, {
+          anim: 'sit',
+          dur: 1200
+        });
+        break;
+      case 'wardrobe':
+        s.push(say(t('pet_m_wardrobe')), {
+          call: function call(b) {
+            burst('sparkle', b.headX(), b.headY(), 4, {
+              spread: 24
+            });
+          }
+        }, {
+          anim: 'dance',
+          dur: 1400
+        }, {
+          face: -a.facing
+        }, {
+          anim: 'sit',
+          dur: 700
+        }, {
+          face: a.facing
+        }, {
+          anim: 'happy',
+          dur: 700
+        });
+        break;
+      case 'collection':
+        s.push({
+          anim: 'idle',
+          dur: 900
+        }, {
+          call: function call(b) {
+            bubble('question', b.headX(), b.headY() - 30, 1200);
+          }
+        }, look, {
+          anim: 'sit',
+          dur: 1400
+        });
+        break;
+      case 'feeding':
+        s.push(look, say(t('pet_m_feeding')), {
+          anim: 'beg',
+          dur: 2400
+        }, {
+          anim: 'sit',
+          dur: 1000
+        });
+        break;
+      case 'toys':
+        s.push(say(t('pet_m_toys')), {
+          anim: 'happy',
+          dur: 600
+        });
+        var c = context(a);
+        s = s.concat(toyPlay(a, c.toy.id, c.toy.play) || []);
+        break;
+      case 'achievements':
+        s.push({
+          call: function call(b) {
+            prop('trophy', b.headX(), b.headY() - 40, 2200, 'lpet-loot', {
+              scale: b.ps
+            });
+          }
+        }, {
+          anim: 'happy',
+          dur: 1500
+        });
+        break;
+      case 'gifts':
+        s.push({
+          call: function call(b) {
+            prop('gift', b.x + 14 * b.facing, b.y - 6, 2500, 'lpet-drop');
+          }
+        }, say(t('pet_m_gifts')), {
+          anim: 'hold',
+          dur: 2000
+        });
+        break;
+      case 'settings':
+        s.push({
+          anim: 'yawn',
+          dur: 1200
+        }, {
+          anim: 'lie',
+          dur: 2500
+        });
+        break;
+    }
+    a.run(s, 2);
+  }
+
+  // В меню — кормление/ласка видны сразу
+  function bindMenuBus() {
+    bus.on('fed', function () {
+      var a = actors[0];
+      if (!a || !menuOpen) return;
+      a.run([{
+        anim: 'eat',
+        dur: 1800
+      }, {
+        call: function call(b) {
+          burst('heart', b.headX(), b.headY(), 3);
+        }
+      }, {
+        anim: 'happy',
+        dur: 1000
+      }], 3);
+    });
+    bus.on('petted', function () {
+      var a = actors[0];
+      if (!a || !menuOpen) return;
+      a.run([{
+        call: function call(b) {
+          burst('heart', b.headX(), b.headY(), 2);
+        }
+      }, {
+        anim: 'love',
+        dur: 1600
+      }], 3);
+    });
+  }
+  function isMenuOpen() {
+    return menuOpen;
+  }
+
+  // ---------- Принести что-нибудь ----------
+
+  var nextFetchAt = 0;
+  function scheduleFetch() {
+    nextFetchAt = now() + rand(80000, 160000);
+  }
+  function fetchTick(t) {
+    if (!nextFetchAt) scheduleFetch();
+    if (now() < nextFetchAt) return;
+    scheduleFetch();
+    var a = actors[0];
+    if (!a || !a.idle() && a.priority >= 1 || scrolling || idleMs() > 50000 || isSleeping() || menuOpen) return;
+    if (settings().mischief === 'off') return;
+    var steps = null;
+    var r = Math.random();
+    if (r < 0.35) steps = fetchItemScript(a);else if (BEHAVIORS.bring_poster) steps = BEHAVIORS.bring_poster.build(a, context(a));
+    if (!steps && BEHAVIORS.steal_icon) steps = BEHAVIORS.steal_icon.build(a, context(a));
+    if (steps && steps.length) {
+      a._lastBehavior = 'fetch';
+      a.run(steps, 1);
+    }
+  }
+
+  // ---------- Мысли вслух ----------
+
+  var nextThoughtAt = 0;
+  function thoughtTick() {
+    if (!nextThoughtAt) nextThoughtAt = now() + rand(60000, 120000);
+    if (now() < nextThoughtAt) return;
+    nextThoughtAt = now() + rand(120000, 240000);
+    var a = actors[0];
+    if (!a || !a.idle() || scrolling || a._napping || idleMs() > 50000) return;
+    var c = context(a);
+    var h = new Date().getHours();
+    var opts = [];
+    if (c.hunger > 55) opts.push('pet_th_hungry');
+    if (h >= 0 && h < 6) opts.push('pet_th_late');
+    if (h >= 6 && h < 11) opts.push('pet_th_morning');
+    if (c.sinceTouchMin > 30) opts.push('pet_th_pet_me');
+    if (favoriteGenre()) opts.push('pet_th_fav');
+    if (c.e.playful > 60) opts.push('pet_th_play');
+    opts.push('pet_th_bored', 'pet_th_what');
+    var key = pick(opts);
+    var text = t(key).replace('{g}', favoriteGenre() ? t('genre_' + favoriteGenre()) : '');
+    a.run([{
+      anim: 'sit',
+      dur: 400
+    }, {
+      call: function call(b) {
+        bubble('question', b.headX(), b.headY() - 30, 800);
+      }
+    }, say(text, 3200), {
+      anim: key === 'pet_th_hungry' ? 'beg' : 'sit',
+      dur: 2600
+    }], 1);
   }
 
   // ---------- Мозг ----------
@@ -10147,6 +10727,8 @@
     return s;
   }
   function brain(t) {
+    fetchTick();
+    thoughtTick();
     for (var i = 0; i < actors.length; i++) {
       var a = actors[i];
       if (!a.idle()) continue;
@@ -10875,7 +11457,10 @@
     genreReaction: genreReaction,
     growScene: growScene,
     init: init,
+    isMenuOpen: isMenuOpen,
     mainActor: mainActor,
+    menuEvent: menuEvent,
+    menuMode: menuMode,
     petActor: petActor,
     playWithToy: playWithToy,
     ps: ps,
@@ -11323,6 +11908,7 @@
         $(this).toggleClass('lpet-tab--active', $(this).attr('data-tab') === id);
       });
       draw();
+      menuEvent('tab', id);
       if (focusBody) {
         var first = body.find('.selector').eq(0);
         if (first.length) last = first[0];
@@ -12297,7 +12883,7 @@
       ev.forEach(function (n) {
         busListeners.push([n, bus.on(n, onChange)]);
       });
-      setSuppressed('menu', true);
+      menuMode(true, tab);
       try {
         if (this.activity && this.activity.loader) this.activity.loader(false);
       } catch (e) {}
@@ -12326,13 +12912,13 @@
         }
       });
       Lampa.Controller.toggle('content');
-      setSuppressed('menu', true);
+      menuMode(true, tab);
     };
     this.pause = function () {
-      setSuppressed('menu', false);
+      menuMode(false);
     };
     this.stop = function () {
-      setSuppressed('menu', false);
+      menuMode(false);
     };
     this.render = function () {
       return html;
@@ -12343,7 +12929,7 @@
       busListeners.forEach(function (l) {
         bus.off(l[0], l[1]);
       });
-      setSuppressed('menu', false);
+      menuMode(false);
       scroll.destroy();
       html.remove();
     };
@@ -12422,9 +13008,16 @@
       if (!e || e.type !== 'complite' || !e.data || !e.data.movie) return;
       setLastCard(e.data.movie);
       invalidate();
+      var mv = e.data.movie;
+      var prev = rememberOpen(mv);
       setTimeout(function () {
         react('card-open', {
-          genres: detectGenres(e.data.movie)
+          genres: detectGenres(mv),
+          id: mv.id,
+          title: mv.title || mv.name || '',
+          rating: +mv.vote_average || 0,
+          opened: prev ? prev.n : 0,
+          watched: wasWatched(mv.id)
         });
       }, 600);
     });
