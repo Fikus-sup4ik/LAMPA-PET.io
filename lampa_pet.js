@@ -9076,7 +9076,7 @@
   registerBehavior('steal_icon', {
     // утаскивает иконку из шапки (часто — свою, иконку плагина) и потом возвращает на место
     weight: function weight(c) {
-      return c.settings.allowClimb && c.scan.icons && c.scan.icons.length ? 2 + c.traits.mischief * 3 + c.e.playful * 0.03 : 0;
+      return c.settings.allowClimb && c.scan.icons && c.scan.icons.length ? (5 + c.traits.mischief * 5 + c.e.playful * 0.04) * (c.mischief || 1) : 0;
     },
     build: function build(a, c) {
       var ic = iconPick(c, chance(0.45));
@@ -9183,7 +9183,7 @@
   registerBehavior('bite_title', {
     // кусает название, срывает его, треплет и роняет (название «прирастает» обратно)
     weight: function weight(c) {
-      return c.settings.allowTitles && titleTargets(c).length ? 2.5 + c.traits.mischief * 3 + c.e.anger * 0.04 : 0;
+      return c.settings.allowTitles && titleTargets(c).length ? (5 + c.traits.mischief * 5 + c.e.anger * 0.05) * (c.mischief || 1) : 0;
     },
     build: function build(a, c) {
       var tt = pick(titleTargets(c));
@@ -9274,7 +9274,7 @@
   registerBehavior('carry_button', {
     // берёт в зубы кнопку («Ещё», кнопку карточки), переносит и возвращает
     weight: function weight(c) {
-      return c.settings.allowClimb && c.scan.buttons.length ? 1.5 + c.traits.mischief * 2 : 0;
+      return c.settings.allowClimb && c.scan.buttons.length ? (3.5 + c.traits.mischief * 4) * (c.mischief || 1) : 0;
     },
     build: function build(a, c) {
       var bt = pick(c.scan.buttons.filter(function (b) {
@@ -10592,6 +10592,62 @@
     }
   }
 
+  // ---------- Вредина: регулярно что-нибудь утаскивает ----------
+
+  var nextPrankAt = 0;
+  function schedulePrank() {
+    var m = settings().mischief;
+    var r = {
+      often: [20000, 40000],
+      normal: [35000, 70000],
+      rare: [90000, 160000]
+    }[m];
+    nextPrankAt = r ? now() + rand(r[0], r[1]) : Infinity;
+  }
+  function prankTick() {
+    if (!nextPrankAt) schedulePrank();
+    if (now() < nextPrankAt) return;
+    schedulePrank();
+    var a = actors[0];
+    if (!a || !a.idle() || scrolling || a._napping || idleMs() > 50000 || isSleeping()) return;
+    var st = settings();
+    var c = context(a);
+    var opts = [];
+    if (st.allowClimb && c.scan.icons && c.scan.icons.length) opts.push({
+      id: 'steal_icon',
+      w: 4
+    });
+    if (st.allowTitles) opts.push({
+      id: 'bite_title',
+      w: 4
+    });
+    if (st.allowClimb && c.scan.buttons.length) opts.push({
+      id: 'carry_button',
+      w: 2
+    });
+    for (var tries = 0; tries < 3 && opts.length; tries++) {
+      var o = weighted(opts, function (x) {
+        return x.w;
+      });
+      var steps = BEHAVIORS[o.id] && BEHAVIORS[o.id].build(a, c);
+      if (steps && steps.length) {
+        a._lastBehavior = 'prank_' + o.id;
+        a.run([{
+          call: function call(b) {
+            pop('exclaim', b.headX(), b.headY() - 12, {
+              life: 700
+            });
+          }
+        }, {
+          anim: 'crouch',
+          dur: 300
+        }].concat(steps), 1);
+        return;
+      }
+      opts.splice(opts.indexOf(o), 1);
+    }
+  }
+
   // ---------- Мысли вслух ----------
 
   var nextThoughtAt = 0;
@@ -10728,6 +10784,7 @@
   }
   function brain(t) {
     fetchTick();
+    prankTick();
     thoughtTick();
     for (var i = 0; i < actors.length; i++) {
       var a = actors[i];
@@ -10808,13 +10865,13 @@
       w: 1 + p.traits.affection * 3
     }, {
       id: 'steal_icon',
-      w: settings().allowClimb ? 2 + p.traits.mischief * 3 : 0
+      w: settings().allowClimb ? 7 + p.traits.mischief * 5 : 0
     }, {
       id: 'bite_title',
-      w: settings().allowTitles ? 2 + p.traits.mischief * 3 : 0
+      w: settings().allowTitles ? 7 + p.traits.mischief * 5 : 0
     }, {
       id: 'carry_button',
-      w: settings().allowClimb ? 1.5 + p.traits.mischief * 2 : 0
+      w: settings().allowClimb ? 4 + p.traits.mischief * 3 : 0
     }, {
       id: 'head_icons',
       w: settings().allowClimb ? 2 + p.traits.curious * 2 : 0
@@ -11424,7 +11481,10 @@
       if (d.name === 'size') onResize();
       if (d.name === 'fps') fpsLimit = computeFps();
       if (d.name === 'companions') respawn();
-      if (d.name === 'mischief') scheduleEvent(false);
+      if (d.name === 'mischief') {
+        scheduleEvent(false);
+        schedulePrank();
+      }
       if (d.name === 'enabled') applyVisibility();
     });
   }
