@@ -2471,7 +2471,7 @@
       until: S.sleepUntil
     });
   }
-  function wakeUp() {
+  function wakeUp$1() {
     S.sleepUntil = 0;
     save(true);
     bus.emit('wake', {});
@@ -2885,7 +2885,7 @@
     statsSnapshot: statsSnapshot,
     trailerWatched: trailerWatched,
     unequip: unequip,
-    wakeUp: wakeUp,
+    wakeUp: wakeUp$1,
     xpForNext: xpForNext
   });
 
@@ -3414,7 +3414,9 @@
   };
 
   // Объёмный шейдинг: верхние кромки светлее, нижние темнее (только для шерсти и одежды)
-  Grid.prototype.shadeVolume = function () {
+  Grid.prototype.shadeVolume = function (k) {
+    // k > 1 — светлый окрас: тени глубже, иначе белая шерсть сливается в пятно
+    k = k || 1;
     var w = this.w;
     var out = this.col.slice();
     for (var y = 0; y < this.h; y++) {
@@ -3422,10 +3424,17 @@
         var i = y * w + x;
         if (!this.tok[i] || this.tok[i] !== 'fur') continue;
         var up = y > 0 ? this.tok[i - w] : null;
+        var up2 = y > 1 ? this.tok[i - 2 * w] : null;
         var down = y < this.h - 1 ? this.tok[i + w] : null;
         var down2 = y < this.h - 2 ? this.tok[i + 2 * w] : null;
+        var down3 = y < this.h - 3 ? this.tok[i + 3 * w] : null;
+        var left = x > 0 ? this.tok[i - 1] : null;
         var c = this.col[i];
-        if (!up) out[i] = shade(c, 0.22);else if (!down) out[i] = shade(c, -0.22);else if (!down2 && this.part[i] !== 'leg') out[i] = shade(c, -0.1);
+        var part = this.part[i];
+        if (!up) out[i] = shade(c, k > 1 ? 0.12 : 0.22);else if (!up2 && k > 1) out[i] = c;else if (!down) out[i] = shade(c, -0.24 * k);else if (!down2 && part !== 'leg') out[i] = shade(c, -0.13 * k);else if (!down3 && part !== 'leg' && k > 1) out[i] = shade(c, -0.07 * k);else if (!left && part !== 'leg' && part !== 'head') out[i] = shade(c, -0.06 * k);else if ((part === 'body' || part === 'haunch' || part === 'tail' || part === 'head') && (x * 3 + y * 5) % 9 === 0 && k > 1) {
+          // штрихи шерсти
+          out[i] = shade(c, -0.07 * k);
+        }
       }
     }
     this.col = out;
@@ -5308,11 +5317,15 @@
 
     // Окраска, объём, затемнение дальних лап, контур
     G.colorize(furColorFn(look, g));
-    G.shadeVolume();
-    innerEdges(G, farMask);
+    // светлые окрасы (белый, кремовый) получают более глубокие тени и контуры
+    var bn = parseInt(String(look.pal.base || '#888888').slice(1), 16);
+    var lum = ((bn >> 16) * 0.3 + (bn >> 8 & 255) * 0.59 + (bn & 255) * 0.11) / 255;
+    var light = lum > 0.72 ? 1.7 : lum > 0.6 ? 1.3 : 1;
+    G.shadeVolume(light);
+    innerEdges(G, farMask, Math.min(light, 1.3));
     for (i = 0; i < farMask.length; i++) {
       var idx = farMask[i];
-      if (G.tok[idx] === 'fur') G.col[idx] = shade(G.col[idx], -0.28);
+      if (G.tok[idx] === 'fur') G.col[idx] = shade(G.col[idx], light > 1 ? -0.2 : -0.28);
     }
     var fx = look.pal.fx;
     var oc = null;
@@ -5341,7 +5354,8 @@
     flop: 6.5,
     snout: 7
   };
-  function innerEdges(G, farMask) {
+  function innerEdges(G, farMask, k) {
+    k = k || 1;
     var w = G.w;
     var far = {};
     for (var i = 0; i < farMask.length; i++) far[farMask[i]] = 1;
@@ -5358,7 +5372,7 @@
         if (depth(k - 1) > dk || depth(k + 1) > dk || depth(k - w) > dk) dark.push(k);
       }
     }
-    for (i = 0; i < dark.length; i++) G.col[dark[i]] = shade(G.col[dark[i]], -0.22);
+    for (i = 0; i < dark.length; i++) G.col[dark[i]] = shade(G.col[dark[i]], -0.22 * k);
   }
   function makeAnchors(g) {
     var h = g.head;
@@ -6425,7 +6439,7 @@
     var m = 4 * this.ps;
     for (var i = 0; i < list.length; i++) {
       var r = rectOf(list[i].el);
-      if (!r) continue;
+      if (!r || r.top < (window.innerHeight || 720) * 0.08 || r.top > (window.innerHeight || 720) * 0.82) continue;
       // верхняя кромка — встать на неё
       if (r.top >= Math.min(y0, y1 - 8 * this.ps) - 2 && r.top <= y1 + 2 && this.x >= r.left + m && this.x <= r.right - m) {
         return {
@@ -6588,13 +6602,19 @@
   }
 
   // Все места, где можно сидеть: постеры (кроме выбранного пользователем) и кнопки
+  // Зона, где верх баннера достаточно виден, чтобы на нём жить (не у самого края экрана)
+  function inZone(r) {
+    var vh = window.innerHeight || 720;
+    var vw = window.innerWidth || 1280;
+    return r && r.top > vh * 0.1 && r.top < vh * 0.74 && r.left > -r.width * 0.3 && r.right < vw + r.width * 0.3;
+  }
   function perches() {
     var sc = scan();
     var list = [];
     var i;
     for (i = 0; i < sc.cards.length; i++) {
       var cd = sc.cards[i];
-      if (cd.focus) continue;
+      if (cd.focus || !inZone(cd.rect)) continue;
       list.push({
         el: cd.view,
         rect: cd.rect,
@@ -6602,11 +6622,21 @@
       });
     }
     for (i = 0; i < sc.buttons.length; i++) {
-      if (sc.buttons[i].focus) continue;
+      if (sc.buttons[i].focus || !inZone(sc.buttons[i].rect)) continue;
       list.push({
         el: sc.buttons[i].el,
         rect: sc.buttons[i].rect,
         kind: 'button'
+      });
+    }
+    // открыта карточка фильма — постер тоже место
+    var poster = document.querySelector('.activity--active .full-start-new__poster, .activity--active .full-start__poster');
+    if (poster) {
+      var pr = rectOf(poster);
+      if (pr && inZone(pr) && pr.width > 40) list.push({
+        el: poster,
+        rect: pr,
+        kind: 'card'
       });
     }
     return list;
@@ -8824,6 +8854,191 @@
     }
   });
 
+  // Цель прыжка на конкретный элемент (постер открытого фильма и т.п.)
+  function perchOn(el, x) {
+    var r = rectOf(el);
+    if (!r) return null;
+    return perchTarget({
+      el: el,
+      rect: r,
+      kind: 'card'
+    }, r.left + r.width / 2 );
+  }
+
+  // ---------- Спокойные ситуации ----------
+
+  registerBehavior('groom', {
+    // умывается: сидит и «облизывает лапу»
+    weight: function weight(c) {
+      return 7;
+    },
+    build: function build(a) {
+      return [{
+        anim: 'sit',
+        dur: 500
+      }, {
+        anim: 'sit',
+        dur: randInt(2000, 3500),
+        tick: function tick(b, t) {
+          b.squash = 1 + Math.sin(t / 90) * 0.035;
+          b.rot = Math.sin(t / 180) * 4 * b.facing;
+          b.dirty = true;
+        }
+      }, {
+        call: function call(b) {
+          b.squash = 1;
+          b.rot = 0;
+        }
+      }, {
+        anim: 'sit',
+        dur: 800
+      }];
+    }
+  });
+  registerBehavior('stretch', {
+    // потягивается: вытягивается вперёд, потом зевает
+    weight: function weight(c) {
+      return 5 + (c.sleepy > 40 ? 4 : 0);
+    },
+    build: function build(a) {
+      return [{
+        anim: 'crouch',
+        dur: 900,
+        tick: function tick(b, t) {
+          b.squash = 0.9 + Math.min(1, t / 600) * 0.05;
+          b.dirty = true;
+        }
+      }, {
+        call: function call(b) {
+          b.squash = 1;
+        }
+      }, {
+        anim: 'yawn',
+        dur: 1200
+      }, {
+        anim: 'sit',
+        dur: 1200
+      }];
+    }
+  });
+  registerBehavior('watch_focus', {
+    // следит за тем, что выбирает пользователь
+    weight: function weight(c) {
+      return c.focus ? 8 : 0;
+    },
+    build: function build(a) {
+      var look = function look(b) {
+        var f = focused();
+        if (f) b.facing = f.rect.left + f.rect.width / 2 > b.x ? 1 : -1;
+        b.dirty = true;
+      };
+      var s = [{
+        call: look
+      }, {
+        anim: 'sit',
+        dur: 1500
+      }, {
+        call: look
+      }, {
+        anim: 'sit',
+        dur: 1500
+      }];
+      if (chance(0.4)) s.push({
+        call: function call(b) {
+          bubble(chance(0.5) ? 'heart' : 'question', b.headX(), b.headY() - 30, 1300);
+        }
+      }, {
+        anim: 'happy',
+        dur: 700
+      });
+      s.push({
+        call: look
+      }, {
+        anim: 'sit',
+        dur: 1800
+      });
+      return s;
+    }
+  });
+  registerBehavior('knead', {
+    // мнёт баннер лапками, как подушку, и укладывается
+    weight: function weight(c) {
+      return c.anchored && c.species === 'cat' ? 6 : 0;
+    },
+    build: function build(a) {
+      return [{
+        anim: 'crouch',
+        dur: 1800,
+        tick: function tick(b, t) {
+          b.squash = 1 + (Math.floor(t / 220) % 2 ? 0.04 : -0.03);
+          b.dirty = true;
+        }
+      }, {
+        call: function call(b) {
+          b.squash = 1;
+          pop('heart', b.headX(), b.headY() - 10, {
+            life: 900
+          });
+        }
+      }, {
+        anim: 'lie',
+        dur: randInt(3000, 6000)
+      }];
+    }
+  });
+  registerBehavior('bug_hunt', {
+    // заметил «мошку» на баннере: следит, подкрадывается, прыгает
+    weight: function weight(c) {
+      return 4 + c.e.playful * 0.04;
+    },
+    build: function build(a) {
+      var bx = 0;
+      var by = 0;
+      return [{
+        call: function call(b) {
+          bx = b.x + 40 * b.ps * b.facing;
+          by = b.y - 30 * b.ps;
+          pop('sparkle', bx, by, {
+            life: 2600
+          });
+        }
+      }, {
+        anim: 'sit',
+        dur: 600
+      }, {
+        anim: 'crouch',
+        dur: 1400,
+        tick: function tick(b, t) {
+          b.rot = Math.sin(t / 60) * 2;
+          b.dirty = true;
+        }
+      }, {
+        call: function call(b) {
+          b.rot = 0;
+        }
+      }, {
+        jump: function jump(b) {
+          return {
+            x: b.x + 6 * b.ps * b.facing,
+            y: b.y,
+            el: b.anchor ? b.anchor.el : null,
+            relX: b.anchor ? b.anchor.dx + 6 * b.ps * b.facing : 0,
+            dy: 0,
+            kind: b.anchor ? b.anchor.kind : null
+          };
+        },
+        h: 50
+      }, {
+        call: function call(b) {
+          bubble(chance(0.5) ? 'question' : 'exclaim', b.headX(), b.headY() - 30, 1000);
+        }
+      }, {
+        anim: 'sit',
+        dur: 1200
+      }];
+    }
+  });
+
   var _D;
   // Локализация: [українська, русский, english]. Язык — из настроек Lampa (Storage 'language').
 
@@ -9216,7 +9431,7 @@
   var fpsLimit = 30;
   function ps() {
     var vh = window.innerHeight || 720;
-    var base = clamp(Math.round(vh / 270), 2, 6);
+    var base = clamp(Math.round(vh / 190), 3, 8);
     var size = settings().size;
     if (size === 'small') base = Math.max(2, base - 1);else if (size === 'large') base = base + 1;
     return base;
@@ -9255,6 +9470,11 @@
     fpsLimit = computeFps();
     spawnActors(true);
     window.addEventListener('resize', debounce(onResize, 300));
+    var act = function act() {
+      userActivity();
+    };
+    var evs = ['wheel', 'touchstart', 'mousedown', 'keydown'];
+    for (var ei = 0; ei < evs.length; ei++) window.addEventListener(evs[ei], act, true);
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) setSuppressed('doc', true);else setSuppressed('doc', false);
     });
@@ -9400,6 +9620,7 @@
         if (r) a.clip.x = a.clip.side === 'right' ? r.left : r.right;else a.clip = null;
       }
       a.update(dt);
+      rescueAnchored(a);
       if (a.carry) {
         // предмет в зубах следует за пастью
         var m = a.mouth();
@@ -9407,6 +9628,7 @@
       }
       a.render();
     }
+    watchScroll(t);
     if (t - lastFocusCheck > 500) {
       lastFocusCheck = t;
       avoidFocus(t);
@@ -9448,6 +9670,380 @@
         }
       } else a._focusSince = 0;
     }
+  }
+
+  // ---------- Активность пользователя, прокрутка, дрёма ----------
+
+  var lastUserAct = now();
+  var scrollSig = '';
+  var scrollEls = null;
+  var scrollElsAt = 0;
+  var lastScrollCheck = 0;
+  var scrolling = false;
+  var scrollUntil = 0;
+  var IDLE_NAP = 75000;
+  function userActivity() {
+    lastUserAct = now();
+    for (var i = 0; i < actors.length; i++) if (actors[i]._napping) wakeUp(actors[i], false);
+  }
+  function idleMs() {
+    return now() - lastUserAct;
+  }
+  function wakeUp(a, startled) {
+    a._napping = false;
+    if (startled) {
+      a.run([{
+        call: function call(b) {
+          bubble('exclaim', b.headX(), b.headY() - 30, 900);
+        }
+      }, {
+        anim: 'scared',
+        dur: 450
+      }, {
+        anim: 'crouch',
+        dur: 300
+      }], 3);
+    } else {
+      a.run([{
+        anim: 'sleep',
+        dur: randInt(300, 900)
+      }, {
+        anim: 'yawn',
+        dur: 1300
+      }, {
+        anim: 'lie',
+        dur: 700
+      }, {
+        anim: 'sit',
+        dur: 600
+      }, {
+        anim: 'happy',
+        dur: 600
+      }], 2);
+    }
+  }
+  function napScript(a) {
+    var s = [];
+    if (homeOn() && !onHome(a)) s.push({
+      anim: 'crouch',
+      dur: 160
+    }, {
+      jump: function jump(b) {
+        return floorTarget(b.x, b);
+      }
+    });
+    s.push({
+      anim: 'idle',
+      dur: 700
+    }, {
+      anim: 'yawn',
+      dur: 1300
+    }, {
+      anim: 'lie',
+      dur: randInt(1500, 3000)
+    });
+    s.push({
+      anim: 'sleep',
+      dur: 600000,
+      tick: function tick(b, tt) {
+        if (!b._zz || tt - b._zz > 2200 || tt < b._zz) {
+          b._zz = tt;
+          pop('zzz', b.headX() + 8 * b.facing, b.headY() - 10, {
+            motion: 'zzz',
+            life: 2400
+          });
+        }
+      }
+    });
+    s.push({
+      call: function call(b) {
+        b._napping = false;
+      }
+    });
+    return s;
+  }
+
+  // Спокойный отдых между делами — питомец не носится без остановки
+  function restScript(a) {
+    var r = Math.random();
+    if (r < 0.3) return [{
+      anim: 'sit',
+      dur: randInt(2500, 6000)
+    }];
+    if (r < 0.55) return [{
+      anim: 'lie',
+      dur: randInt(4000, 9000)
+    }];
+    if (r < 0.7) return [{
+      anim: 'yawn',
+      dur: 1200
+    }, {
+      anim: 'lie',
+      dur: randInt(3000, 7000)
+    }];
+    if (r < 0.85) return [{
+      anim: 'sit',
+      dur: 900
+    }, {
+      face: -a.facing
+    }, {
+      anim: 'sit',
+      dur: 1200
+    }, {
+      face: a.facing
+    }, {
+      anim: 'sit',
+      dur: 1500
+    }];
+    return [{
+      anim: 'sit',
+      dur: 800
+    }, {
+      call: function call(b) {
+        var f = focused();
+        if (f) b.facing = f.rect.left + f.rect.width / 2 > b.x ? 1 : -1;
+        b.dirty = true;
+      }
+    }, {
+      anim: 'sit',
+      dur: randInt(2500, 5000)
+    }];
+  }
+  function scrollSignature() {
+    var t = now();
+    if (!scrollEls || t - scrollElsAt > 1500) {
+      scrollElsAt = t;
+      scrollEls = document.querySelectorAll('.activity--active .scroll__body, .activity--active .scroll__content');
+    }
+    var sig = '';
+    for (var i = 0; i < scrollEls.length && i < 40; i++) {
+      var el = scrollEls[i];
+      sig += (el.style.transform || el.style.webkitTransform || '') + (el.scrollTop || 0) + (el.scrollLeft || 0) + '|';
+    }
+    return sig;
+  }
+  function watchScroll(t) {
+    if (t - lastScrollCheck < 90) return;
+    lastScrollCheck = t;
+    var sig = scrollSignature();
+    if (sig !== scrollSig) {
+      var first = scrollSig === '';
+      scrollSig = sig;
+      if (first) return;
+      lastUserAct = now();
+      scrollUntil = t + 550;
+      if (!scrolling) {
+        scrolling = true;
+        onScrollStart();
+      }
+    } else if (scrolling && t > scrollUntil) {
+      scrolling = false;
+      onScrollEnd();
+    }
+  }
+  function onScrollStart() {
+    if (isSuppressed()) return;
+    for (var i = 0; i < actors.length; i++) {
+      var b = actors[i];
+      if (b._napping) {
+        wakeUp(b, true);
+        continue;
+      }
+      if (b.priority >= 4) continue;
+      if (onHome(b)) {
+        // держится за баннер: лента тащит его за собой
+        if (chance(0.5)) pop(chance(0.5) ? 'sweat' : 'exclaim', b.headX(), b.headY() - 12, {
+          life: 900
+        });
+      } else if (homeOn()) {
+        // на полу или в воздухе — прыгает и цепляется за ближайший баннер
+        b.run([{
+          call: function call(c) {
+            pop('exclaim', c.headX(), c.headY() - 12, {
+              life: 800
+            });
+          }
+        }, {
+          anim: 'crouch',
+          dur: 140
+        }, {
+          jump: function jump(c) {
+            return floorTarget(c.x, c);
+          }
+        }, {
+          anim: 'crouch',
+          dur: 500
+        }], 3);
+      }
+    }
+  }
+  function onScrollEnd() {
+    for (var i = 0; i < actors.length; i++) {
+      var a = actors[i];
+      if (a.priority >= 3 || a._napping) continue;
+      var s = [];
+      if (homeOn() && !onHome(a)) {
+        s.push({
+          anim: 'crouch',
+          dur: 160
+        }, {
+          jump: function jump(b) {
+            return floorTarget(b.x, b);
+          }
+        });
+      }
+      var r = Math.random();
+      if (r < 0.35) {
+        // огляделся: куда это меня занесло?
+        s.push({
+          anim: 'sit',
+          dur: 500
+        }, {
+          face: -a.facing
+        }, {
+          anim: 'sit',
+          dur: 500
+        }, {
+          face: a.facing
+        }, {
+          call: function call(b) {
+            bubble('question', b.headX(), b.headY() - 30, 1200);
+          }
+        }, {
+          anim: 'sit',
+          dur: 900
+        });
+      } else if (r < 0.6) {
+        // отряхнулся
+        s.push({
+          anim: 'idle',
+          dur: 700,
+          tick: function tick(b, tt) {
+            b.rot = Math.sin(tt / 40) * 6;
+            b.dirty = true;
+          }
+        }, {
+          call: function call(b) {
+            b.rot = 0;
+          }
+        }, {
+          anim: 'happy',
+          dur: 500
+        });
+      } else if (r < 0.8) {
+        s.push({
+          anim: 'crouch',
+          dur: 600
+        }, {
+          anim: 'sit',
+          dur: 1200
+        });
+      } else {
+        s.push({
+          call: function call(b) {
+            pop('sweat', b.headX(), b.headY() - 12, {
+              life: 1000
+            });
+          }
+        }, {
+          anim: 'lie',
+          dur: 1500
+        });
+      }
+      a.run(s, 1);
+    }
+  }
+
+  // Баннер уезжает за край экрана — питомец не едет с ним, а перепрыгивает на видимый
+  function rescueAnchored(a) {
+    if (!homeOn() || !a.anchor || a.priority >= 4 || a._napping) return;
+    var st = a.script && a.script[a.step];
+    if (st && (st.jump || st.scramble)) return;
+    var r = rectOf(a.anchor.el);
+    if (!r) return;
+    var vh = viewport().h;
+    if (r.top > vh * 0.06 && r.top < vh * 0.84) return;
+    var tg = floorTarget(a.x, a);
+    if (!tg.el || tg.el === a.anchor.el) return;
+    a.run([{
+      anim: 'scared',
+      dur: 160
+    }, {
+      jump: function jump(b) {
+        return floorTarget(b.x, b);
+      }
+    }, {
+      anim: 'crouch',
+      dur: 400
+    }], 4);
+  }
+
+  // Открыт фильм: прибегает, запрыгивает на постер, обнюхивает, реагирует на жанр
+  function cardOpenScript(a, data) {
+    var c = context(a);
+    var s = [{
+      wait: 500
+    }, {
+      call: function call(b) {
+        bubble(chance(0.5) ? 'exclaim' : 'question', b.headX(), b.headY() - 30, 1100);
+      }
+    }, {
+      anim: 'crouch',
+      dur: 220
+    }];
+    var poster = document.querySelector('.activity--active .full-start-new__poster, .activity--active .full-start__poster');
+    if (poster && rectOf(poster)) {
+      s.push({
+        jump: function jump(b) {
+          return perchOn(poster) || floorTarget(b.x, b);
+        }
+      });
+    } else {
+      s.push({
+        jump: function jump(b) {
+          return floorTarget(b.x, b);
+        }
+      });
+    }
+    s.push({
+      anim: 'idle',
+      dur: 900,
+      tick: function tick(b, tt) {
+        b.squash = 1 + Math.sin(tt / 70) * 0.04;
+        b.dirty = true;
+      }
+    });
+    var g = data && data.genres && data.genres.length ? data.genres[0] : null;
+    var gb = g && settings().allowGenre ? genre(g) : null;
+    var r = Math.random();
+    if (gb && r < 0.55) {
+      var bid = pick(gb.behaviors);
+      var st = BEHAVIORS[bid] && BEHAVIORS[bid].build(a, extendCtx(c, {
+        genre: g,
+        genreStrength: 0.7
+      }));
+      if (st) return s.concat([{
+        wait: 400
+      }], st);
+    }
+    if (r < 0.7) s.push({
+      call: function call(b) {
+        burst('heart', b.headX(), b.headY(), 2);
+      }
+    }, {
+      anim: 'happy',
+      dur: 1200
+    }, {
+      anim: 'sit',
+      dur: 2000
+    });else if (r < 0.85 && BEHAVIORS.button_tour) {
+      var bt = BEHAVIORS.button_tour.build(a, c);
+      if (bt) s = s.concat(bt);
+    } else s.push({
+      anim: 'lie',
+      dur: 3000
+    });
+    return s;
   }
 
   // ---------- Мозг ----------
@@ -9554,6 +10150,23 @@
     for (var i = 0; i < actors.length; i++) {
       var a = actors[i];
       if (!a.idle()) continue;
+      if (scrolling) continue;
+      var im = idleMs();
+      if (im > IDLE_NAP && !isSleeping()) {
+        a._napping = true;
+        a.run(napScript(a), 1);
+        continue;
+      }
+      if (homeOn() && !onHome(a) && BEHAVIORS.go_home && floorTarget(a.x, a).el) {
+        a._lastBehavior = 'go_home';
+        a.run(BEHAVIORS.go_home.build(a, context(a)), 0);
+        continue;
+      }
+      if (a._lastBehavior !== 'rest' && chance(im > 25000 ? 0.7 : 0.4)) {
+        a._lastBehavior = 'rest';
+        a.run(restScript(a), 0);
+        continue;
+      }
       var ch = chooseBehavior(a);
       if (ch) {
         a._lastBehavior = ch.id;
@@ -9563,7 +10176,9 @@
         dur: 3000
       }], 0);
     }
-    if (t > nextEventAt) randomEvent();
+    if (t > nextEventAt) {
+      if (idleMs() > 50000 || scrolling) scheduleEvent(false);else randomEvent();
+    }
     if (actors.length > 1 && t > nextSocialAt) socialEvent();
   }
 
@@ -10031,36 +10646,12 @@
   function react(type, data) {
     var a = actors[0];
     if (!a) return;
-    var c;
     switch (type) {
       case 'card-open':
-        // открыта карточка фильма: любопытство + реакция на жанр
-        if (a.priority >= 2) return;
-        c = context(a);
-        if (data && data.genres && data.genres.length && chance(0.5) && settings().allowGenre) {
-          var g = data.genres[0];
-          var gb = genre(g);
-          if (gb) {
-            var bid = pick(gb.behaviors);
-            var cc = extendCtx(c, {
-              genre: g,
-              genreStrength: 0.6
-            });
-            var st = BEHAVIORS[bid] && BEHAVIORS[bid].build(a, cc);
-            if (st) {
-              a.run([{
-                wait: 1200
-              }].concat(st), 1);
-              return;
-            }
-          }
-        }
-        if (c.scan.buttons.length && chance(0.4)) {
-          var jb = BEHAVIORS.jump_button.build(a, c);
-          if (jb) a.run([{
-            wait: 1500
-          }].concat(jb), 1);
-        }
+        // открыт фильм: питомец всегда реагирует
+        if (a.priority >= 3) return;
+        a._napping = false;
+        a.run(cardOpenScript(a, data), 2);
         break;
       case 'player-start':
         // питомец «садится смотреть», затем мир скрывается
@@ -10295,6 +10886,7 @@
     setSuppressed: setSuppressed,
     setTrailerMode: setTrailerMode,
     treatDef: treat,
+    userActivity: userActivity,
     visible: visible
   });
 
@@ -10895,7 +11487,7 @@
         later(redraw, 600);
       }, '', 'toy_ball'));
       row.append(button(isSleeping() ? t('pet_do_wake') : t('pet_do_sleep'), function () {
-        if (isSleeping()) wakeUp();else putToSleep(60);
+        if (isSleeping()) wakeUp$1();else putToSleep(60);
         redraw();
       }, '', 'zzz'));
       row.append(button(t('pet_do_rename'), function () {
@@ -11579,7 +12171,7 @@
       toggle('allowTitles', t('set_titles'));
       toggle('allowGenre', t('set_genre'));
       row(isSleeping() ? t('pet_do_wake') : t('pet_do_sleep'), '', function () {
-        if (isSleeping()) return wakeUp(), redraw();
+        if (isSleeping()) return wakeUp$1(), redraw();
         select(t('pet_do_sleep'), [{
           title: '30 ' + t('pet_unit_m'),
           m: 30
@@ -11887,7 +12479,7 @@
           var r = feedKibble(p);
           if (r) feedScene(null, r, '+' + r.food);
         } else if (it.a === 'play') playWithToy(get().selectedToy || 'toy_ball');else if (it.a === 'sleep') {
-          if (isSleeping()) wakeUp();else putToSleep(60);
+          if (isSleeping()) wakeUp$1();else putToSleep(60);
         } else if (it.a === 'hide') {
           if (isHidden()) {
             if (!settings().enabled) setSetting('enabled', true);
