@@ -1,7 +1,7 @@
-/* Lampa Pet plugin v1.8.0 | https://github.com/<your-account>/lampa-pet */
+/* Lampa Pet plugin v1.9.0 | https://github.com/<your-account>/lampa-pet */
 (function () {
 
-  var LAMPA_PET_VERSION = "1.8.0";
+  var LAMPA_PET_VERSION = "1.9.0";
 
   var css = "/* ===== Слой питомца ===== */\n.lpet-layer {\n  position: fixed;\n  left: 0;\n  top: 0;\n  width: 100%;\n  height: 100%;\n  pointer-events: none;\n  z-index: 18; /* над контентом (10) и шапкой (15), под настройками (20), модалками (50), плеером (50) */\n  overflow: hidden;\n}\n.lpet-layer--trailer { z-index: 52; } /* «смотрим трейлер вместе» — над плеером */\n.lpet-fx-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }\n.lpet-actor {\n  position: absolute;\n  left: 0;\n  top: 0;\n  will-change: transform;\n  pointer-events: none;\n}\n.lpet-actor--pointer .lpet-actor__canvas { pointer-events: auto; cursor: pointer; }\n.lpet-actor__inner { transform-origin: 47.9% 100%; -webkit-transform-origin: 47.9% 100%; }\n.lpet-actor__canvas {\n  display: block;\n  image-rendering: pixelated;\n  image-rendering: -moz-crisp-edges;\n  image-rendering: crisp-edges;\n  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.25));\n}\n.lpet-actor--glow .lpet-actor__canvas { animation: lpetGlow 0.35s ease-in-out infinite alternate; -webkit-animation: lpetGlow 0.35s ease-in-out infinite alternate; }\n@keyframes lpetGlow { from { filter: brightness(1) drop-shadow(0 0 2px #fff6b0); } to { filter: brightness(1.6) drop-shadow(0 0 14px #ffe066); } }\n@-webkit-keyframes lpetGlow { from { -webkit-filter: brightness(1); } to { -webkit-filter: brightness(1.6); } }\n\n/* ===== Эффекты ===== */\n.lpet-fx { position: absolute; image-rendering: pixelated; pointer-events: none; }\n.lpet-fx--float { animation: lpetFloat 1.6s ease-out forwards; -webkit-animation: lpetFloat 1.6s ease-out forwards; }\n.lpet-fx--zzz { animation: lpetZzz 2.2s ease-out forwards; -webkit-animation: lpetZzz 2.2s ease-out forwards; }\n.lpet-fx--drop { animation: lpetDrop 0.9s ease-in forwards; -webkit-animation: lpetDrop 0.9s ease-in forwards; }\n.lpet-fx--flash { animation: lpetFlash 0.35s ease-out forwards; -webkit-animation: lpetFlash 0.35s ease-out forwards; }\n.lpet-fx--orbit { animation: lpetOrbit 1.6s linear forwards; -webkit-animation: lpetOrbit 1.6s linear forwards; }\n.lpet-fx--hover { animation: lpetHover 4.2s ease-in-out forwards; -webkit-animation: lpetHover 4.2s ease-in-out forwards; }\n.lpet-fx--prop { animation: lpetPropIn 0.25s ease-out; -webkit-animation: lpetPropIn 0.25s ease-out; }\n.lpet-loot { animation: lpetLoot 2.6s ease-out forwards; -webkit-animation: lpetLoot 2.6s ease-out forwards; }\n.lpet-drop { animation: lpetPropIn 0.3s ease-out, lpetFadeLate 3.5s linear forwards; }\n.lpet-portal { animation: lpetPortal 0.6s linear infinite; -webkit-animation: lpetPortal 0.6s linear infinite; }\n.lpet-laser { animation: lpetBlink 0.3s steps(2) infinite; }\n@keyframes lpetFloat { 0% { transform: translate(0, 0) scale(0.6); opacity: 0; } 15% { opacity: 1; transform: translate(0, -8px) scale(1); } 100% { transform: translate(6px, -70px) scale(1); opacity: 0; } }\n@-webkit-keyframes lpetFloat { 0% { -webkit-transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 100% { -webkit-transform: translate(6px, -70px); opacity: 0; } }\n@keyframes lpetZzz { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(28px, -60px) scale(1.2); opacity: 0; } }\n@-webkit-keyframes lpetZzz { 0% { -webkit-transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; } 100% { -webkit-transform: translate(28px, -60px); opacity: 0; } }\n@keyframes lpetDrop { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(0, 30px); opacity: 0; } }\n@-webkit-keyframes lpetDrop { 0% { -webkit-transform: translate(0, 0); opacity: 1; } 100% { -webkit-transform: translate(0, 30px); opacity: 0; } }\n@keyframes lpetFlash { 0% { transform: scale(0.4); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }\n@-webkit-keyframes lpetFlash { 0% { -webkit-transform: scale(0.4); opacity: 1; } 100% { -webkit-transform: scale(1.6); opacity: 0; } }\n@keyframes lpetOrbit { 0% { transform: rotate(0deg) translate(18px) rotate(0deg); opacity: 1; } 100% { transform: rotate(720deg) translate(18px) rotate(-720deg); opacity: 0; } }\n@-webkit-keyframes lpetOrbit { 0% { -webkit-transform: rotate(0deg) translate(18px); opacity: 1; } 100% { -webkit-transform: rotate(720deg) translate(18px); opacity: 0; } }\n@keyframes lpetHover { 0%, 100% { transform: translate(0, 0); opacity: 0.9; } 50% { transform: translate(6px, -4px); } 95% { opacity: 0.9; } 100% { opacity: 0; } }\n@-webkit-keyframes lpetHover { 0%, 100% { -webkit-transform: translate(0, 0); } 50% { -webkit-transform: translate(6px, -4px); } }\n@keyframes lpetPropIn { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }\n@-webkit-keyframes lpetPropIn { 0% { -webkit-transform: scale(0); } 100% { -webkit-transform: scale(1); } }\n@keyframes lpetLoot { 0% { transform: translate(0, 20px) scale(0); opacity: 0; } 15% { transform: translate(0, 0) scale(1.2); opacity: 1; } 25% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: translate(0, -20px); opacity: 0; } }\n@-webkit-keyframes lpetLoot { 0% { -webkit-transform: scale(0); opacity: 0; } 15% { -webkit-transform: scale(1.2); opacity: 1; } 100% { -webkit-transform: translate(0, -20px); opacity: 0; } }\n@keyframes lpetFadeLate { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }\n@keyframes lpetPortal { 0% { transform: rotate(0deg) scale(1, 1.25); } 100% { transform: rotate(360deg) scale(1, 1.25); } }\n@-webkit-keyframes lpetPortal { 0% { -webkit-transform: rotate(0deg); } 100% { -webkit-transform: rotate(360deg); } }\n@keyframes lpetBlink { 0% { opacity: 1; } 100% { opacity: 0.4; } }\n\n.lpet-bubble {\n  position: absolute;\n  transform: translate(-50%, -100%);\n  -webkit-transform: translate(-50%, -100%);\n  background: #fffdf6;\n  border: 3px solid #1d1a26;\n  padding: 4px 6px;\n  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);\n  animation: lpetPropIn 0.2s ease-out;\n  image-rendering: pixelated;\n  line-height: 0;\n}\n.lpet-bubble:after {\n  content: '';\n  position: absolute;\n  left: 50%;\n  bottom: -9px;\n  margin-left: -4px;\n  border: 4px solid transparent;\n  border-top-color: #1d1a26;\n  border-width: 6px 4px 0 4px;\n}\n.lpet-bubble img { image-rendering: pixelated; }\n.lpet-label {\n  position: absolute;\n  transform: translate(-50%, -100%);\n  -webkit-transform: translate(-50%, -100%);\n  white-space: nowrap;\n  font: bold 1.05em/1.2 sans-serif;\n  color: #fff;\n  background: rgba(29, 26, 38, 0.88);\n  border: 2px solid #ffd23d;\n  border-radius: 0.4em;\n  padding: 0.2em 0.6em;\n  text-shadow: 0 2px 0 #000;\n  animation: lpetLabel 2.6s ease-out forwards;\n  -webkit-animation: lpetLabel 2.6s ease-out forwards;\n}\n.lpet-label--big { font-size: 1.4em; border-color: #ff6fae; }\n.lpet-label--food { border-color: #ff9f43; }\n.lpet-label--loot { font-size: 0.9em; border-color: #4fa3ff; }\n@keyframes lpetLabel { 0% { opacity: 0; margin-top: 10px; } 10% { opacity: 1; margin-top: 0; } 85% { opacity: 1; } 100% { opacity: 0; margin-top: -16px; } }\n@-webkit-keyframes lpetLabel { 0% { opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }\n\n/* Взаимодействие с интерфейсом Lampa — только кратковременные визуальные эффекты */\n.lpet-scratch {\n  position: absolute;\n  z-index: 3;\n  width: 26%;\n  height: auto;\n  pointer-events: none;\n  image-rendering: pixelated;\n  opacity: 0.85;\n  transition: opacity 3s;\n}\n.lpet-scratch--fade { opacity: 0; }\n.lpet-wobble { animation: lpetWobble 0.7s ease-in-out; -webkit-animation: lpetWobble 0.7s ease-in-out; display: inline-block; }\n@keyframes lpetWobble { 0%, 100% { transform: rotate(0deg); } 20% { transform: rotate(-3deg) translateY(-3px); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-2deg) translateY(-2px); } 80% { transform: rotate(1deg); } }\n@-webkit-keyframes lpetWobble { 0%, 100% { -webkit-transform: rotate(0deg); } 30% { -webkit-transform: rotate(-3deg); } 60% { -webkit-transform: rotate(3deg); } }\n.lpet-nudge-r { animation: lpetNudgeR 0.7s ease-out; -webkit-animation: lpetNudgeR 0.7s ease-out; }\n.lpet-nudge-l { animation: lpetNudgeL 0.7s ease-out; -webkit-animation: lpetNudgeL 0.7s ease-out; }\n@keyframes lpetNudgeR { 0%, 100% { margin-left: 0; } 30% { margin-left: 14px; } 60% { margin-left: 6px; } }\n@keyframes lpetNudgeL { 0%, 100% { margin-left: 0; } 30% { margin-left: -14px; } 60% { margin-left: -6px; } }\n@-webkit-keyframes lpetNudgeR { 0%, 100% { margin-left: 0; } 30% { margin-left: 14px; } }\n@-webkit-keyframes lpetNudgeL { 0%, 100% { margin-left: 0; } 30% { margin-left: -14px; } }\n.lpet-hit { animation: lpetHit 0.3s ease-out; -webkit-animation: lpetHit 0.3s ease-out; }\n@keyframes lpetHit { 0%, 100% { filter: none; } 30% { filter: brightness(1.8) saturate(0.4); } }\n@-webkit-keyframes lpetHit { 0%, 100% { -webkit-filter: none; } 30% { -webkit-filter: brightness(1.8); } }\n.lpet-zap { animation: lpetZap 0.5s ease-out; -webkit-animation: lpetZap 0.5s ease-out; }\n@keyframes lpetZap { 0%, 100% { filter: none; } 30% { filter: hue-rotate(120deg) brightness(1.5); } }\n@-webkit-keyframes lpetZap { 0%, 100% { -webkit-filter: none; } 30% { -webkit-filter: hue-rotate(120deg); } }\n\n/* ===== Меню Lampa Pet ===== */\n.lpet-menu { display: flex; display: -webkit-box; display: -webkit-flex; height: 100%; color: #fff; font-family: inherit; }\n.lpet-menu__tabs {\n  width: 17em;\n  flex-shrink: 0;\n  -webkit-flex-shrink: 0;\n  padding: 1em 1em 1em 1.5em;\n  box-sizing: border-box;\n}\n.lpet-menu__content { flex: 1; -webkit-box-flex: 1; -webkit-flex: 1; min-width: 0; position: relative; }\n.lpet-menu__body { padding: 1em 2em 4em 1em; }\n.lpet-menu__logo { display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; font-size: 1.5em; font-weight: bold; margin-bottom: 0.8em; }\n.lpet-menu__logo img { margin-right: 0.4em; }\n.lpet-tab {\n  display: flex;\n  display: -webkit-flex;\n  align-items: center;\n  -webkit-align-items: center;\n  padding: 0.7em 0.9em;\n  margin-bottom: 0.35em;\n  border-radius: 0.6em;\n  border: 2px solid transparent;\n  background: rgba(255, 255, 255, 0.04);\n  font-size: 1.1em;\n}\n.lpet-tab img { margin-right: 0.7em; image-rendering: pixelated; }\n.lpet-tab--active { background: rgba(255, 210, 61, 0.14); border-color: rgba(255, 210, 61, 0.45); }\n.lpet-tab.focus, .lpet-btn.focus, .lpet-tile.focus, .lpet-set.focus, .lpet-ach.focus, .lpet-list__item.focus {\n  background: #ffd23d !important;\n  color: #1d1a26 !important;\n  border-color: #fff !important;\n  box-shadow: 0 0 0 3px rgba(255, 210, 61, 0.35), 4px 4px 0 rgba(0, 0, 0, 0.4);\n}\n.lpet-section { margin: 1.4em 0 0.6em; }\n.lpet-section__title {\n  font-size: 1.3em;\n  font-weight: bold;\n  display: inline-block;\n  background: #ffd23d;\n  color: #1d1a26;\n  padding: 0.15em 0.7em;\n  border-radius: 0.4em;\n  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);\n  margin-bottom: 0.7em;\n}\n.lpet-hero { display: flex; display: -webkit-flex; align-items: flex-start; -webkit-align-items: flex-start; background: rgba(255, 255, 255, 0.05); border: 2px solid rgba(155, 107, 255, 0.5); border-radius: 1em; padding: 1em; box-shadow: 0 0 24px rgba(155, 107, 255, 0.2) inset; }\n.lpet-hero__pic { flex-shrink: 0; -webkit-flex-shrink: 0; background: radial-gradient(circle at 50% 70%, rgba(255, 210, 61, 0.18), transparent 70%); border-radius: 1em; margin-right: 1.4em; }\n.lpet-portrait canvas, .lpet-thumb canvas, .lpet-tile__pic canvas, .lpet-modal__pic canvas { image-rendering: pixelated; display: block; }\n.lpet-hero__info { flex: 1; -webkit-flex: 1; min-width: 0; }\n.lpet-hero__name { font-size: 2em; font-weight: bold; margin-bottom: 0.15em; }\n.lpet-hero__sub { opacity: 0.75; margin-bottom: 0.8em; font-size: 1.05em; }\n.lpet-sex { color: #6aa8ff; }\n.lpet-sex--m { color: #4aa8ff; }\n.lpet-sex--f { color: #ff6fae; }\n.lpet-menu__ver { margin: -0.6em 0 0.6em; opacity: 0.55; font-size: 0.85em; }\n.lpet-rarity { font-size: 0.45em; vertical-align: middle; border: 2px solid; border-radius: 0.4em; padding: 0.1em 0.5em; text-transform: uppercase; letter-spacing: 0.05em; }\n.lpet-kv { display: grid; grid-template-columns: auto 1fr; grid-gap: 0.25em 1em; margin-bottom: 0.8em; font-size: 1.02em; }\n.lpet-kv__k { opacity: 0.6; }\n.lpet-kv__v { font-weight: 500; }\n.lpet-dim { opacity: 0.55; font-weight: normal; }\n.lpet-bars { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 0.6em 1.6em; }\n.lpet-bars--3 { grid-template-columns: 1fr 1fr 1fr; }\n.lpet-bar { margin-bottom: 0.3em; }\n.lpet-bar__head { display: flex; display: -webkit-flex; justify-content: space-between; -webkit-justify-content: space-between; font-size: 0.95em; margin-bottom: 0.25em; }\n.lpet-bar__track { height: 0.75em; background: rgba(0, 0, 0, 0.45); border: 2px solid rgba(255, 255, 255, 0.25); border-radius: 0.2em; overflow: hidden; }\n.lpet-bar__fill { height: 100%; background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.25) 50%, transparent 50%); background-size: 8px 8px; }\n.lpet-row { display: flex; display: -webkit-flex; flex-wrap: wrap; -webkit-flex-wrap: wrap; margin: 0 -0.3em; }\n.lpet-btn {\n  display: flex;\n  display: -webkit-flex;\n  align-items: center;\n  -webkit-align-items: center;\n  margin: 0.3em;\n  padding: 0.65em 1.1em;\n  border-radius: 0.6em;\n  background: rgba(255, 255, 255, 0.08);\n  border: 2px solid rgba(255, 255, 255, 0.15);\n  font-size: 1.05em;\n}\n.lpet-btn img { margin-right: 0.5em; image-rendering: pixelated; }\n.lpet-btn--accent { background: rgba(255, 159, 67, 0.22); border-color: rgba(255, 159, 67, 0.6); }\n.lpet-btn--active { background: rgba(155, 107, 255, 0.35); border-color: #9b6bff; }\n.lpet-note { opacity: 0.8; margin: 0.4em 0; line-height: 1.45; font-size: 1em; }\n.lpet-note--grid { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-gap: 0.2em 1em; }\n.lpet-list__item { padding: 0.45em 0.7em; border-radius: 0.4em; border: 2px solid transparent; margin-bottom: 0.15em; background: rgba(255, 255, 255, 0.03); }\n.lpet-grid { display: flex; display: -webkit-flex; flex-wrap: wrap; -webkit-flex-wrap: wrap; margin: 0.6em -0.35em; }\n.lpet-tile {\n  position: relative;\n  width: 10.5em;\n  margin: 0.35em;\n  padding: 0.5em;\n  box-sizing: border-box;\n  border-radius: 0.7em;\n  border: 3px solid;\n  background: rgba(255, 255, 255, 0.05);\n  text-align: center;\n}\n.lpet-tile--small { width: 9em; }\n.lpet-tile--pet { width: 12.5em; }\n.lpet-tile--on { background: rgba(95, 211, 138, 0.16); }\n.lpet-tile--locked { opacity: 0.55; }\n.lpet-tile__pic { min-height: 5.5em; display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; justify-content: center; -webkit-justify-content: center; }\n.lpet-tile__pic img { image-rendering: pixelated; }\n.lpet-tile__name { font-weight: bold; font-size: 0.95em; margin-top: 0.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.lpet-tile__rar { font-size: 0.78em; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.lpet-tile__badge { position: absolute; right: 0.4em; top: 0.3em; background: #5fd38a; color: #1d1a26; font-weight: bold; border-radius: 50%; width: 1.4em; height: 1.4em; line-height: 1.4em; }\n.lpet-wardrobe { display: flex; display: -webkit-flex; align-items: flex-start; -webkit-align-items: flex-start; }\n.lpet-wardrobe__preview { flex-shrink: 0; -webkit-flex-shrink: 0; margin-right: 1.5em; text-align: center; background: rgba(255, 255, 255, 0.05); border: 2px solid rgba(155, 107, 255, 0.45); border-radius: 1em; padding: 0.5em; width: 18em; box-sizing: border-box; }\n.lpet-wardrobe__preview canvas { margin: 0 auto; }\n.lpet-wardrobe__name { font-size: 0.95em; min-height: 2.6em; opacity: 0.9; }\n.lpet-wardrobe__right { flex: 1; -webkit-flex: 1; }\n.lpet-chip { display: inline-flex; display: -webkit-inline-flex; align-items: center; -webkit-align-items: center; background: rgba(255, 255, 255, 0.07); border-radius: 0.5em; padding: 0.3em 0.7em; margin: 0.25em; }\n.lpet-chip img { margin-right: 0.4em; image-rendering: pixelated; }\n.lpet-row--wrap { flex-wrap: wrap; }\n.lpet-ach { display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; padding: 0.7em 1em; margin-bottom: 0.5em; border-radius: 0.7em; background: rgba(255, 255, 255, 0.05); border: 2px solid rgba(255, 255, 255, 0.1); }\n.lpet-ach--done { border-color: rgba(95, 211, 138, 0.55); background: rgba(95, 211, 138, 0.08); }\n.lpet-ach__icon { margin-right: 1em; }\n.lpet-ach__icon img { image-rendering: pixelated; }\n.lpet-ach__mid { flex: 1; -webkit-flex: 1; min-width: 0; }\n.lpet-ach__name { font-weight: bold; font-size: 1.1em; }\n.lpet-ach__desc { opacity: 0.7; font-size: 0.92em; margin-bottom: 0.2em; }\n.lpet-ach__reward { width: 11em; text-align: right; font-size: 0.9em; opacity: 0.85; margin-left: 1em; }\n.lpet-settings { max-width: 52em; }\n.lpet-set { display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; justify-content: space-between; -webkit-justify-content: space-between; padding: 0.75em 1em; margin-bottom: 0.35em; border-radius: 0.6em; background: rgba(255, 255, 255, 0.05); border: 2px solid transparent; }\n.lpet-set__name { font-size: 1.1em; }\n.lpet-set__descr { font-size: 0.85em; opacity: 0.6; margin-top: 0.15em; }\n.lpet-set__v { font-weight: bold; margin-left: 1em; white-space: nowrap; max-width: 18em; overflow: hidden; text-overflow: ellipsis; }\n.lpet-empty { padding: 2em; opacity: 0.7; }\n.lpet-modal { text-align: center; }\n.lpet-modal__pic { display: inline-block; margin-bottom: 1em; }\n.lpet-modal .lpet-kv { text-align: left; }\n.lpet-code { font-family: monospace; font-size: 1.1em; word-break: break-all; background: rgba(0, 0, 0, 0.35); border: 2px dashed #ffd23d; padding: 0.8em; border-radius: 0.5em; margin-bottom: 0.8em; user-select: text; -webkit-user-select: text; }\n.lpet-code--short { font-size: 3em; letter-spacing: 0.25em; font-weight: bold; }\n.lpet-export { width: 100%; height: 12em; background: rgba(0, 0, 0, 0.4); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); font-family: monospace; font-size: 0.8em; }\n.lpet-menu-icon img, .lpet-head-icon img { image-rendering: pixelated; }\n.lpet-head-icon { display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; justify-content: center; -webkit-justify-content: center; }\n\n@media screen and (max-width: 767px) {\n  .lpet-menu { display: block; }\n  .lpet-menu__tabs { width: auto; display: flex; display: -webkit-flex; flex-wrap: wrap; -webkit-flex-wrap: wrap; padding: 0.5em; }\n  .lpet-menu__logo { width: 100%; }\n  .lpet-tab { margin-right: 0.3em; }\n  .lpet-hero, .lpet-wardrobe { display: block; }\n  .lpet-hero__pic { margin: 0 0 1em; }\n  .lpet-bars, .lpet-bars--3, .lpet-note--grid { grid-template-columns: 1fr; }\n  .lpet-wardrobe__preview { width: auto; margin: 0 0 1em; }\n  .lpet-hero__pic canvas, .lpet-wardrobe__preview canvas { max-width: 100%; height: auto; }\n}\n\n/* «В зубах»: визуальная копия элемента; сам элемент Lampa остаётся на месте полупрозрачным */\n.lpet-ghost, .lpet-stolen { visibility: hidden !important; }\n.lpet-carry {\n  position: absolute;\n  left: 0;\n  top: 0;\n  pointer-events: none;\n  transform-origin: 50% 50%;\n  -webkit-transform-origin: 50% 50%;\n  overflow: visible;\n  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45));\n}\n.lpet-carry > * { width: 100% !important; height: 100% !important; box-sizing: border-box; pointer-events: none; }\n.lpet-carry svg { width: 100%; height: 100%; }\n.lpet-carry--return { transition: transform 0.42s ease-in-out, -webkit-transform 0.42s ease-in-out; }\n.lpet-carry--drop { transition: transform 0.65s ease-in, opacity 0.65s ease-in, -webkit-transform 0.65s ease-in; opacity: 0; }\n\n/* ===== Домик питомца, лазер, буквы, клочки ===== */\n.lpet-layer--over { z-index: 21; } /* над экраном «Расширения» (20), под модалками (50) */\n.lpet-house { position: absolute; right: 1.2em; bottom: 0.3em; width: 54px; height: 54px; image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.45)); }\n.lpet-house svg { display: block; }\n.lpet-house__badge { position: absolute; right: -0.5em; top: -0.4em; min-width: 1.3em; padding: 0 0.3em; height: 1.3em; line-height: 1.3em; border-radius: 0.7em; background: #ff5a4f; color: #fff; font: bold 0.85em/1.3em sans-serif; text-align: center; box-shadow: 0 2px 0 #000; }\n.lpet-letter { position: absolute; font: bold 1.6em/1 sans-serif; color: #ffd23d; text-shadow: 0 2px 0 #000; transform: translate(0, 0); -webkit-transform: translate(0, 0); pointer-events: none; }\n.lpet-letter--eat { color: #ff6f6f; }\n.lpet-laser { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #fff 0 25%, #ff2a2a 45%, rgba(255, 0, 0, 0.35) 70%, transparent 72%); box-shadow: 0 0 18px 8px rgba(255, 30, 30, 0.7); transition: transform 0.18s ease-out, -webkit-transform 0.18s ease-out; }\n.lpet-shred { position: absolute; width: 7px; height: 9px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4); animation: lpetShred 1.5s ease-in forwards; -webkit-animation: lpetShred 1.5s ease-in forwards; }\n@keyframes lpetShred { 0% { transform: translate(0, 0) rotate(0deg); opacity: 1; } 100% { transform: translate(18px, 90px) rotate(260deg); opacity: 0; } }\n@-webkit-keyframes lpetShred { 0% { -webkit-transform: translate(0, 0) rotate(0deg); opacity: 1; } 100% { -webkit-transform: translate(18px, 90px) rotate(260deg); opacity: 0; } }\n\n/* ===== Питомец в меню плагина ===== */\n.lpet-buddy { position: relative; margin: 0.4em 0 1em; display: flex; display: -webkit-flex; justify-content: center; -webkit-justify-content: center; }\n.lpet-buddy canvas { image-rendering: pixelated; display: block; }\n.lpet-say { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 0); -webkit-transform: translate(-50%, 0); max-width: 14em; white-space: normal; text-align: center; font: bold 0.95em/1.25 sans-serif; color: #fff; background: rgba(29, 26, 38, 0.95); border: 2px solid #ffd23d; border-radius: 0.5em; padding: 0.3em 0.6em; z-index: 5; pointer-events: none; animation: lpetLabel 3.2s ease-out forwards; -webkit-animation: lpetLabel 3.2s ease-out forwards; }\n.lpet-say--angry { border-color: #ff5a4f; }\n.lpet-hero__pic { position: relative; }\n.lpet-shake { animation: lpetShake 0.3s linear; -webkit-animation: lpetShake 0.3s linear; }\n@keyframes lpetShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2px) rotate(-1deg); } 75% { transform: translateX(2px) rotate(1deg); } }\n@-webkit-keyframes lpetShake { 0%, 100% { -webkit-transform: translateX(0); } 25% { -webkit-transform: translateX(-2px); } 75% { -webkit-transform: translateX(2px); } }\n.lpet-head-icon { position: relative; }\n.lpet-head-badge { position: absolute; right: -0.2em; top: -0.2em; min-width: 1.2em; height: 1.2em; padding: 0 0.25em; border-radius: 0.6em; background: #ff5a4f; color: #fff; font: bold 0.7em/1.2em sans-serif; text-align: center; box-shadow: 0 1px 0 #000; pointer-events: none; }\n\n/* Домик в меню */\n.lpet-hut { position: relative; margin: 0.4em 0 0.8em; }\n.lpet-hut__roof { width: 70%; height: 3.2em; margin: 0 auto; background: #c0473f; clip-path: polygon(50% 0, 100% 100%, 0 100%); -webkit-clip-path: polygon(50% 0, 100% 100%, 0 100%); }\n.lpet-hut__wall { display: flex; gap: 1em; align-items: flex-end; padding: 1em; border-radius: 0 0 0.8em 0.8em; background: repeating-linear-gradient(0deg, rgba(255,214,150,0.10) 0 1.4em, rgba(255,214,150,0.05) 1.4em 2.8em); border: 2px solid rgba(255, 214, 150, 0.25); border-top: 0; min-height: 9em; }\n.lpet-hut__host { flex: 0 0 auto; }\n.lpet-shelf { flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 0.7em; align-items: flex-end; border-bottom: 0.4em solid #8a5a33; padding-bottom: 0.3em; min-height: 6em; }\n.lpet-shelf__empty { opacity: 0.7; padding: 1em 0; }\n.lpet-shelf__item { width: 8.5em; padding: 0.4em; border-radius: 0.5em; border: 2px solid transparent; background: rgba(0, 0, 0, 0.25); text-align: center; transition: transform 0.25s, opacity 0.25s; animation: lpet-shelf-in 0.5s ease-out both; }\n.lpet-shelf__item.focus { border-color: #fff; background: rgba(255, 255, 255, 0.12); transform: translateY(-0.2em) rotate(-2deg); }\n.lpet-shelf__item--out { transform: translateY(-1.5em) scale(0.3) !important; opacity: 0; }\n.lpet-shelf__pic { height: 5em; display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; }\n.lpet-shelf__pic > * { max-width: 100%; max-height: 100%; transform: scale(0.85); visibility: visible !important; }\n.lpet-shelf__img { max-height: 5em; border-radius: 0.3em; }\n.lpet-shelf__name { font-size: 0.8em; margin-top: 0.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.lpet-shelf__act { font-size: 0.7em; opacity: 0.6; }\n@keyframes lpet-shelf-in { from { transform: translateY(-1em) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }\n\n/* Взаимодействия: временная подсветка объекта Lampa (без сдвига разметки) */\n.lpet-hl--flash { animation: lpetHlFlash 0.3s ease-out; -webkit-animation: lpetHlFlash 0.3s ease-out; }\n.lpet-hl--glow { animation: lpetHlGlow 1s ease-in-out; -webkit-animation: lpetHlGlow 1s ease-in-out; }\n.lpet-hl--pink { animation: lpetHlPink 1.4s ease-in-out; -webkit-animation: lpetHlPink 1.4s ease-in-out; }\n.lpet-hl--wet { animation: lpetHlWet 1.6s ease-in-out; -webkit-animation: lpetHlWet 1.6s ease-in-out; }\n@keyframes lpetHlFlash { 0% { filter: brightness(1.8); } 100% { filter: none; } }\n@-webkit-keyframes lpetHlFlash { 0% { -webkit-filter: brightness(1.8); } 100% { -webkit-filter: none; } }\n@keyframes lpetHlGlow { 0%, 100% { box-shadow: none; } 50% { box-shadow: 0 0 1.2em 0.2em rgba(255, 230, 120, 0.85); } }\n@-webkit-keyframes lpetHlGlow { 0%, 100% { box-shadow: none; } 50% { box-shadow: 0 0 1.2em 0.2em rgba(255, 230, 120, 0.85); } }\n@keyframes lpetHlPink { 0%, 100% { box-shadow: none; filter: none; } 50% { box-shadow: 0 0 1.2em 0.2em rgba(255, 110, 175, 0.85); filter: saturate(1.4); } }\n@-webkit-keyframes lpetHlPink { 0%, 100% { box-shadow: none; } 50% { box-shadow: 0 0 1.2em 0.2em rgba(255, 110, 175, 0.85); } }\n@keyframes lpetHlWet { 0%, 100% { filter: none; } 40% { filter: saturate(1.6) brightness(1.25) hue-rotate(-12deg); } }\n@-webkit-keyframes lpetHlWet { 0%, 100% { -webkit-filter: none; } 40% { -webkit-filter: saturate(1.6) brightness(1.25); } }\n\n.lpet-actor--held .lpet-actor__canvas { cursor: grabbing; }\n.lpet-actor--pointer .lpet-actor__canvas { cursor: grab; touch-action: none; }\n\n/* Секретное меню */\n.lpet-secgrid { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0.3em 0 0.8em; max-width: 100%; }\n.lpet-secgrid .lpet-btn { margin: 0; white-space: normal; flex: 0 1 auto; max-width: 100%; }\n.lpet-btn--sec { font-size: 0.85em; padding: 0.4em 0.7em; }\n\n/* Тест-панель поверх главного экрана */\n.lpet-tp { position: fixed; right: 0.8em; top: 4.5em; width: 20em; max-width: 46vw; max-height: 78vh; z-index: 60; display: flex; flex-direction: column; background: rgba(22, 20, 30, 0.93); color: #fff; border: 2px solid #ffd23d; border-radius: 0.8em; box-shadow: 0 0.4em 2em rgba(0, 0, 0, 0.6); font-size: 0.9em; overflow: hidden; }\n.lpet-tp--min { max-height: none; width: auto; }\n.lpet-tp--min .lpet-tp__tabs, .lpet-tp--min .lpet-tp__body, .lpet-tp--min .lpet-tp__now { display: none; }\n.lpet-tp__head { display: flex; align-items: center; gap: 0.3em; padding: 0.4em 0.5em; background: #ffd23d; color: #1d1a26; font-weight: 700; }\n.lpet-tp__title { flex: 1 1 auto; cursor: pointer; white-space: nowrap; }\n.lpet-tp__tabs { display: flex; flex-wrap: wrap; gap: 0.3em; padding: 0.4em; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }\n.lpet-tp__body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0.4em; touch-action: pan-y; }\n.lpet-tp__sub { font-weight: 700; color: #ffd23d; margin: 0.4em 0 0.3em; }\n.lpet-tp__list { display: flex; flex-wrap: wrap; gap: 0.3em; }\n.lpet-tp__btn { padding: 0.35em 0.6em; border-radius: 0.5em; background: rgba(255, 255, 255, 0.1); cursor: pointer; user-select: none; -webkit-user-select: none; line-height: 1.2; }\n.lpet-tp__btn:active { background: #ffd23d; color: #1d1a26; }\n.lpet-tp__btn--on { background: #ffd23d; color: #1d1a26; }\n.lpet-tp__btn--off { opacity: 0.4; }\n.lpet-tp__icon { background: rgba(0, 0, 0, 0.15); color: #1d1a26; font-weight: 700; padding: 0.1em 0.55em; }\n.lpet-tp__now { padding: 0.4em 0.6em; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 0.85em; opacity: 0.85; }\n";
 
@@ -4070,8 +4070,9 @@
       g: '#4dffb0'
     }, p[0] + 3, p[1] - 3, 0.3, 0.5);
   }
-  function drawGearBack(G, look, A) {
+  function drawGearBack(G, look, A, pose) {
     var e = look.equipped || {};
+    if (pose && pose.prop === 'cape') drawProp(G, 'cape', A);
     if (e.clothes) drawClothesBack(G, e.clothes, A);
     if (e.accessory) drawAccessory(G, e.accessory, A, 'back');
   }
@@ -4082,6 +4083,7 @@
     if (e.glasses) drawGlasses(G, e.glasses, A);
     if (e.hat) drawHat(G, e.hat, A);
     // Предмет в лапах: по позе (жанровые сценки) или экипированный бластер в стойке
+    if (pose && pose.prop && pose.prop !== 'cape') drawProp(G, pose.prop, A);
     if (pose && pose.hold === 'gun') drawBlaster(G, A);else if (pose && pose.hold === 'ray') drawRaygun(G, A);else if ((e.accessory === 'ac_blaster' || e.accessory === 'ac_raygun') && pose && (pose.kind === 'stand' || pose.kind === 'sit')) {
       // экипированное оружие носим на спине
       var b = A.back;
@@ -4092,6 +4094,419 @@
         g: '#4dffb0'
       }, b[0] - 1, b[1] + 1, 0.5, 1);
     }
+  }
+
+  // ---------- Предметы для движений (pose.prop) ----------
+  var PROPS = {
+    guitar: {
+      at: "hand",
+      ax: 0.2,
+      ay: 0.6,
+      rows: ["....nn", "...n..", "NNnn..", "NNNN..", ".NN..."],
+      pal: {
+        "n": "#6b3d1c",
+        "N": "#e0893a"
+      }
+    },
+    sticks: {
+      at: "hand",
+      ax: 0.5,
+      ay: 0.9,
+      rows: ["y...y", ".y.y.", "..y.."],
+      pal: {
+        "y": "#f1d38a"
+      }
+    },
+    mic: {
+      at: "hand",
+      ax: 0.5,
+      ay: 0.9,
+      rows: ["kk", "kK", ".s", ".s"],
+      pal: {
+        "k": "#26222e",
+        "K": "#6a6478",
+        "s": "#9aa3b5"
+      }
+    },
+    wand: {
+      at: "hand",
+      ax: 0.1,
+      ay: 0.9,
+      rows: ["...yYy", "....y.", "...n..", "..n...", ".n...."],
+      pal: {
+        "y": "#ffd23d",
+        "Y": "#fff1a6",
+        "n": "#4a2f1c"
+      }
+    },
+    baton: {
+      at: "hand",
+      ax: 0.1,
+      ay: 0.9,
+      rows: [".....w", "....w.", "...w..", ".kk..."],
+      pal: {
+        "w": "#ffffff",
+        "k": "#26222e"
+      }
+    },
+    flag: {
+      at: "hand",
+      ax: 0.2,
+      ay: 1,
+      rows: ["grrr", "gwrr", "grrr", "g...", "g...", "g..."],
+      pal: {
+        "r": "#ff4f6d",
+        "w": "#ffffff",
+        "g": "#9a5d2e"
+      }
+    },
+    trophy: {
+      at: "hand",
+      ax: 0.5,
+      ay: 0.9,
+      rows: ["y...y", "yyYyy", ".yyy.", "..y..", ".yyy."],
+      pal: {
+        "y": "#ffcc33",
+        "Y": "#fff1a6"
+      }
+    },
+    umbrella: {
+      at: "hand",
+      ax: 0.5,
+      ay: 1,
+      rows: ["..ppppp..", ".pPpppppp", "ppppppppp", "....n....", "....n....", "....n....", "....nn..."],
+      pal: {
+        "p": "#9b6bff",
+        "P": "#c9b0ff",
+        "n": "#4a2f1c"
+      }
+    },
+    bubblewand: {
+      at: "hand",
+      ax: 0.2,
+      ay: 0.9,
+      rows: [".cc.", "c..c", ".cc.", "..n.", "..n."],
+      pal: {
+        "c": "#7fd3ff",
+        "n": "#ff8c1a"
+      }
+    },
+    magnifier: {
+      at: "hand",
+      ax: 0.3,
+      ay: 0.6,
+      rows: [".ss.", "s..s", "s..s", ".ss.", "...n", "....n"],
+      pal: {
+        "s": "#d5dbe6",
+        "n": "#6b3d1c"
+      }
+    },
+    binoc: {
+      at: "hand",
+      ax: 0.3,
+      ay: 0.6,
+      rows: ["kk.kk", "kckkc", "kk.kk"],
+      pal: {
+        "k": "#26222e",
+        "c": "#7fd3ff"
+      }
+    },
+    telescope: {
+      at: "hand",
+      ax: 0.2,
+      ay: 0.5,
+      rows: ["......ss", "....sss.", "..nnn...", "nnn....."],
+      pal: {
+        "s": "#c9b0ff",
+        "n": "#9a5d2e"
+      }
+    },
+    feather: {
+      at: "hand",
+      ax: 0.2,
+      ay: 0.9,
+      rows: ["....v", "...vV", "..vV.", ".vV..", "n...."],
+      pal: {
+        "v": "#9b6bff",
+        "V": "#c9b0ff",
+        "n": "#ffffff"
+      }
+    },
+    yarn: {
+      at: "hand",
+      ax: 0.3,
+      ay: 0.5,
+      rows: [".ppp.", "pRpRp", "ppRpp", ".ppp."],
+      pal: {
+        "p": "#ff6fae",
+        "R": "#ffb3d1"
+      }
+    },
+    bone: {
+      at: "hand",
+      ax: 0.3,
+      ay: 0.5,
+      rows: ["ll...ll", "lllllll", "ll...ll"],
+      pal: {
+        "l": "#f4e9d8"
+      }
+    },
+    fish: {
+      at: "hand",
+      ax: 0.3,
+      ay: 0.5,
+      rows: ["....b.", ".bbbbb", "bkbBbb", ".bbbbb", "....b."],
+      pal: {
+        "b": "#4f9bff",
+        "B": "#a8d3ff",
+        "k": "#1d1a26"
+      }
+    },
+    flower: {
+      at: "hand",
+      ax: 0.4,
+      ay: 0.9,
+      rows: [".p.", "pyp", ".p.", ".g.", ".g."],
+      pal: {
+        "p": "#ff6fae",
+        "y": "#ffd23d",
+        "g": "#4caf50"
+      }
+    },
+    gloves: {
+      at: "hand",
+      ax: 0.3,
+      ay: 0.5,
+      rows: ["rrr", "rRr", "rrr"],
+      pal: {
+        "r": "#e8302f",
+        "R": "#ff8a8a"
+      }
+    },
+    heart: {
+      at: "hand",
+      ax: 0.5,
+      ay: 0.8,
+      rows: ["rr.rr", "rRrrr", ".rrr.", "..r.."],
+      pal: {
+        "r": "#ff4f6d",
+        "R": "#ff9fb2"
+      }
+    },
+    teddy: {
+      at: "hand",
+      ax: 0.3,
+      ay: 0.6,
+      rows: ["n.n.", "nnn.", "nkkn", "nnn.", "n.n."],
+      pal: {
+        "n": "#c98a52",
+        "k": "#1d1a26"
+      }
+    },
+    camera: {
+      at: "hand",
+      ax: 0.3,
+      ay: 0.6,
+      rows: [".kk..", "kkkkk", "kwcwk", "kkkkk"],
+      pal: {
+        "k": "#26222e",
+        "w": "#ffffff",
+        "c": "#4f9bff"
+      }
+    },
+    megaphone: {
+      at: "hand",
+      ax: 0.2,
+      ay: 0.5,
+      rows: [".....yy", "...yyyy", "yyyyyyy", "...yyyy", ".....yy"],
+      pal: {
+        "y": "#ff8c1a"
+      }
+    },
+    ruler: {
+      at: "hand",
+      ax: 0.1,
+      ay: 0.6,
+      rows: ["yyyyyyyyy", "ykykykyky"],
+      pal: {
+        "y": "#ffd23d",
+        "k": "#6b3d1c"
+      }
+    },
+    shield: {
+      at: "hand",
+      ax: 0.3,
+      ay: 0.6,
+      rows: ["ssss", "sbbs", "sbbs", ".ss."],
+      pal: {
+        "s": "#d5dbe6",
+        "b": "#4f9bff"
+      }
+    },
+    bowl: {
+      at: "ground",
+      ax: 0,
+      ay: 1,
+      rows: [".nNnNn.", "sSsSsSs", "ssssss.", ".ssss.."],
+      pal: {
+        "n": "#9a5d2e",
+        "N": "#c98a52",
+        "s": "#9aa3b5",
+        "S": "#d5dbe6"
+      }
+    },
+    pillow: {
+      at: "chin",
+      ax: 0.5,
+      ay: 0,
+      rows: [".wwwww.", "wWwwwww", "wwwwwww", ".wwwww."],
+      pal: {
+        "w": "#ffffff",
+        "W": "#e9edf5"
+      }
+    },
+    shades: {
+      at: "eyes",
+      ax: 0.35,
+      ay: 0.5,
+      rows: ["kkk.kkk", "kck.kck", ".k...k."],
+      pal: {
+        "k": "#1d1a26",
+        "c": "#4f6bff"
+      }
+    },
+    glasses: {
+      at: "eyes",
+      ax: 0.35,
+      ay: 0.5,
+      rows: ["sss.sss", "s.sss.s", "sss.sss"],
+      pal: {
+        "s": "#c9a24a"
+      }
+    },
+    mask: {
+      at: "eyes",
+      ax: 0.35,
+      ay: 0.5,
+      rows: [".bbbbbbb.", "bbBbbBbbb"],
+      pal: {
+        "b": "#6a3fd1",
+        "B": "#c9b0ff"
+      }
+    },
+    headphones: {
+      at: "head",
+      ax: 0.5,
+      ay: 0.6,
+      rows: [".kkkkkkk.", "k.......k", "r.......r", "r.......r"],
+      pal: {
+        "k": "#26222e",
+        "r": "#ff4f6d"
+      }
+    },
+    headband: {
+      at: "band",
+      ax: 0,
+      ay: 0,
+      rows: [],
+      pal: {
+        "w": "#ffffff",
+        "W": "#d5dbe6"
+      }
+    },
+    karate: {
+      at: "band",
+      ax: 0,
+      ay: 0,
+      rows: [],
+      pal: {
+        "w": "#e8302f",
+        "W": "#b0201f"
+      }
+    },
+    ninjaband: {
+      at: "band",
+      ax: 0,
+      ay: 0,
+      rows: [],
+      pal: {
+        "w": "#26222e",
+        "W": "#4a4458"
+      }
+    },
+    crown: {
+      at: "top",
+      ax: 0.5,
+      ay: 1,
+      rows: ["y.y.y", "yyyyy", "yrybyr"],
+      pal: {
+        "y": "#ffcc33",
+        "r": "#ff3b5c",
+        "b": "#3bb9ff"
+      }
+    },
+    nightcap: {
+      at: "top",
+      ax: 0.3,
+      ay: 1,
+      rows: [".....w", "....bb", "...bbb.", "..bbbb.", ".bbbbbb", "wwwwwww"],
+      pal: {
+        "b": "#4f6bff",
+        "w": "#ffffff"
+      }
+    },
+    cape: {
+      at: "back",
+      ax: 0.9,
+      ay: 0,
+      rows: ["rrrr..", "rRrrr.", "rrrrrr", ".rrrrr", "..rrrr"],
+      pal: {
+        "r": "#e8302f",
+        "R": "#ff8a8a"
+      }
+    }
+  };
+  function drawProp(G, id, A) {
+    var pr = PROPS[id];
+    if (!pr) return;
+    var h = A.head;
+    if (pr.at === 'band') {
+      if (A.backView) return;
+      var y = Math.round(h.y - h.ry * 0.45);
+      for (var x = Math.round(h.x - h.rx + 1); x <= Math.round(h.x + h.rx - 1); x++) G.set(x, y, pr.pal.w, 'gear');
+      var bx = Math.round(h.x - h.rx);
+      G.set(bx, y, pr.pal.w, 'gear');
+      G.set(bx - 1, y + 1, pr.pal.w, 'gear');
+      G.set(bx - 2, y + 1, pr.pal.W, 'gear');
+      G.set(bx - 1, y + 2, pr.pal.W, 'gear');
+      G.set(bx - 3, y + 2, pr.pal.W, 'gear');
+      return;
+    }
+    var px, py;
+    if (pr.at === 'hand') {
+      px = A.hand[0] + 1;
+      py = A.hand[1];
+    } else if (pr.at === 'ground') {
+      px = Math.round(A.body.x + A.body.rx + 3);
+      py = A.ground + 1;
+    } else if (pr.at === 'chin') {
+      px = Math.round(h.x);
+      py = Math.round(h.y + h.ry - 1);
+    } else if (pr.at === 'eyes') {
+      if (A.backView) return;
+      px = Math.round((A.eyeL[0] + A.eyeR[0]) / 2 + 1);
+      py = A.eyeL[1];
+    } else if (pr.at === 'head') {
+      px = Math.round(h.x);
+      py = Math.round(h.y);
+    } else if (pr.at === 'top') {
+      px = A.headTop[0];
+      py = A.headTop[1] + 1;
+    } else {
+      px = A.back[0];
+      py = A.back[1];
+    }
+    art(G, pr.rows, pr.pal, px, py, pr.ax, pr.ay);
   }
 
   // Процедурный пиксель-арт питомцев. Питомец собирается из частей (тело, голова 3/4, уши, лапы,
@@ -5443,7 +5858,7 @@
     var g = layout(look, d, pose);
     g.kind = pose.kind;
     var anchors = makeAnchors(g);
-    drawGearBack(G, look, anchors);
+    drawGearBack(G, look, anchors, pose);
 
     // Дальние лапы — отдельным проходом с затемнением
     var furBefore = G.tok.slice();
@@ -5529,6 +5944,25 @@
     }
     for (i = 0; i < dark.length; i++) G.col[dark[i]] = shade(G.col[dark[i]], -0.22 * k);
   }
+
+  // Передняя лапа, в которой «держит» предмет
+  function handOf(g) {
+    for (var i = 0; i < g.legs.length; i++) if (g.legs[i].arm && !g.legs[i].far) return [Math.round(g.legs[i].x1), Math.round(g.legs[i].y1)];
+    if (g.pose.kind === 'sit' && g.legs.length) return [Math.round(g.legs[0].x1 + 1), Math.round(g.legs[0].y1 - (g.pose.paws ? 1 : 3))];
+    if ((g.pose.kind === 'stand' || g.pose.kind === 'jump') && g.legs.length) return [Math.round(g.legs[0].x1 + 1), Math.round(Math.min(g.legs[0].y1, g.body.y + g.body.ry))];
+    return [Math.round(g.body.x + g.body.rx), Math.round(g.body.y)];
+  }
+
+  // Собственная анимация (для движений и взаимодействий): кадры — частичные позы
+  function registerAnim(name, def) {
+    ANIMS[name] = {
+      fps: def.fps || 4,
+      lazy: true,
+      frames: def.frames.map(function (f) {
+        return P$2(f);
+      })
+    };
+  }
   function makeAnchors(g) {
     var h = g.head;
     return {
@@ -5547,6 +5981,8 @@
       body: g.body,
       back: [Math.round(g.body.x - g.body.rx * 0.2), Math.round(g.body.y - g.body.ry)],
       paw: g.legs.length ? [Math.round(g.legs[0].x1), Math.round(g.legs[0].y1)] : [Math.round(g.body.x + g.body.rx), Math.round(g.body.y)],
+      hand: handOf(g),
+      ground: GROUND,
       backView: !!g.backView,
       snout: g.d.snout
     };
@@ -5561,7 +5997,7 @@
     var names = only;
     if (!names) {
       names = [];
-      for (var k in ANIMS) names.push(k);
+      for (var k in ANIMS) if (!ANIMS[k].lazy) names.push(k);
     }
     var count = 0;
     for (var i = 0; i < names.length; i++) count += ANIMS[names[i]].frames.length;
@@ -6336,6 +6772,7 @@
     if (this.sheetKey === key) return;
     this.sheetKey = key;
     this.sheet = buildSheet(p, p.stage, this.ps);
+    this.xs = {};
     this.canvas.width = this.sheet.fw;
     this.canvas.height = this.sheet.fh;
     this.canvas.style.width = this.sheet.fw + 'px';
@@ -6349,6 +6786,17 @@
     if (ps === this.ps) return;
     this.ps = ps;
     this.rebuild();
+  };
+
+  // Лист кадров для анимации: общий или отдельный (собственные анимации движений строятся при первом показе)
+  Actor.prototype.src = function (name) {
+    name = name || this.anim;
+    if (this.sheet.frames[name]) return this.sheet;
+    var a = ANIMS[name];
+    if (!a || !a.lazy) return this.sheet;
+    if (!this.xs) this.xs = {};
+    if (!this.xs[name]) this.xs[name] = buildSheet(this.pet, this.pet.stage, this.ps, [name]);
+    return this.xs[name];
   };
   Actor.prototype.setAnim = function (name, keepFrame) {
     if (!ANIMS[name]) name = 'idle';
@@ -6365,13 +6813,13 @@
 
   // Высота питомца над «полом» кадра в экранных пикселях (для эффектов над головой)
   Actor.prototype.headY = function () {
-    var a = this.sheet.anchors[this.anim];
+    var a = this.src().anchors[this.anim];
     var an = a ? a[this.frame % a.length] : null;
     var hy = an ? an.headTop[1] : FH * 0.4;
     return this.y - (GROUND_ROW - hy + 2) * this.ps;
   };
   Actor.prototype.headX = function () {
-    var a = this.sheet.anchors[this.anim];
+    var a = this.src().anchors[this.anim];
     var an = a ? a[this.frame % a.length] : null;
     var hx = an ? an.headTop[0] : 30;
     return this.x + (hx - 23) * this.ps * this.facing;
@@ -6379,7 +6827,7 @@
 
   // Пасть (куда «берутся» предметы)
   Actor.prototype.mouth = function () {
-    var a = this.sheet.anchors[this.anim];
+    var a = this.src().anchors[this.anim];
     var an = a ? a[this.frame % a.length] : null;
     var h = an ? an.head : {
       x: 30,
@@ -6781,12 +7229,14 @@
   Actor.prototype.render = function () {
     if (!this.dirty) return;
     this.dirty = false;
-    var fr = this.sheet.frames[this.anim] || this.sheet.frames.idle;
+    var sh = this.src();
+    var fr = sh.frames[this.anim] || this.sheet.frames.idle;
+    if (!sh.frames[this.anim]) sh = this.sheet;
     var f = fr[this.frame % fr.length];
     var key = this.anim + ':' + this.frame % fr.length;
     if (key !== this.lastDraw) {
       this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-      this.ctx.drawImage(this.sheet.canvas, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
+      this.ctx.drawImage(sh.canvas, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
       this.lastDraw = key;
     }
     var ps = this.ps;
@@ -11251,6 +11701,218 @@
     return [pose, ms, mot || 'none', a || 0, fxId || null, every || 0];
   }
   var MOVES = [['zoomies', 'playful happy', [P('crouch', 300, 'squish', 0.1), P('run', 1600, 'zigzag', 60, 'dust', 260), P('land', 300, 'wobble', 8)]], ['tail_chase', 'playful silly cat dog', [P('run', 1800, 'spin', 3, 'sparkle', 500), P('sit', 600, 'wobble', 10, 'question', 0)]], ['backflip', 'playful happy', [P('crouch', 350, 'sink', 0.2), P('jump', 650, 'flip', 34, 'star', 300), P('land', 300, 'squish', 0.15)]], ['frontflip', 'playful', [P('crouch', 300, 'sink', 0.15), P('jump', 600, 'spin', 1), P('happy', 600, 'hop', 6)]], ['happy_dance', 'happy', [P('dance', 2000, 'bounce', 10, 'note', 400)]], ['shuffle', 'happy silly', [P('dance', 1600, 'pace', 14, 'note', 500)]], ['moonwalk', 'silly happy', [P('walk', 1800, 'moon', 40, 'sparkle', 700), P('happy', 500, 'spin', 1)]], ['headbang', 'silly happy', [P('dance', 1500, 'headbang', 14, 'note', 350)]], ['robot', 'silly', [P('idle', 400, 'tilt', 12), P('idle', 400, 'tilt', -12), P('sit', 400, 'squish', 0.1), P('idle', 500, 'tall', 0.12)]], ['wave', 'happy social', [P('beg', 1400, 'sway', 8, 'heart', 600)]], ['bow', 'happy social', [P('crouch', 700, 'lean', -14), P('sit', 600, 'none')]], ['curtsy', 'happy', [P('crouch', 500, 'sink', 0.15), P('happy', 600, 'rise', 0.15, 'sparkle', 400)]], ['stretch_long', 'lazy sleepy', [P('crouch', 1200, 'stretch', 0.22), P('yawn', 1000, 'tall', 0.06)]], ['big_yawn', 'sleepy lazy', [P('yawn', 1500, 'tall', 0.1, 'zzz', 900)]], ['loaf', 'lazy cat', [P('lie', 2500, 'loaf', 0.12)]], ['melt', 'lazy sleepy', [P('lie', 1800, 'sink', 0.25), P('lie', 1200, 'none', 0, 'zzz', 700)]], ['roll_over', 'playful happy', [P('lie', 400, 'none'), P('fall', 900, 'roll', 16, 'heart', 450), P('lie', 700, 'wiggle', 5)]], ['belly_up', 'happy lazy', [P('fall', 1800, 'wiggle', 6, 'heart', 600)]], ['wiggle_butt', 'playful cat', [P('crouch', 1300, 'wiggle', 6), P('jump', 450, 'hop', 22), P('land', 250, 'none')]], ['pounce_air', 'playful curious', [P('crouch', 700, 'wiggle', 5), P('jump', 450, 'hop', 28), P('scratch', 600, 'kick', 10, 'sparkle', 300)]], ['bat_air', 'playful cat', [P('scratch', 1300, 'kick', 12, 'dust', 350)]], ['bunny_kicks', 'playful cat', [P('fall', 1500, 'kick', 18, 'dust', 300), P('lie', 500, 'none')]], ['knead', 'happy cat', [P('sit', 1800, 'squish', 0.05, 'heart', 700)]], ['groom_face', 'lazy cat', [P('scratch', 1400, 'nod', 8)]], ['groom_back', 'lazy cat', [P('lie', 1500, 'tilt', -18), P('sit', 400, 'none')]], ['scratch_ear', 'silly cat dog', [P('scratch', 1400, 'shake', 2.5, 'dust', 400)]], ['sneeze', 'silly', [P('idle', 900, 'sneeze', 12), P('scared', 250, 'hop', 8, 'sweat', 0)]], ['hiccups', 'silly', [P('sit', 2600, 'hiccup', 7, 'question', 1300)]], ['head_tilt', 'curious', [P('idle', 1400, 'tilt', 16, 'question', 0)]], ['double_tilt', 'curious', [P('idle', 700, 'tilt', 15), P('idle', 700, 'tilt', -15, 'question', 0)]], ['sniff_around', 'curious dog', [P('sniff', 1800, 'pace', 18, 'dust', 500)]], ['peekaboo', 'playful silly', [P('lie', 600, 'peek', 0), P('peek', 900, 'hop', 5, 'exclaim', 0), P('happy', 500, 'none')]], ['hide_paws', 'silly', [P('back', 1400, 'shiver', 1.5), P('peek', 700, 'none', 0, 'question', 0)]], ['shiver', 'scared', [P('scared', 1500, 'shiver', 3, 'sweat', 500)]], ['puff_up', 'angry grumpy cat', [P('hiss', 1200, 'pulse', 0.06, 'anger', 450)]], ['stomp', 'angry grumpy', [P('angry', 1400, 'hops', 6, 'anger', 500)]], ['tantrum', 'angry grumpy', [P('fall', 1600, 'kick', 20, 'anger', 300), P('angry', 500, 'none')]], ['grumble', 'angry grumpy', [P('back', 1600, 'sway', 4, 'anger', 700)]], ['side_eye', 'grumpy curious', [P('idle', 400, 'none'), P('back', 900, 'tilt', 6), P('idle', 600, 'none', 0, 'anger', 0)]], ['pout', 'grumpy sad', [P('sad', 1800, 'sink', 0.06)]], ['sad_sigh', 'sad', [P('sad', 1400, 'sink', 0.08, 'tear', 0), P('sit', 500, 'rise', 0.08)]], ['cheer', 'happy', [P('happy', 1400, 'hops', 18, 'star', 350)]], ['victory', 'happy', [P('beg', 800, 'tall', 0.12, 'star', 300), P('dance', 900, 'spin', 1)]], ['jump_joy', 'happy', [P('jump', 500, 'hop', 30, 'heart', 0), P('happy', 400, 'none'), P('jump', 500, 'hop', 22, 'heart', 0)]], ['heart_burst', 'happy social', [P('love', 1500, 'pulse', 0.05, 'heart', 220)]], ['blow_kiss', 'happy social', [P('love', 1000, 'lean', 10, 'heart', 300), P('happy', 400, 'none')]], ['shy', 'social', [P('love', 1200, 'sway', 5), P('back', 700, 'none', 0, 'heart', 0)]], ['beg_spin', 'happy dog', [P('beg', 700, 'none'), P('beg', 900, 'spin', 1, 'sparkle', 400)]], ['play_bow', 'playful dog', [P('crouch', 900, 'lean', -10), P('jump', 400, 'hop', 18), P('happy', 400, 'none')]], ['bark_bark', 'dog angry', [P('bark', 600, 'hop', 5, 'exclaim', 0), P('bark', 600, 'hop', 5)]], ['howl', 'dog sad silly', [P('beg', 1800, 'tall', 0.1, 'note', 450)]], ['tail_wag', 'happy dog', [P('happy', 1600, 'wiggle', 7, 'heart', 700)]], ['dig', 'dog curious', [P('scratch', 1600, 'shake', 2, 'dust', 200)]], ['zoom_circle', 'playful', [P('run', 1600, 'orbit', 34, 'dust', 300)]], ['twirl', 'happy', [P('dance', 900, 'spin', 2, 'sparkle', 300)]], ['spin_slow', 'silly', [P('idle', 1600, 'spin', 1)]], ['dizzy', 'silly', [P('run', 900, 'spin', 3), P('fall', 900, 'wobble', 14, 'star', 300)]], ['tumble', 'silly playful', [P('fall', 900, 'roll', 30, 'dust', 300), P('sit', 500, 'wobble', 8)]], ['slip_recover', 'silly', [P('scared', 300, 'lean', 25), P('fall', 400, 'none', 0, 'sweat', 0), P('happy', 500, 'hop', 6)]], ['tiptoe', 'curious silly', [P('walk', 1600, 'dash', 26), P('sit', 400, 'none')]], ['sneak', 'curious cat', [P('crouch', 1800, 'dash', 30), P('peek', 500, 'none', 0, 'exclaim', 0)]], ['scout', 'curious', [P('idle', 500, 'tall', 0.12), P('idle', 600, 'tilt', 10), P('idle', 600, 'tilt', -10, 'question', 0)]], ['periscope', 'curious silly', [P('beg', 1300, 'tall', 0.22), P('sit', 400, 'none')]], ['meditate', 'lazy', [P('sit', 2200, 'float', 6, 'sparkle', 700)]], ['levitate', 'silly', [P('sit', 1800, 'float', 12, 'sparkle', 450), P('land', 300, 'none')]], ['nap_short', 'sleepy lazy', [P('lie', 500, 'sink', 0.1), P('sleep', 2400, 'none', 0, 'zzz', 800), P('yawn', 600, 'none')]], ['nod_off', 'sleepy', [P('sit', 2000, 'nod', 10, 'zzz', 1000), P('scared', 250, 'hop', 6, 'exclaim', 0)]], ['sleep_twitch', 'sleepy', [P('sleep', 2400, 'tremble', 2, 'zzz', 900)]], ['dream', 'sleepy', [P('sleep', 2600, 'none', 0, 'cloud', 900)]], ['wake_stretch', 'sleepy', [P('yawn', 800, 'tall', 0.1), P('crouch', 900, 'stretch', 0.18), P('happy', 400, 'hop', 6)]], ['shake_off', 'silly', [P('idle', 900, 'shake', 4, 'dust', 200)]], ['wet_dog_shake', 'dog silly', [P('idle', 1000, 'shiver', 5, 'sweat', 150)]], ['chew', 'lazy', [P('eat', 1500, 'squish', 0.04)]], ['lick_lips', 'happy', [P('eat', 900, 'nod', 5, 'heart', 0)]], ['hungry_look', 'sad', [P('beg', 1600, 'sway', 4, 'question', 700)]], ['catch_fly', 'playful curious', [P('idle', 600, 'tilt', 12, 'dust', 0), P('jump', 400, 'hop', 26), P('eat', 600, 'none', 0, 'exclaim', 0)]], ['chase_sparkle', 'playful', [P('run', 1300, 'zigzag', 40, 'sparkle', 250), P('jump', 400, 'hop', 20)]], ['star_gaze', 'curious lazy', [P('beg', 1600, 'tilt', -8, 'star', 600)]], ['sing', 'happy silly', [P('beg', 1800, 'sway', 7, 'note', 300)]], ['drummer', 'silly happy', [P('scratch', 1500, 'hops', 4, 'note', 250)]], ['guitar', 'silly happy', [P('sit', 1600, 'headbang', 8, 'note', 280)]], ['conductor', 'silly', [P('beg', 1600, 'sway', 12, 'note', 400)]], ['jumping_jacks', 'playful silly', [P('jump', 1600, 'hops', 14, 'sweat', 700)]], ['pushups', 'silly', [P('crouch', 1600, 'squish', 0.12, 'sweat', 700)]], ['yoga', 'lazy silly', [P('crouch', 800, 'stretch', 0.25), P('beg', 900, 'tall', 0.15, 'sparkle', 0)]], ['ninja', 'playful silly', [P('crouch', 500, 'sink', 0.2), P('jump', 500, 'flip', 30), P('crouch', 500, 'none', 0, 'flash', 0)]], ['superhero', 'happy silly', [P('jump', 500, 'hop', 20), P('jump', 900, 'float', 18, 'star', 300), P('land', 300, 'none')]], ['statue', 'silly', [P('beg', 1800, 'none'), P('happy', 300, 'hop', 4)]], ['mime_box', 'silly', [P('beg', 700, 'dash', 6), P('beg', 700, 'back', 6), P('idle', 500, 'none', 0, 'question', 0)]], ['bubble_blow', 'silly happy', [P('sit', 1600, 'pulse', 0.04, 'cloud', 500)]], ['magic_trick', 'silly', [P('beg', 500, 'none'), P('idle', 400, 'vanish'), P('idle', 300, 'none', 0, 'sparkle', 0), P('happy', 500, 'appear')]], ['teleport', 'silly', [P('crouch', 300, 'vanish', 0, 'portal', 0), P('idle', 300, 'appear', 0, 'sparkle', 0)]], ['shadow_box', 'angry playful', [P('angry', 1400, 'dash', 8, 'flash', 350)]], ['karate_chop', 'angry silly', [P('beg', 400, 'tall', 0.1), P('scratch', 400, 'lean', 20, 'flash', 0), P('happy', 400, 'none')]], ['proud_pose', 'happy grumpy', [P('sit', 1500, 'tall', 0.1, 'sparkle', 600)]], ['ignore_you', 'grumpy', [P('back', 2200, 'none', 0, 'anger', 1100)]], ['judge_you', 'grumpy curious', [P('idle', 1800, 'tilt', -6), P('sit', 400, 'none')]], ['knock_air', 'grumpy cat silly', [P('scratch', 600, 'lean', 14), P('idle', 600, 'none', 0, 'exclaim', 0), P('scratch', 500, 'lean', 14)]], ['purr_motor', 'happy cat', [P('love', 1800, 'shiver', 0.8, 'heart', 500)]], ['cuddle_self', 'lazy happy', [P('lie', 1800, 'squish', 0.05, 'heart', 800)]]];
+
+  // ---------- Свои анимации для каждого движения (мини-язык) ----------
+  // '@fps вид e=глаза m=рот ea=уши t=хвост hx/hy=голова by/bx=тело p=лапы sh=дрожь lg=ноги pr=предмет bl tr to br'
+  // кадры через '|' (каждый наследует предыдущий), фазы через '||'
+  var EYE = {
+    o: 'open',
+    c: 'closed',
+    h: 'happy',
+    d: 'dizzy',
+    l: 'heart',
+    w: 'wide',
+    a: 'angry',
+    s: 'sad'
+  };
+  var MOUTH = {
+    o: 'open',
+    s: 'smile',
+    n: 'none'
+  };
+  var EAR = {
+    u: 'up',
+    d: 'down',
+    b: 'back'
+  };
+  var KINDS = {
+    stand: 1,
+    jump: 1,
+    sit: 1,
+    lie: 1,
+    sleep: 1,
+    rear: 1,
+    fall: 1,
+    back: 1
+  };
+  var LEGS = {
+    w1: [[2, 0], [-1, 1], [-2, 0], [1, 1]],
+    w2: [[-1, 0], [2, 0], [1, 0], [-2, 0]],
+    up: [[1, 2], [0, 2], [-1, 2], [0, 2]],
+    kf: [[3, 2], [1, 0], [-1, 0], [0, 0]],
+    kb: [[1, 0], [0, 0], [-3, 2], [-1, 0]],
+    wide: [[3, 0], [2, 0], [-3, 0], [-2, 0]],
+    tip: [[0, 1], [0, 1], [0, 1], [0, 1]],
+    lift: [[2, 3], [0, 0], [0, 0], [0, 0]],
+    cr: [[1, -1], [1, -1], [-1, -1], [-1, -1]]
+  };
+  var NUM = {
+    t: 'tail',
+    hx: 'hdx',
+    hy: 'hdy',
+    by: 'by',
+    bx: 'bx',
+    p: 'paws',
+    sh: 'shake',
+    br: 'breathe'
+  };
+  var FLAG = {
+    bl: 'blush',
+    tr: 'tear',
+    to: 'tongue'
+  };
+  function parseAnim(src) {
+    var fps = 4;
+    var cur = {};
+    var frames = src.split('|').map(function (fr) {
+      var o = {};
+      for (var k in cur) o[k] = cur[k];
+      fr.trim().split(/\s+/).forEach(function (tk) {
+        if (!tk) return;
+        if (tk.charAt(0) === '@') {
+          fps = +tk.slice(1);
+          return;
+        }
+        if (KINDS[tk]) {
+          o.kind = tk;
+          return;
+        }
+        if (FLAG[tk]) {
+          o[FLAG[tk]] = true;
+          return;
+        }
+        if (tk.charAt(0) === '-' && FLAG[tk.slice(1)]) {
+          o[FLAG[tk.slice(1)]] = false;
+          return;
+        }
+        var eq = tk.indexOf('=');
+        if (eq < 0) throw new Error('anim token ' + tk);
+        var key = tk.slice(0, eq);
+        var v = tk.slice(eq + 1);
+        if (key === 'e') o.eyes = EYE[v] || v;else if (key === 'm') o.mouth = MOUTH[v] || v;else if (key === 'ea') o.ears = EAR[v] || v;else if (key === 'lg') o.legs = v === '-' ? null : LEGS[v];else if (key === 'pr') o.prop = v === '-' ? null : v;else if (NUM[key]) o[NUM[key]] = +v;else throw new Error('anim key ' + key);
+      });
+      cur = o;
+      return o;
+    });
+    return {
+      fps: fps,
+      frames: frames
+    };
+  }
+  var SPECS = {
+    zoomies: "by=2 lg=cr e=w ea=b t=30 | by=3 t=40 || @10 lg=w1 e=w m=o ea=b t=-10 to | lg=up by=-2 t=-14 | lg=w2 by=0 t=-10 | lg=up by=-2 t=-14 || e=d m=o lg=wide by=1 | t=12 sh=1",
+    tail_chase: "@10 lg=w1 e=w m=s t=60 hx=-2 | lg=w2 t=80 | lg=up by=-1 t=70 || sit e=d m=o ea=d t=20 | hy=1 t=-10",
+    backflip: "by=3 lg=cr e=c ea=b t=-20 | by=4 || @8 jump e=c m=o ea=b t=35 | e=h t=50 || lg=wide by=2 e=h m=s t=30 | by=0 t=40",
+    frontflip: "by=2 lg=kb e=a t=10 hy=1 || @8 jump e=w m=o ea=b t=-20 hy=2 | e=c || rear p=4 e=h m=o t=50 | p=3 sh=1",
+    happy_dance: "@8 rear p=3 e=h m=s t=40 sh=-1 | p=4 sh=1 by=-1 | p=5 sh=0 by=0 | p=4 by=-1 sh=-1",
+    shuffle: "@8 lg=wide e=h m=s t=20 sh=-1 | lg=w1 sh=1 t=-10 | lg=wide sh=-1 t=20 bl | lg=w2 sh=1 t=-10 -bl",
+    moonwalk: "@6 lg=kb e=c m=s pr=shades t=10 | lg=w2 | lg=kf | lg=w1 || rear p=4 e=w m=o pr=shades t=40",
+    headbang: "@10 lg=wide e=c m=o ea=b hy=3 pr=headphones t=50 | hy=-2 ea=u t=-10",
+    robot: "lg=tip e=w m=n hx=2 t=0 | hx=-2 || lg=tip e=w m=n hx=-2 hy=2 | hy=-1 || sit p=2 e=w m=n hy=1 || rear p=5 e=w m=o t=0",
+    wave: "@4 sit p=1 e=h m=s t=30 hx=1 | p=2 t=10 hx=-1 bl",
+    bow: "by=2 lg=kf hy=3 e=c ea=d t=-5 || sit e=h m=s t=20 bl",
+    curtsy: "by=2 lg=kb hy=2 e=c m=s pr=flower t=10 || rear p=3 e=h m=s pr=flower bl t=25",
+    stretch_long: "@3 by=3 lg=kf e=c m=o ea=b t=40 | by=4 hy=2 || lg=kb e=c m=o to t=10 | hy=-2",
+    big_yawn: "@3 sit e=c m=o ea=d hy=-2 | hy=-3 to br=1",
+    loaf: "@2 lie e=c m=n t=0 br=1 | br=0 e=h",
+    melt: "@3 lie e=s m=o ea=d hy=2 | hy=3 t=-10 || @2 sleep e=c m=o to | -to",
+    roll_over: "lie e=h m=s ea=b t=20 || @6 fall e=h m=o p=1 to | p=0 || lie e=l m=s bl hx=1 t=30 | t=50",
+    belly_up: "@3 fall e=l m=s p=1 bl t=20 | p=0 t=40",
+    wiggle_butt: "@8 by=3 lg=cr e=w ea=b t=20 bx=-1 | bx=1 t=-20 || jump e=w m=o ea=b t=40 || lg=lift e=a m=s t=30 by=1",
+    pounce_air: "@8 by=4 lg=cr e=a t=50 sh=-1 | sh=1 || jump e=a m=o ea=b t=10 || @8 rear p=1 e=w m=o pr=yarn | p=2",
+    bat_air: "@10 rear p=1 e=w m=s pr=feather t=30 | p=2 sh=1 | p=0 sh=0 e=a",
+    bunny_kicks: "@10 fall e=a m=o p=1 pr=yarn | p=0 sh=1 || lie e=h m=s pr=yarn bl",
+    knead: "@4 sit p=1 e=c m=s ea=d to t=10 | p=2 by=1",
+    groom_face: "@6 sit p=1 e=c m=o to hx=-1 | p=2 hy=1",
+    groom_back: "@4 lie e=c m=o to hx=-3 hy=-2 | hx=-4 || sit e=h m=n t=40",
+    scratch_ear: "@10 sit p=2 e=c m=o ea=d hx=2 sh=1 | sh=-1 ea=b",
+    sneeze: "@4 lg=tip e=c m=o hy=-3 | hy=-4 ea=b || lg=wide e=w m=o ea=b sh=2 hy=2",
+    hiccups: "@4 sit e=w m=o ea=b | e=c m=n by=-1 ea=u bl",
+    head_tilt: "@3 e=w m=n hx=2 hy=1 t=15 | ea=b",
+    double_tilt: "sit e=w hx=2 hy=1 || sit e=w hx=-2 hy=-1 m=o",
+    sniff_around: "@6 lg=w1 hy=3 e=c m=n pr=magnifier t=20 | lg=w2 hy=4",
+    peekaboo: "lie e=c ea=d hy=2 || rear p=4 e=w m=o || sit p=1 e=h m=s bl",
+    hide_paws: "@6 sit p=2 e=c m=n ea=d sh=1 | sh=-1 || sit p=1 e=w m=n ea=d",
+    shiver: "@10 lg=cr by=2 e=w m=n ea=d t=-30 tr sh=1 | sh=-1",
+    puff_up: "@6 lg=tip by=-3 e=a m=o ea=b t=60 br=1 | br=0 sh=1",
+    stomp: "@8 lg=kf e=a m=n ea=b t=-10 | lg=- by=1 sh=1",
+    tantrum: "@10 fall e=a m=o p=1 sh=1 | p=0 sh=-1 || sit e=a m=n ea=b t=-20 p=2",
+    grumble: "@3 back ea=b t=-10 | t=-20 sh=1",
+    side_eye: "sit hx=1 || sit e=a hx=-2 hy=1 ea=b || sit e=a m=n hx=2 t=-15",
+    pout: "@2 sit e=s m=n ea=d hy=2 t=-20 bl | hy=3",
+    sad_sigh: "@2 lie e=s m=o ea=d tr | m=n || sit e=s ea=d tr",
+    cheer: "@8 rear p=5 e=h m=o pr=flag t=50 | p=4 by=-2",
+    victory: "rear p=5 e=h m=s pr=trophy t=30 br=1 || @8 rear p=4 e=c m=o pr=trophy",
+    jump_joy: "jump e=h m=o t=50 || sit p=1 e=l m=s bl || jump e=l m=o ea=b t=30",
+    heart_burst: "@4 sit p=2 e=l m=s pr=heart bl br=1 | br=0",
+    blow_kiss: "sit p=1 e=c m=o hx=2 bl || sit e=l m=s bl t=40",
+    shy: "@3 sit e=c m=s bl ea=d hy=2 hx=-1 | hx=-2 || back ea=d t=10 bl",
+    beg_spin: "sit p=1 e=w m=o to pr=bone || @6 rear p=3 e=h m=s pr=bone",
+    play_bow: "by=2 lg=kf e=h m=o to t=60 || jump e=h m=o to ea=b || lg=wide e=h m=s t=50 bl",
+    bark_bark: "@6 lg=wide e=a m=o hy=-1 | m=n || @6 lg=kf e=w m=o hy=-2 | m=n",
+    howl: "@3 rear e=c m=o hy=-3 hx=1 ea=b t=-5 | hy=-4 tr",
+    tail_wag: "@8 e=h m=s to t=40 lg=w1 | t=-20",
+    dig: "@10 by=2 lg=kf hy=3 e=a m=n t=40 | lg=cr",
+    zoom_circle: "@10 jump e=w m=o to t=-20 | e=h",
+    twirl: "@8 rear p=5 e=c m=s pr=umbrella t=20 | p=4 sh=1",
+    spin_slow: "@3 e=c m=s lg=tip t=10 | t=30",
+    dizzy: "@10 lg=w2 e=d m=o t=30 || @4 fall e=d m=o to sh=1 | sh=-1 -to",
+    tumble: "@8 fall e=c m=o | p=1 e=w || sit e=d m=s hy=1",
+    slip_recover: "lg=up by=-2 e=w m=o ea=b || fall e=w m=o tr || sit p=1 e=h m=s bl hx=1",
+    tiptoe: "@4 lg=tip by=-2 e=w m=n t=40 | lg=w1 || sit e=c m=s",
+    sneak: "@4 lg=w1 by=3 e=a m=n ea=b t=-30 | lg=w2 || lg=tip e=w m=o hx=2",
+    scout: "rear e=w pr=binoc hx=1 || rear e=w pr=binoc hx=-2 || rear e=w pr=binoc hx=2 m=o",
+    periscope: "@3 rear p=5 e=w m=n by=-2 hy=-3 | hx=2 | hx=-2 || sit e=h",
+    meditate: "@2 sit p=1 e=c m=n br=1 t=0 | br=0",
+    levitate: "@3 sit p=2 e=c m=s t=30 | t=10 br=1 || lg=wide e=w m=o",
+    nap_short: "lie e=c m=n pr=pillow || @2 sleep e=c m=o pr=pillow | m=n br=1 || sit e=c m=o hy=-2 pr=pillow",
+    nod_off: "@2 sit e=c m=n hy=3 ea=d | hy=0 || lg=wide e=w m=o",
+    sleep_twitch: "@6 sleep e=c m=n t=10 sh=1 | t=-5 sh=0 | t=20",
+    dream: "@2 sleep e=c m=s pr=mask bl | br=1",
+    wake_stretch: "sit e=c m=o hy=-2 || by=3 lg=kf e=c m=o ea=b || lg=wide e=h m=s t=30",
+    shake_off: "@12 lg=wide e=c m=n ea=b sh=2 | sh=-2 ea=d",
+    wet_dog_shake: "@12 lg=wide e=c m=o to ea=d sh=2 hx=2 | sh=-2 hx=-2",
+    chew: "@6 lie e=h m=o pr=bone | m=n",
+    lick_lips: "@4 sit e=h m=o to | -to m=s",
+    hungry_look: "@3 sit p=1 e=w m=n pr=bowl hy=1 | p=2 tr",
+    catch_fly: "sit e=w hx=2 hy=-2 m=n || jump e=w m=o || sit e=c m=s to",
+    chase_sparkle: "@10 lg=w1 e=l m=o t=20 | lg=up by=-2 || jump e=l m=s",
+    star_gaze: "@2 sit p=1 e=w m=o hy=-3 pr=telescope | hy=-2",
+    sing: "@4 rear p=5 e=c m=o pr=mic t=20 | e=h",
+    drummer: "@10 sit p=1 e=a m=s pr=sticks | p=2",
+    guitar: "@6 sit p=1 e=c m=o pr=guitar hy=1 | p=2 hy=-1",
+    conductor: "@4 rear p=3 e=c m=n pr=baton | p=4",
+    jumping_jacks: "@6 jump e=h m=o pr=headband | rear p=5",
+    pushups: "@4 by=3 lg=kf e=a m=n pr=headband | by=0",
+    yoga: "@2 by=2 lg=kb e=c m=s t=60 || rear p=5 e=c m=n br=1",
+    ninja: "by=3 lg=cr e=a pr=ninjaband || jump e=a m=n pr=ninjaband || lg=wide by=2 e=a pr=ninjaband t=-20",
+    superhero: "jump e=w m=s pr=cape || @4 jump e=h m=s pr=cape t=40 | t=20 || lg=wide e=a m=s pr=cape",
+    statue: "rear p=5 e=c m=n t=0 || sit e=h m=o hy=-1",
+    mime_box: "rear p=2 e=w m=n || rear p=1 e=s m=n || sit p=2 e=w m=o",
+    bubble_blow: "@3 sit p=1 e=h m=o pr=bubblewand bl | m=n",
+    magic_trick: "rear p=4 e=w m=s pr=wand || rear p=5 e=c pr=wand || sit e=w m=o pr=wand || rear p=3 e=h m=s pr=wand bl",
+    teleport: "by=2 lg=cr e=c m=n ea=b || jump e=w m=o",
+    shadow_box: "@8 rear p=1 e=a m=n pr=gloves | p=2 sh=1",
+    karate_chop: "rear p=5 e=a m=n pr=karate || lg=kf e=a m=o pr=karate hy=1 || sit e=h m=s pr=karate",
+    proud_pose: "@2 sit e=c m=s pr=crown hy=-2 br=1 t=40 | br=0",
+    ignore_you: "@2 back ea=d t=-10 pr=headphones | t=10",
+    judge_you: "@2 e=a m=n pr=glasses hy=1 | hx=1 || sit e=a pr=glasses",
+    knock_air: "rear p=2 e=a m=s hx=2 || sit e=w m=o || rear p=1 e=a m=s",
+    purr_motor: "@6 lie e=c m=s bl sh=1 | sh=0 br=1",
+    cuddle_self: "@3 lie e=l m=s pr=teddy bl | br=1"
+  };
+
+  // у каждого движения свои кадры: mv_<id>, mv_<id>_2 … по фазам
+  for (var mi = 0; mi < MOVES.length; mi++) {
+    var spec = SPECS[MOVES[mi][0]];
+    if (!spec) continue;
+    var parts = spec.split('||');
+    for (var pi = 0; pi < parts.length && pi < MOVES[mi][2].length; pi++) {
+      var an = 'mv_' + MOVES[mi][0] + (pi ? '_' + (pi + 1) : '');
+      registerAnim(an, parseAnim(parts[pi]));
+      MOVES[mi][2][pi][0] = an;
+    }
+  }
   var BY_ID = {};
   for (var i = 0; i < MOVES.length; i++) BY_ID[MOVES[i][0]] = MOVES[i];
   function count$1() {
@@ -12026,6 +12688,37 @@
       b.dirty = true;
     };
   }
+
+  // свои кадры для 20 основных действий
+  var IA_ANIMS = {
+    ia_sniff: "@6 lg=w1 hy=3 e=c m=n t=30 hx=2 | hy=4 lg=w2",
+    ia_sniff2: "sit e=w m=o hx=2 hy=1",
+    ia_lick: "@6 lg=kf e=c m=o to hy=2 hx=2 | hy=3 hx=3",
+    ia_bite: "@8 lg=wide e=a m=o ea=b hx=3 hy=1 sh=1 | m=n sh=-1",
+    ia_bite2: "@4 sit e=h m=o to | m=s",
+    ia_scratch: "@10 rear p=2 e=a m=n ea=b hx=2 | p=1 sh=1 | p=0 sh=-1",
+    ia_nudge: "@6 lg=kf hx=3 hy=2 e=c m=s t=20 | lg=w1",
+    ia_nudge2: "sit p=1 e=w m=o t=40",
+    ia_sit: "@2 sit e=h m=s t=20 br=1 | br=0 t=-10",
+    ia_sleep: "lie e=c m=n pr=nightcap",
+    ia_sleep2: "@2 sleep e=c m=n pr=nightcap | br=1",
+    ia_guard: "@6 lg=wide by=-2 e=a m=o ea=b t=50 pr=shield | sh=1",
+    ia_guard_dog: "@6 lg=kf e=a m=o pr=shield hy=-1 | m=n",
+    ia_admire: "@3 sit p=2 e=l m=o bl hy=-1 hx=2 | hx=3",
+    ia_measure: "@3 lg=tip by=-3 e=w m=n pr=ruler | hy=-2",
+    ia_measure2: "rear p=5 e=w m=o pr=ruler",
+    ia_knock: "rear p=1 e=w m=s hx=2",
+    ia_knock2: "sit e=w m=n hx=2",
+    ia_peek: "@3 lg=tip by=-2 e=w m=n hx=3 | hx=2",
+    ia_peek2: "sit p=2 e=w m=n hx=3 ea=d",
+    ia_selfie: "rear p=5 e=h m=s pr=camera bl",
+    ia_kiss: "@3 sit e=c m=o hx=3 bl t=30 | m=s",
+    ia_call_cat: "@4 sit e=c m=o pr=megaphone hy=-2 | m=n",
+    ia_call_dog: "@4 lg=wide e=w m=o pr=megaphone | m=n",
+    ia_hug: "@3 rear p=4 e=c m=s bl hx=2 t=40 | p=5 br=1",
+    ia_paw: "@4 sit p=1 e=w m=s hx=2 t=20 | p=2 hx=3"
+  };
+  for (var ian in IA_ANIMS) registerAnim(ian, parseAnim(IA_ANIMS[ian]));
   function step(anim, dur, a, b2) {
     return {
       anim: anim,
@@ -12055,38 +12748,38 @@
     var cat = a.pet.species === 'cat';
     switch (act.id) {
       case 'sniff':
-        return [step('sniff', 1500, pops('question', 1)), step('sniff', 600, wob('bob', 2))];
+        return [step('ia_sniff', 1500, pops('question', 1)), step('ia_sniff2', 600, wob('bob', 2))];
       case 'lick':
-        return [elFx(el, 'wet', 1600), step('eat', 1500, pops('sweat', 3, 450), wob('bob', 1.5))];
+        return [elFx(el, 'wet', 1600), step('ia_lick', 1500, pops('sweat', 3, 450), wob('bob', 1.5))];
       case 'bite':
-        return [step('crouch', 260), elFx(el, 'flash', 700), step('angry', 900, pops('anger', 2), wob('shake', 3)), step('eat', 700)];
+        return [step('crouch', 260), elFx(el, 'flash', 700), step('ia_bite', 900, pops('anger', 2), wob('shake', 3)), step('ia_bite2', 700)];
       case 'scratch':
-        return [elFx(el, 'flash', 1300), step('scratch', 1500, pops('scratch', 2, 600), wob('shake', 1.5))];
+        return [elFx(el, 'flash', 1300), step('ia_scratch', 1500, pops('scratch', 2, 600), wob('shake', 1.5))];
       case 'nudge':
-        return [step('crouch', 300), elFx(el, 'flash', 600), step('walk', 600, function (b, ms) {
+        return [step('crouch', 300), elFx(el, 'flash', 600), step('ia_nudge', 600, function (b, ms) {
           b.ox = Math.sin(Math.min(1, ms / 600) * Math.PI) * 10 * b.ps / 4;
           b.dirty = true;
-        }), step('happy', 700, pops('exclaim', 1))];
+        }), step('ia_nudge2', 700, pops('exclaim', 1))];
       case 'sit':
-        return [step('sit', 2600, wob('lean', 2))];
+        return [step('ia_sit', 2600, wob('lean', 2))];
       case 'sleep':
-        return [step('lie', 700), step('sleep', 3800, pops('zzz', 3, 1200))];
+        return [step('ia_sleep', 700), step('ia_sleep2', 3800, pops('zzz', 3, 1200))];
       case 'dance':
         return mv(a, pick(['happy_dance', 'shuffle', 'moonwalk', 'robot', 'headbang']));
       case 'guard':
-        return grumpy || cat ? [step('hiss', 1200, wob('squish')), step('angry', 900, pops('anger', 2))] : [step('bark', 1400, pops('exclaim', 2)), step('angry', 600)];
+        return grumpy || cat ? [step('ia_guard', 2100, wob('squish'), pops('anger', 2))] : [step('ia_guard_dog', 2000, pops('exclaim', 2))];
       case 'admire':
-        return [elFx(el, 'glow', 1800), step('love', 1900, pops('heart', 3, 550))];
+        return [elFx(el, 'glow', 1800), step('ia_admire', 1900, pops('heart', 3, 550))];
       case 'measure':
-        return [step('idle', 1000, wob('stretch')), step('idle', 900, wob('tall')), step('sit', 500, pops('question', 1))];
+        return [step('ia_measure', 1000, wob('stretch')), step('ia_measure2', 900, wob('tall')), step('ia_measure2', 500, pops('question', 1))];
       case 'knock':
-        return [step('scratch', 300), elFx(el, 'flash', 300), step('sit', 260), step('scratch', 300), elFx(el, 'flash', 300), step('sit', 260), step('scratch', 300), elFx(el, 'flash', 300), step('happy', 600)];
+        return [step('ia_knock', 300), elFx(el, 'flash', 300), step('ia_knock2', 260), step('ia_knock', 300), elFx(el, 'flash', 300), step('ia_knock2', 260), step('ia_knock', 300), elFx(el, 'flash', 300), step('ia_nudge2', 600)];
       case 'roll':
         return mv(a, pick(['roll_over', 'belly_up', 'tumble']));
       case 'peek':
-        return [step('peek', 900, wob('tall')), step('peek', 700, wob('lean', 6)), step('sit', 400)];
+        return [step('ia_peek', 900, wob('tall')), step('ia_peek', 700, wob('lean', 6)), step('ia_peek2', 400)];
       case 'selfie':
-        return [step('happy', 500), elFx(el, 'glow', 900), {
+        return [step('ia_selfie', 500), elFx(el, 'glow', 900), {
           call: function call(b) {
             pop('flash', b.headX(), b.headY() - 10, {
               life: 500
@@ -12094,15 +12787,15 @@
           }
         }].concat(mv(a, 'proud_pose'));
       case 'kiss':
-        return [elFx(el, 'pink', 1500), step('love', 1400, pops('heart', 2, 600), wob('lean', 4))];
+        return [elFx(el, 'pink', 1500), step('ia_kiss', 1400, pops('heart', 2, 600), wob('lean', 4))];
       case 'call':
-        return [step(cat ? 'yawn' : 'bark', 1300, pops('note', 3, 400), wob('bob', 2))];
+        return [step(cat ? 'ia_call_cat' : 'ia_call_dog', 1300, pops('note', 3, 400), wob('bob', 2))];
       case 'hug':
-        return [elFx(el, 'pink', 2000), step('pet', 2100, pops('heart', 2, 900), wob('squish'))];
+        return [elFx(el, 'pink', 2000), step('ia_hug', 2100, pops('heart', 2, 900), wob('squish'))];
       case 'tail':
         return mv(a, pick(['tail_wag', 'wiggle_butt']));
       case 'paw':
-        return [elFx(el, 'glow', 900), step('beg', 1200, pops('sparkle', 2, 500)), step('sit', 400)];
+        return [elFx(el, 'glow', 900), step('ia_paw', 1200, pops('sparkle', 2, 500)), step('ia_paw', 400)];
     }
     if (act.mv) {
       var s = [];
