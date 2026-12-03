@@ -1,9 +1,9 @@
-/* Lampa Pet plugin v1.10.1 | https://github.com/<your-account>/lampa-pet */
+/* Lampa Pet plugin v1.11.0 | https://github.com/<your-account>/lampa-pet */
 (function () {
 
-  var LAMPA_PET_VERSION = "1.10.1";
+  var LAMPA_PET_VERSION = "1.11.0";
 
-  var css = "/* ===== Слой питомца ===== */\n.lpet-layer {\n  position: fixed;\n  left: 0;\n  top: 0;\n  width: 100%;\n  height: 100%;\n  pointer-events: none;\n  z-index: 18; /* над контентом (10) и шапкой (15), под настройками (20), модалками (50), плеером (50) */\n  overflow: hidden;\n}\n.lpet-layer--trailer { z-index: 52; } /* «смотрим трейлер вместе» — над плеером */\n.lpet-fx-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }\n.lpet-actor {\n  position: absolute;\n  left: 0;\n  top: 0;\n  will-change: transform;\n  pointer-events: none;\n}\n.lpet-actor--pointer .lpet-actor__canvas { pointer-events: auto; cursor: pointer; }\n.lpet-actor__inner { transform-origin: 47.9% 100%; -webkit-transform-origin: 47.9% 100%; }\n.lpet-actor__canvas {\n  display: block;\n  image-rendering: pixelated;\n  image-rendering: -moz-crisp-edges;\n  image-rendering: crisp-edges;\n  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.25));\n}\n.lpet-actor--glow .lpet-actor__canvas { animation: lpetGlow 0.35s ease-in-out infinite alternate; -webkit-animation: lpetGlow 0.35s ease-in-out infinite alternate; }\n@keyframes lpetGlow { from { filter: brightness(1) drop-shadow(0 0 2px #fff6b0); } to { filter: brightness(1.6) drop-shadow(0 0 14px #ffe066); } }\n@-webkit-keyframes lpetGlow { from { -webkit-filter: brightness(1); } to { -webkit-filter: brightness(1.6); } }\n\n/* ===== Эффекты ===== */\n.lpet-fx { position: absolute; image-rendering: pixelated; pointer-events: none; }\n.lpet-fx--float { animation: lpetFloat 1.6s ease-out forwards; -webkit-animation: lpetFloat 1.6s ease-out forwards; }\n.lpet-fx--zzz { animation: lpetZzz 2.2s ease-out forwards; -webkit-animation: lpetZzz 2.2s ease-out forwards; }\n.lpet-fx--drop { animation: lpetDrop 0.9s ease-in forwards; -webkit-animation: lpetDrop 0.9s ease-in forwards; }\n.lpet-fx--flash { animation: lpetFlash 0.35s ease-out forwards; -webkit-animation: lpetFlash 0.35s ease-out forwards; }\n.lpet-fx--orbit { animation: lpetOrbit 1.6s linear forwards; -webkit-animation: lpetOrbit 1.6s linear forwards; }\n.lpet-fx--hover { animation: lpetHover 4.2s ease-in-out forwards; -webkit-animation: lpetHover 4.2s ease-in-out forwards; }\n.lpet-fx--prop { animation: lpetPropIn 0.25s ease-out; -webkit-animation: lpetPropIn 0.25s ease-out; }\n.lpet-loot { animation: lpetLoot 2.6s ease-out forwards; -webkit-animation: lpetLoot 2.6s ease-out forwards; }\n.lpet-drop { animation: lpetPropIn 0.3s ease-out, lpetFadeLate 3.5s linear forwards; }\n.lpet-portal { animation: lpetPortal 0.6s linear infinite; -webkit-animation: lpetPortal 0.6s linear infinite; }\n.lpet-laser { animation: lpetBlink 0.3s steps(2) infinite; }\n@keyframes lpetFloat { 0% { transform: translate(0, 0) scale(0.6); opacity: 0; } 15% { opacity: 1; transform: translate(0, -8px) scale(1); } 100% { transform: translate(6px, -70px) scale(1); opacity: 0; } }\n@-webkit-keyframes lpetFloat { 0% { -webkit-transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 100% { -webkit-transform: translate(6px, -70px); opacity: 0; } }\n@keyframes lpetZzz { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(28px, -60px) scale(1.2); opacity: 0; } }\n@-webkit-keyframes lpetZzz { 0% { -webkit-transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; } 100% { -webkit-transform: translate(28px, -60px); opacity: 0; } }\n@keyframes lpetDrop { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(0, 30px); opacity: 0; } }\n@-webkit-keyframes lpetDrop { 0% { -webkit-transform: translate(0, 0); opacity: 1; } 100% { -webkit-transform: translate(0, 30px); opacity: 0; } }\n@keyframes lpetFlash { 0% { transform: scale(0.4); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }\n@-webkit-keyframes lpetFlash { 0% { -webkit-transform: scale(0.4); opacity: 1; } 100% { -webkit-transform: scale(1.6); opacity: 0; } }\n@keyframes lpetOrbit { 0% { transform: rotate(0deg) translate(18px) rotate(0deg); opacity: 1; } 100% { transform: rotate(720deg) translate(18px) rotate(-720deg); opacity: 0; } }\n@-webkit-keyframes lpetOrbit { 0% { -webkit-transform: rotate(0deg) translate(18px); opacity: 1; } 100% { -webkit-transform: rotate(720deg) translate(18px); opacity: 0; } }\n@keyframes lpetHover { 0%, 100% { transform: translate(0, 0); opacity: 0.9; } 50% { transform: translate(6px, -4px); } 95% { opacity: 0.9; } 100% { opacity: 0; } }\n@-webkit-keyframes lpetHover { 0%, 100% { -webkit-transform: translate(0, 0); } 50% { -webkit-transform: translate(6px, -4px); } }\n@keyframes lpetPropIn { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }\n@-webkit-keyframes lpetPropIn { 0% { -webkit-transform: scale(0); } 100% { -webkit-transform: scale(1); } }\n@keyframes lpetLoot { 0% { transform: translate(0, 20px) scale(0); opacity: 0; } 15% { transform: translate(0, 0) scale(1.2); opacity: 1; } 25% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: translate(0, -20px); opacity: 0; } }\n@-webkit-keyframes lpetLoot { 0% { -webkit-transform: scale(0); opacity: 0; } 15% { -webkit-transform: scale(1.2); opacity: 1; } 100% { -webkit-transform: translate(0, -20px); opacity: 0; } }\n@keyframes lpetFadeLate { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }\n@keyframes lpetPortal { 0% { transform: rotate(0deg) scale(1, 1.25); } 100% { transform: rotate(360deg) scale(1, 1.25); } }\n@-webkit-keyframes lpetPortal { 0% { -webkit-transform: rotate(0deg); } 100% { -webkit-transform: rotate(360deg); } }\n@keyframes lpetBlink { 0% { opacity: 1; } 100% { opacity: 0.4; } }\n\n.lpet-bubble {\n  position: absolute;\n  transform: translate(-50%, -100%);\n  -webkit-transform: translate(-50%, -100%);\n  background: #fffdf6;\n  border: 3px solid #1d1a26;\n  padding: 4px 6px;\n  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);\n  animation: lpetPropIn 0.2s ease-out;\n  image-rendering: pixelated;\n  line-height: 0;\n}\n.lpet-bubble:after {\n  content: '';\n  position: absolute;\n  left: 50%;\n  bottom: -9px;\n  margin-left: -4px;\n  border: 4px solid transparent;\n  border-top-color: #1d1a26;\n  border-width: 6px 4px 0 4px;\n}\n.lpet-bubble img { image-rendering: pixelated; }\n.lpet-label {\n  position: absolute;\n  transform: translate(-50%, -100%);\n  -webkit-transform: translate(-50%, -100%);\n  white-space: nowrap;\n  font: bold 1.05em/1.2 sans-serif;\n  color: #fff;\n  background: rgba(29, 26, 38, 0.88);\n  border: 2px solid #ffd23d;\n  border-radius: 0.4em;\n  padding: 0.2em 0.6em;\n  text-shadow: 0 2px 0 #000;\n  animation: lpetLabel 2.6s ease-out forwards;\n  -webkit-animation: lpetLabel 2.6s ease-out forwards;\n}\n.lpet-label--big { font-size: 1.4em; border-color: #ff6fae; }\n.lpet-label--food { border-color: #ff9f43; }\n.lpet-label--loot { font-size: 0.9em; border-color: #4fa3ff; }\n@keyframes lpetLabel { 0% { opacity: 0; margin-top: 10px; } 10% { opacity: 1; margin-top: 0; } 85% { opacity: 1; } 100% { opacity: 0; margin-top: -16px; } }\n@-webkit-keyframes lpetLabel { 0% { opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }\n\n/* Взаимодействие с интерфейсом Lampa — только кратковременные визуальные эффекты */\n.lpet-scratch {\n  position: absolute;\n  z-index: 3;\n  width: 26%;\n  height: auto;\n  pointer-events: none;\n  image-rendering: pixelated;\n  opacity: 0.85;\n  transition: opacity 3s;\n}\n.lpet-scratch--fade { opacity: 0; }\n.lpet-wobble { animation: lpetWobble 0.7s ease-in-out; -webkit-animation: lpetWobble 0.7s ease-in-out; display: inline-block; }\n@keyframes lpetWobble { 0%, 100% { transform: rotate(0deg); } 20% { transform: rotate(-3deg) translateY(-3px); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-2deg) translateY(-2px); } 80% { transform: rotate(1deg); } }\n@-webkit-keyframes lpetWobble { 0%, 100% { -webkit-transform: rotate(0deg); } 30% { -webkit-transform: rotate(-3deg); } 60% { -webkit-transform: rotate(3deg); } }\n.lpet-nudge-r { animation: lpetNudgeR 0.7s ease-out; -webkit-animation: lpetNudgeR 0.7s ease-out; }\n.lpet-nudge-l { animation: lpetNudgeL 0.7s ease-out; -webkit-animation: lpetNudgeL 0.7s ease-out; }\n@keyframes lpetNudgeR { 0%, 100% { margin-left: 0; } 30% { margin-left: 14px; } 60% { margin-left: 6px; } }\n@keyframes lpetNudgeL { 0%, 100% { margin-left: 0; } 30% { margin-left: -14px; } 60% { margin-left: -6px; } }\n@-webkit-keyframes lpetNudgeR { 0%, 100% { margin-left: 0; } 30% { margin-left: 14px; } }\n@-webkit-keyframes lpetNudgeL { 0%, 100% { margin-left: 0; } 30% { margin-left: -14px; } }\n.lpet-hit { animation: lpetHit 0.3s ease-out; -webkit-animation: lpetHit 0.3s ease-out; }\n@keyframes lpetHit { 0%, 100% { filter: none; } 30% { filter: brightness(1.8) saturate(0.4); } }\n@-webkit-keyframes lpetHit { 0%, 100% { -webkit-filter: none; } 30% { -webkit-filter: brightness(1.8); } }\n.lpet-zap { animation: lpetZap 0.5s ease-out; -webkit-animation: lpetZap 0.5s ease-out; }\n@keyframes lpetZap { 0%, 100% { filter: none; } 30% { filter: hue-rotate(120deg) brightness(1.5); } }\n@-webkit-keyframes lpetZap { 0%, 100% { -webkit-filter: none; } 30% { -webkit-filter: hue-rotate(120deg); } }\n\n/* ===== Меню Lampa Pet ===== */\n.lpet-menu { display: flex; display: -webkit-box; display: -webkit-flex; height: 100%; color: #fff; font-family: inherit; }\n.lpet-menu__tabs {\n  width: 17em;\n  flex-shrink: 0;\n  -webkit-flex-shrink: 0;\n  padding: 1em 1em 1em 1.5em;\n  box-sizing: border-box;\n}\n.lpet-menu__content { flex: 1; -webkit-box-flex: 1; -webkit-flex: 1; min-width: 0; position: relative; }\n.lpet-menu__body { padding: 1em 2em 4em 1em; }\n.lpet-menu__logo { display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; font-size: 1.5em; font-weight: bold; margin-bottom: 0.8em; }\n.lpet-menu__logo img { margin-right: 0.4em; }\n.lpet-tab {\n  display: flex;\n  display: -webkit-flex;\n  align-items: center;\n  -webkit-align-items: center;\n  padding: 0.7em 0.9em;\n  margin-bottom: 0.35em;\n  border-radius: 0.6em;\n  border: 2px solid transparent;\n  background: rgba(255, 255, 255, 0.04);\n  font-size: 1.1em;\n}\n.lpet-tab img { margin-right: 0.7em; image-rendering: pixelated; }\n.lpet-tab--active { background: rgba(255, 210, 61, 0.14); border-color: rgba(255, 210, 61, 0.45); }\n.lpet-tab.focus, .lpet-btn.focus, .lpet-tile.focus, .lpet-set.focus, .lpet-ach.focus, .lpet-list__item.focus {\n  background: #ffd23d !important;\n  color: #1d1a26 !important;\n  border-color: #fff !important;\n  box-shadow: 0 0 0 3px rgba(255, 210, 61, 0.35), 4px 4px 0 rgba(0, 0, 0, 0.4);\n}\n.lpet-section { margin: 1.4em 0 0.6em; }\n.lpet-section__title {\n  font-size: 1.3em;\n  font-weight: bold;\n  display: inline-block;\n  background: #ffd23d;\n  color: #1d1a26;\n  padding: 0.15em 0.7em;\n  border-radius: 0.4em;\n  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);\n  margin-bottom: 0.7em;\n}\n.lpet-hero { display: flex; display: -webkit-flex; align-items: flex-start; -webkit-align-items: flex-start; background: rgba(255, 255, 255, 0.05); border: 2px solid rgba(155, 107, 255, 0.5); border-radius: 1em; padding: 1em; box-shadow: 0 0 24px rgba(155, 107, 255, 0.2) inset; }\n.lpet-hero__pic { flex-shrink: 0; -webkit-flex-shrink: 0; background: radial-gradient(circle at 50% 70%, rgba(255, 210, 61, 0.18), transparent 70%); border-radius: 1em; margin-right: 1.4em; }\n.lpet-portrait canvas, .lpet-thumb canvas, .lpet-tile__pic canvas, .lpet-modal__pic canvas { image-rendering: pixelated; display: block; }\n.lpet-hero__info { flex: 1; -webkit-flex: 1; min-width: 0; }\n.lpet-hero__name { font-size: 2em; font-weight: bold; margin-bottom: 0.15em; }\n.lpet-hero__sub { opacity: 0.75; margin-bottom: 0.8em; font-size: 1.05em; }\n.lpet-sex { color: #6aa8ff; }\n.lpet-sex--m { color: #4aa8ff; }\n.lpet-sex--f { color: #ff6fae; }\n.lpet-menu__ver { margin: -0.6em 0 0.6em; opacity: 0.55; font-size: 0.85em; }\n.lpet-rarity { font-size: 0.45em; vertical-align: middle; border: 2px solid; border-radius: 0.4em; padding: 0.1em 0.5em; text-transform: uppercase; letter-spacing: 0.05em; }\n.lpet-kv { display: grid; grid-template-columns: auto 1fr; grid-gap: 0.25em 1em; margin-bottom: 0.8em; font-size: 1.02em; }\n.lpet-kv__k { opacity: 0.6; }\n.lpet-kv__v { font-weight: 500; }\n.lpet-dim { opacity: 0.55; font-weight: normal; }\n.lpet-bars { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 0.6em 1.6em; }\n.lpet-bars--3 { grid-template-columns: 1fr 1fr 1fr; }\n.lpet-bar { margin-bottom: 0.3em; }\n.lpet-bar__head { display: flex; display: -webkit-flex; justify-content: space-between; -webkit-justify-content: space-between; font-size: 0.95em; margin-bottom: 0.25em; }\n.lpet-bar__track { height: 0.75em; background: rgba(0, 0, 0, 0.45); border: 2px solid rgba(255, 255, 255, 0.25); border-radius: 0.2em; overflow: hidden; }\n.lpet-bar__fill { height: 100%; background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.25) 50%, transparent 50%); background-size: 8px 8px; }\n.lpet-row { display: flex; display: -webkit-flex; flex-wrap: wrap; -webkit-flex-wrap: wrap; margin: 0 -0.3em; }\n.lpet-btn {\n  display: flex;\n  display: -webkit-flex;\n  align-items: center;\n  -webkit-align-items: center;\n  margin: 0.3em;\n  padding: 0.65em 1.1em;\n  border-radius: 0.6em;\n  background: rgba(255, 255, 255, 0.08);\n  border: 2px solid rgba(255, 255, 255, 0.15);\n  font-size: 1.05em;\n}\n.lpet-btn img { margin-right: 0.5em; image-rendering: pixelated; }\n.lpet-btn--accent { background: rgba(255, 159, 67, 0.22); border-color: rgba(255, 159, 67, 0.6); }\n.lpet-btn--active { background: rgba(155, 107, 255, 0.35); border-color: #9b6bff; }\n.lpet-note { opacity: 0.8; margin: 0.4em 0; line-height: 1.45; font-size: 1em; }\n.lpet-note--grid { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-gap: 0.2em 1em; }\n.lpet-list__item { padding: 0.45em 0.7em; border-radius: 0.4em; border: 2px solid transparent; margin-bottom: 0.15em; background: rgba(255, 255, 255, 0.03); }\n.lpet-grid { display: flex; display: -webkit-flex; flex-wrap: wrap; -webkit-flex-wrap: wrap; margin: 0.6em -0.35em; }\n.lpet-tile {\n  position: relative;\n  width: 10.5em;\n  margin: 0.35em;\n  padding: 0.5em;\n  box-sizing: border-box;\n  border-radius: 0.7em;\n  border: 3px solid;\n  background: rgba(255, 255, 255, 0.05);\n  text-align: center;\n}\n.lpet-tile--small { width: 9em; }\n.lpet-tile--pet { width: 12.5em; }\n.lpet-tile--on { background: rgba(95, 211, 138, 0.16); }\n.lpet-tile--locked { opacity: 0.55; }\n.lpet-tile__pic { min-height: 5.5em; display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; justify-content: center; -webkit-justify-content: center; }\n.lpet-tile__pic img { image-rendering: pixelated; }\n.lpet-tile__name { font-weight: bold; font-size: 0.95em; margin-top: 0.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.lpet-tile__rar { font-size: 0.78em; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.lpet-tile__badge { position: absolute; right: 0.4em; top: 0.3em; background: #5fd38a; color: #1d1a26; font-weight: bold; border-radius: 50%; width: 1.4em; height: 1.4em; line-height: 1.4em; }\n.lpet-wardrobe { display: flex; display: -webkit-flex; align-items: flex-start; -webkit-align-items: flex-start; }\n.lpet-wardrobe__preview { flex-shrink: 0; -webkit-flex-shrink: 0; margin-right: 1.5em; text-align: center; background: rgba(255, 255, 255, 0.05); border: 2px solid rgba(155, 107, 255, 0.45); border-radius: 1em; padding: 0.5em; width: 18em; box-sizing: border-box; }\n.lpet-wardrobe__preview canvas { margin: 0 auto; }\n.lpet-wardrobe__name { font-size: 0.95em; min-height: 2.6em; opacity: 0.9; }\n.lpet-wardrobe__right { flex: 1; -webkit-flex: 1; }\n.lpet-chip { display: inline-flex; display: -webkit-inline-flex; align-items: center; -webkit-align-items: center; background: rgba(255, 255, 255, 0.07); border-radius: 0.5em; padding: 0.3em 0.7em; margin: 0.25em; }\n.lpet-chip img { margin-right: 0.4em; image-rendering: pixelated; }\n.lpet-row--wrap { flex-wrap: wrap; }\n.lpet-ach { display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; padding: 0.7em 1em; margin-bottom: 0.5em; border-radius: 0.7em; background: rgba(255, 255, 255, 0.05); border: 2px solid rgba(255, 255, 255, 0.1); }\n.lpet-ach--done { border-color: rgba(95, 211, 138, 0.55); background: rgba(95, 211, 138, 0.08); }\n.lpet-ach__icon { margin-right: 1em; }\n.lpet-ach__icon img { image-rendering: pixelated; }\n.lpet-ach__mid { flex: 1; -webkit-flex: 1; min-width: 0; }\n.lpet-ach__name { font-weight: bold; font-size: 1.1em; }\n.lpet-ach__desc { opacity: 0.7; font-size: 0.92em; margin-bottom: 0.2em; }\n.lpet-ach__reward { width: 11em; text-align: right; font-size: 0.9em; opacity: 0.85; margin-left: 1em; }\n.lpet-settings { max-width: 52em; }\n.lpet-set { display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; justify-content: space-between; -webkit-justify-content: space-between; padding: 0.75em 1em; margin-bottom: 0.35em; border-radius: 0.6em; background: rgba(255, 255, 255, 0.05); border: 2px solid transparent; }\n.lpet-set__name { font-size: 1.1em; }\n.lpet-set__descr { font-size: 0.85em; opacity: 0.6; margin-top: 0.15em; }\n.lpet-set__v { font-weight: bold; margin-left: 1em; white-space: nowrap; max-width: 18em; overflow: hidden; text-overflow: ellipsis; }\n.lpet-empty { padding: 2em; opacity: 0.7; }\n.lpet-modal { text-align: center; }\n.lpet-modal__pic { display: inline-block; margin-bottom: 1em; }\n.lpet-modal .lpet-kv { text-align: left; }\n.lpet-code { font-family: monospace; font-size: 1.1em; word-break: break-all; background: rgba(0, 0, 0, 0.35); border: 2px dashed #ffd23d; padding: 0.8em; border-radius: 0.5em; margin-bottom: 0.8em; user-select: text; -webkit-user-select: text; }\n.lpet-code--short { font-size: 3em; letter-spacing: 0.25em; font-weight: bold; }\n.lpet-export { width: 100%; height: 12em; background: rgba(0, 0, 0, 0.4); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); font-family: monospace; font-size: 0.8em; }\n.lpet-menu-icon img, .lpet-head-icon img { image-rendering: pixelated; }\n.lpet-head-icon { display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; justify-content: center; -webkit-justify-content: center; }\n\n@media screen and (max-width: 767px) {\n  .lpet-menu { display: block; }\n  .lpet-menu__tabs { width: auto; display: flex; display: -webkit-flex; flex-wrap: wrap; -webkit-flex-wrap: wrap; padding: 0.5em; }\n  .lpet-menu__logo { width: 100%; }\n  .lpet-tab { margin-right: 0.3em; }\n  .lpet-hero, .lpet-wardrobe { display: block; }\n  .lpet-hero__pic { margin: 0 0 1em; }\n  .lpet-bars, .lpet-bars--3, .lpet-note--grid { grid-template-columns: 1fr; }\n  .lpet-wardrobe__preview { width: auto; margin: 0 0 1em; }\n  .lpet-hero__pic canvas, .lpet-wardrobe__preview canvas { max-width: 100%; height: auto; }\n}\n\n/* «В зубах»: визуальная копия элемента; сам элемент Lampa остаётся на месте полупрозрачным */\n.lpet-ghost, .lpet-stolen { visibility: hidden !important; }\n.lpet-carry {\n  position: absolute;\n  left: 0;\n  top: 0;\n  pointer-events: none;\n  transform-origin: 50% 50%;\n  -webkit-transform-origin: 50% 50%;\n  overflow: visible;\n  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45));\n}\n.lpet-carry > * { width: 100% !important; height: 100% !important; box-sizing: border-box; pointer-events: none; }\n.lpet-carry svg { width: 100%; height: 100%; }\n.lpet-carry--return { transition: transform 0.42s ease-in-out, -webkit-transform 0.42s ease-in-out; }\n.lpet-carry--drop { transition: transform 0.65s ease-in, opacity 0.65s ease-in, -webkit-transform 0.65s ease-in; opacity: 0; }\n\n/* ===== Домик питомца, лазер, буквы, клочки ===== */\n.lpet-layer--over { z-index: 21; } /* над экраном «Расширения» (20), под модалками (50) */\n.lpet-house { position: absolute; right: 1.2em; bottom: 0.3em; width: 54px; height: 54px; image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.45)); }\n.lpet-house svg { display: block; }\n.lpet-house__badge { position: absolute; right: -0.5em; top: -0.4em; min-width: 1.3em; padding: 0 0.3em; height: 1.3em; line-height: 1.3em; border-radius: 0.7em; background: #ff5a4f; color: #fff; font: bold 0.85em/1.3em sans-serif; text-align: center; box-shadow: 0 2px 0 #000; }\n.lpet-letter { position: absolute; font: bold 1.6em/1 sans-serif; color: #ffd23d; text-shadow: 0 2px 0 #000; transform: translate(0, 0); -webkit-transform: translate(0, 0); pointer-events: none; }\n.lpet-letter--eat { color: #ff6f6f; }\n.lpet-laser { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #fff 0 25%, #ff2a2a 45%, rgba(255, 0, 0, 0.35) 70%, transparent 72%); box-shadow: 0 0 18px 8px rgba(255, 30, 30, 0.7); transition: transform 0.18s ease-out, -webkit-transform 0.18s ease-out; }\n.lpet-shred { position: absolute; width: 7px; height: 9px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4); animation: lpetShred 1.5s ease-in forwards; -webkit-animation: lpetShred 1.5s ease-in forwards; }\n@keyframes lpetShred { 0% { transform: translate(0, 0) rotate(0deg); opacity: 1; } 100% { transform: translate(18px, 90px) rotate(260deg); opacity: 0; } }\n@-webkit-keyframes lpetShred { 0% { -webkit-transform: translate(0, 0) rotate(0deg); opacity: 1; } 100% { -webkit-transform: translate(18px, 90px) rotate(260deg); opacity: 0; } }\n\n/* ===== Питомец в меню плагина ===== */\n.lpet-buddy { position: relative; margin: 0.4em 0 1em; display: flex; display: -webkit-flex; justify-content: center; -webkit-justify-content: center; }\n.lpet-buddy canvas { image-rendering: pixelated; display: block; }\n.lpet-say { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 0); -webkit-transform: translate(-50%, 0); max-width: 14em; white-space: normal; text-align: center; font: bold 0.95em/1.25 sans-serif; color: #fff; background: rgba(29, 26, 38, 0.95); border: 2px solid #ffd23d; border-radius: 0.5em; padding: 0.3em 0.6em; z-index: 5; pointer-events: none; animation: lpetLabel 3.2s ease-out forwards; -webkit-animation: lpetLabel 3.2s ease-out forwards; }\n.lpet-say--angry { border-color: #ff5a4f; }\n.lpet-hero__pic { position: relative; }\n.lpet-shake { animation: lpetShake 0.3s linear; -webkit-animation: lpetShake 0.3s linear; }\n@keyframes lpetShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2px) rotate(-1deg); } 75% { transform: translateX(2px) rotate(1deg); } }\n@-webkit-keyframes lpetShake { 0%, 100% { -webkit-transform: translateX(0); } 25% { -webkit-transform: translateX(-2px); } 75% { -webkit-transform: translateX(2px); } }\n.lpet-head-icon { position: relative; }\n.lpet-head-badge { position: absolute; right: -0.2em; top: -0.2em; min-width: 1.2em; height: 1.2em; padding: 0 0.25em; border-radius: 0.6em; background: #ff5a4f; color: #fff; font: bold 0.7em/1.2em sans-serif; text-align: center; box-shadow: 0 1px 0 #000; pointer-events: none; }\n\n/* Домик в меню */\n.lpet-hut { position: relative; margin: 0.4em 0 0.8em; }\n.lpet-hut__roof { width: 70%; height: 3.2em; margin: 0 auto; background: #c0473f; clip-path: polygon(50% 0, 100% 100%, 0 100%); -webkit-clip-path: polygon(50% 0, 100% 100%, 0 100%); }\n.lpet-hut__wall { display: flex; gap: 1em; align-items: flex-end; padding: 1em; border-radius: 0 0 0.8em 0.8em; background: repeating-linear-gradient(0deg, rgba(255,214,150,0.10) 0 1.4em, rgba(255,214,150,0.05) 1.4em 2.8em); border: 2px solid rgba(255, 214, 150, 0.25); border-top: 0; min-height: 9em; }\n.lpet-hut__host { flex: 0 0 auto; }\n.lpet-shelf { flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 0.7em; align-items: flex-end; border-bottom: 0.4em solid #8a5a33; padding-bottom: 0.3em; min-height: 6em; }\n.lpet-shelf__empty { opacity: 0.7; padding: 1em 0; }\n.lpet-shelf__item { width: 8.5em; padding: 0.4em; border-radius: 0.5em; border: 2px solid transparent; background: rgba(0, 0, 0, 0.25); text-align: center; transition: transform 0.25s, opacity 0.25s; animation: lpet-shelf-in 0.5s ease-out both; }\n.lpet-shelf__item.focus { border-color: #fff; background: rgba(255, 255, 255, 0.12); transform: translateY(-0.2em) rotate(-2deg); }\n.lpet-shelf__item--out { transform: translateY(-1.5em) scale(0.3) !important; opacity: 0; }\n.lpet-shelf__pic { height: 5em; display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; }\n.lpet-shelf__pic > * { max-width: 100%; max-height: 100%; transform: scale(0.85); visibility: visible !important; }\n.lpet-shelf__img { max-height: 5em; border-radius: 0.3em; }\n.lpet-shelf__name { font-size: 0.8em; margin-top: 0.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.lpet-shelf__act { font-size: 0.7em; opacity: 0.6; }\n@keyframes lpet-shelf-in { from { transform: translateY(-1em) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }\n\n/* Взаимодействия: временная подсветка объекта Lampa (без сдвига разметки) */\n.lpet-hl--flash { animation: lpetHlFlash 0.3s ease-out; -webkit-animation: lpetHlFlash 0.3s ease-out; }\n.lpet-hl--glow { animation: lpetHlGlow 1s ease-in-out; -webkit-animation: lpetHlGlow 1s ease-in-out; }\n.lpet-hl--pink { animation: lpetHlPink 1.4s ease-in-out; -webkit-animation: lpetHlPink 1.4s ease-in-out; }\n.lpet-hl--wet { animation: lpetHlWet 1.6s ease-in-out; -webkit-animation: lpetHlWet 1.6s ease-in-out; }\n@keyframes lpetHlFlash { 0% { filter: brightness(1.8); } 100% { filter: none; } }\n@-webkit-keyframes lpetHlFlash { 0% { -webkit-filter: brightness(1.8); } 100% { -webkit-filter: none; } }\n@keyframes lpetHlGlow { 0%, 100% { box-shadow: none; } 50% { box-shadow: 0 0 1.2em 0.2em rgba(255, 230, 120, 0.85); } }\n@-webkit-keyframes lpetHlGlow { 0%, 100% { box-shadow: none; } 50% { box-shadow: 0 0 1.2em 0.2em rgba(255, 230, 120, 0.85); } }\n@keyframes lpetHlPink { 0%, 100% { box-shadow: none; filter: none; } 50% { box-shadow: 0 0 1.2em 0.2em rgba(255, 110, 175, 0.85); filter: saturate(1.4); } }\n@-webkit-keyframes lpetHlPink { 0%, 100% { box-shadow: none; } 50% { box-shadow: 0 0 1.2em 0.2em rgba(255, 110, 175, 0.85); } }\n@keyframes lpetHlWet { 0%, 100% { filter: none; } 40% { filter: saturate(1.6) brightness(1.25) hue-rotate(-12deg); } }\n@-webkit-keyframes lpetHlWet { 0%, 100% { -webkit-filter: none; } 40% { -webkit-filter: saturate(1.6) brightness(1.25); } }\n\n.lpet-actor--held .lpet-actor__canvas { cursor: grabbing; }\n.lpet-actor--pointer .lpet-actor__canvas { cursor: grab; touch-action: none; }\n\n/* Секретное меню */\n.lpet-secgrid { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0.3em 0 0.8em; max-width: 100%; }\n.lpet-secgrid .lpet-btn { margin: 0; white-space: normal; flex: 0 1 auto; max-width: 100%; }\n.lpet-btn--sec { font-size: 0.85em; padding: 0.4em 0.7em; }\n\n/* Тест-панель поверх главного экрана */\n.lpet-tp { position: fixed; right: 0.8em; top: 4.5em; width: 20em; max-width: 46vw; max-height: 78vh; z-index: 60; display: flex; flex-direction: column; background: rgba(22, 20, 30, 0.93); color: #fff; border: 2px solid #ffd23d; border-radius: 0.8em; box-shadow: 0 0.4em 2em rgba(0, 0, 0, 0.6); font-size: 0.9em; overflow: hidden; }\n.lpet-tp--min { max-height: none; width: auto; }\n.lpet-tp--min .lpet-tp__tabs, .lpet-tp--min .lpet-tp__body, .lpet-tp--min .lpet-tp__now { display: none; }\n.lpet-tp__head { display: flex; align-items: center; gap: 0.3em; padding: 0.4em 0.5em; background: #ffd23d; color: #1d1a26; font-weight: 700; }\n.lpet-tp__title { flex: 1 1 auto; cursor: pointer; white-space: nowrap; }\n.lpet-tp__tabs { display: flex; flex-wrap: wrap; gap: 0.3em; padding: 0.4em; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }\n.lpet-tp__body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0.4em; touch-action: pan-y; }\n.lpet-tp__sub { font-weight: 700; color: #ffd23d; margin: 0.4em 0 0.3em; }\n.lpet-tp__list { display: flex; flex-wrap: wrap; gap: 0.3em; }\n.lpet-tp__btn { padding: 0.35em 0.6em; border-radius: 0.5em; background: rgba(255, 255, 255, 0.1); cursor: pointer; user-select: none; -webkit-user-select: none; line-height: 1.2; }\n.lpet-tp__btn:active { background: #ffd23d; color: #1d1a26; }\n.lpet-tp__btn--on { background: #ffd23d; color: #1d1a26; }\n.lpet-tp__btn--off { opacity: 0.4; }\n.lpet-tp__icon { background: rgba(0, 0, 0, 0.15); color: #1d1a26; font-weight: 700; padding: 0.1em 0.55em; }\n.lpet-tp__now { padding: 0.4em 0.6em; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 0.85em; opacity: 0.85; }\n\n/* Образы фильмов: паутина, трос */\n.lpet-line { position: absolute; height: 2px; background: #ffffff; transform-origin: 0 50%; -webkit-transform-origin: 0 50%; pointer-events: none; box-shadow: 0 0 2px rgba(0, 0, 0, 0.7); }\n.lpet-line--web { height: 2px; background: repeating-linear-gradient(90deg, #ffffff 0, #ffffff 7px, #cfd6e4 7px, #cfd6e4 9px); }\n.lpet-line--rope { height: 3px; background: #c98a52; }\n.lpet-label--small { font-size: 0.75em; padding: 0.15em 0.45em; }\n";
+  var css = "/* ===== Слой питомца ===== */\n.lpet-layer {\n  position: fixed;\n  left: 0;\n  top: 0;\n  width: 100%;\n  height: 100%;\n  pointer-events: none;\n  z-index: 18; /* над контентом (10) и шапкой (15), под настройками (20), модалками (50), плеером (50) */\n  overflow: hidden;\n}\n.lpet-layer--trailer { z-index: 52; } /* «смотрим трейлер вместе» — над плеером */\n.lpet-fx-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }\n.lpet-actor {\n  position: absolute;\n  left: 0;\n  top: 0;\n  will-change: transform;\n  pointer-events: none;\n}\n.lpet-actor--pointer .lpet-actor__canvas { pointer-events: auto; cursor: pointer; }\n.lpet-actor__inner { transform-origin: 47.9% 100%; -webkit-transform-origin: 47.9% 100%; }\n.lpet-actor__canvas {\n  display: block;\n  image-rendering: pixelated;\n  image-rendering: -moz-crisp-edges;\n  image-rendering: crisp-edges;\n  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.25));\n}\n.lpet-actor--glow .lpet-actor__canvas { animation: lpetGlow 0.35s ease-in-out infinite alternate; -webkit-animation: lpetGlow 0.35s ease-in-out infinite alternate; }\n@keyframes lpetGlow { from { filter: brightness(1) drop-shadow(0 0 2px #fff6b0); } to { filter: brightness(1.6) drop-shadow(0 0 14px #ffe066); } }\n@-webkit-keyframes lpetGlow { from { -webkit-filter: brightness(1); } to { -webkit-filter: brightness(1.6); } }\n\n/* ===== Эффекты ===== */\n.lpet-fx { position: absolute; image-rendering: pixelated; pointer-events: none; }\n.lpet-fx--float { animation: lpetFloat 1.6s ease-out forwards; -webkit-animation: lpetFloat 1.6s ease-out forwards; }\n.lpet-fx--zzz { animation: lpetZzz 2.2s ease-out forwards; -webkit-animation: lpetZzz 2.2s ease-out forwards; }\n.lpet-fx--drop { animation: lpetDrop 0.9s ease-in forwards; -webkit-animation: lpetDrop 0.9s ease-in forwards; }\n.lpet-fx--flash { animation: lpetFlash 0.35s ease-out forwards; -webkit-animation: lpetFlash 0.35s ease-out forwards; }\n.lpet-fx--orbit { animation: lpetOrbit 1.6s linear forwards; -webkit-animation: lpetOrbit 1.6s linear forwards; }\n.lpet-fx--hover { animation: lpetHover 4.2s ease-in-out forwards; -webkit-animation: lpetHover 4.2s ease-in-out forwards; }\n.lpet-fx--prop { animation: lpetPropIn 0.25s ease-out; -webkit-animation: lpetPropIn 0.25s ease-out; }\n.lpet-loot { animation: lpetLoot 2.6s ease-out forwards; -webkit-animation: lpetLoot 2.6s ease-out forwards; }\n.lpet-drop { animation: lpetPropIn 0.3s ease-out, lpetFadeLate 3.5s linear forwards; }\n.lpet-portal { animation: lpetPortal 0.6s linear infinite; -webkit-animation: lpetPortal 0.6s linear infinite; }\n.lpet-laser { animation: lpetBlink 0.3s steps(2) infinite; }\n@keyframes lpetFloat { 0% { transform: translate(0, 0) scale(0.6); opacity: 0; } 15% { opacity: 1; transform: translate(0, -8px) scale(1); } 100% { transform: translate(6px, -70px) scale(1); opacity: 0; } }\n@-webkit-keyframes lpetFloat { 0% { -webkit-transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 100% { -webkit-transform: translate(6px, -70px); opacity: 0; } }\n@keyframes lpetZzz { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(28px, -60px) scale(1.2); opacity: 0; } }\n@-webkit-keyframes lpetZzz { 0% { -webkit-transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; } 100% { -webkit-transform: translate(28px, -60px); opacity: 0; } }\n@keyframes lpetDrop { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(0, 30px); opacity: 0; } }\n@-webkit-keyframes lpetDrop { 0% { -webkit-transform: translate(0, 0); opacity: 1; } 100% { -webkit-transform: translate(0, 30px); opacity: 0; } }\n@keyframes lpetFlash { 0% { transform: scale(0.4); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }\n@-webkit-keyframes lpetFlash { 0% { -webkit-transform: scale(0.4); opacity: 1; } 100% { -webkit-transform: scale(1.6); opacity: 0; } }\n@keyframes lpetOrbit { 0% { transform: rotate(0deg) translate(18px) rotate(0deg); opacity: 1; } 100% { transform: rotate(720deg) translate(18px) rotate(-720deg); opacity: 0; } }\n@-webkit-keyframes lpetOrbit { 0% { -webkit-transform: rotate(0deg) translate(18px); opacity: 1; } 100% { -webkit-transform: rotate(720deg) translate(18px); opacity: 0; } }\n@keyframes lpetHover { 0%, 100% { transform: translate(0, 0); opacity: 0.9; } 50% { transform: translate(6px, -4px); } 95% { opacity: 0.9; } 100% { opacity: 0; } }\n@-webkit-keyframes lpetHover { 0%, 100% { -webkit-transform: translate(0, 0); } 50% { -webkit-transform: translate(6px, -4px); } }\n@keyframes lpetPropIn { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }\n@-webkit-keyframes lpetPropIn { 0% { -webkit-transform: scale(0); } 100% { -webkit-transform: scale(1); } }\n@keyframes lpetLoot { 0% { transform: translate(0, 20px) scale(0); opacity: 0; } 15% { transform: translate(0, 0) scale(1.2); opacity: 1; } 25% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: translate(0, -20px); opacity: 0; } }\n@-webkit-keyframes lpetLoot { 0% { -webkit-transform: scale(0); opacity: 0; } 15% { -webkit-transform: scale(1.2); opacity: 1; } 100% { -webkit-transform: translate(0, -20px); opacity: 0; } }\n@keyframes lpetFadeLate { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }\n@keyframes lpetPortal { 0% { transform: rotate(0deg) scale(1, 1.25); } 100% { transform: rotate(360deg) scale(1, 1.25); } }\n@-webkit-keyframes lpetPortal { 0% { -webkit-transform: rotate(0deg); } 100% { -webkit-transform: rotate(360deg); } }\n@keyframes lpetBlink { 0% { opacity: 1; } 100% { opacity: 0.4; } }\n\n.lpet-bubble {\n  position: absolute;\n  transform: translate(-50%, -100%);\n  -webkit-transform: translate(-50%, -100%);\n  background: #fffdf6;\n  border: 3px solid #1d1a26;\n  padding: 4px 6px;\n  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);\n  animation: lpetPropIn 0.2s ease-out;\n  image-rendering: pixelated;\n  line-height: 0;\n}\n.lpet-bubble:after {\n  content: '';\n  position: absolute;\n  left: 50%;\n  bottom: -9px;\n  margin-left: -4px;\n  border: 4px solid transparent;\n  border-top-color: #1d1a26;\n  border-width: 6px 4px 0 4px;\n}\n.lpet-bubble img { image-rendering: pixelated; }\n.lpet-label {\n  position: absolute;\n  transform: translate(-50%, -100%);\n  -webkit-transform: translate(-50%, -100%);\n  white-space: nowrap;\n  font: bold 1.05em/1.2 sans-serif;\n  color: #fff;\n  background: rgba(29, 26, 38, 0.88);\n  border: 2px solid #ffd23d;\n  border-radius: 0.4em;\n  padding: 0.2em 0.6em;\n  text-shadow: 0 2px 0 #000;\n  animation: lpetLabel 2.6s ease-out forwards;\n  -webkit-animation: lpetLabel 2.6s ease-out forwards;\n}\n.lpet-label--big { font-size: 1.4em; border-color: #ff6fae; }\n.lpet-label--food { border-color: #ff9f43; }\n.lpet-label--loot { font-size: 0.9em; border-color: #4fa3ff; }\n@keyframes lpetLabel { 0% { opacity: 0; margin-top: 10px; } 10% { opacity: 1; margin-top: 0; } 85% { opacity: 1; } 100% { opacity: 0; margin-top: -16px; } }\n@-webkit-keyframes lpetLabel { 0% { opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }\n\n/* Взаимодействие с интерфейсом Lampa — только кратковременные визуальные эффекты */\n.lpet-scratch {\n  position: absolute;\n  z-index: 3;\n  width: 26%;\n  height: auto;\n  pointer-events: none;\n  image-rendering: pixelated;\n  opacity: 0.85;\n  transition: opacity 3s;\n}\n.lpet-scratch--fade { opacity: 0; }\n.lpet-wobble { animation: lpetWobble 0.7s ease-in-out; -webkit-animation: lpetWobble 0.7s ease-in-out; display: inline-block; }\n@keyframes lpetWobble { 0%, 100% { transform: rotate(0deg); } 20% { transform: rotate(-3deg) translateY(-3px); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-2deg) translateY(-2px); } 80% { transform: rotate(1deg); } }\n@-webkit-keyframes lpetWobble { 0%, 100% { -webkit-transform: rotate(0deg); } 30% { -webkit-transform: rotate(-3deg); } 60% { -webkit-transform: rotate(3deg); } }\n.lpet-nudge-r { animation: lpetNudgeR 0.7s ease-out; -webkit-animation: lpetNudgeR 0.7s ease-out; }\n.lpet-nudge-l { animation: lpetNudgeL 0.7s ease-out; -webkit-animation: lpetNudgeL 0.7s ease-out; }\n@keyframes lpetNudgeR { 0%, 100% { margin-left: 0; } 30% { margin-left: 14px; } 60% { margin-left: 6px; } }\n@keyframes lpetNudgeL { 0%, 100% { margin-left: 0; } 30% { margin-left: -14px; } 60% { margin-left: -6px; } }\n@-webkit-keyframes lpetNudgeR { 0%, 100% { margin-left: 0; } 30% { margin-left: 14px; } }\n@-webkit-keyframes lpetNudgeL { 0%, 100% { margin-left: 0; } 30% { margin-left: -14px; } }\n.lpet-hit { animation: lpetHit 0.3s ease-out; -webkit-animation: lpetHit 0.3s ease-out; }\n@keyframes lpetHit { 0%, 100% { filter: none; } 30% { filter: brightness(1.8) saturate(0.4); } }\n@-webkit-keyframes lpetHit { 0%, 100% { -webkit-filter: none; } 30% { -webkit-filter: brightness(1.8); } }\n.lpet-zap { animation: lpetZap 0.5s ease-out; -webkit-animation: lpetZap 0.5s ease-out; }\n@keyframes lpetZap { 0%, 100% { filter: none; } 30% { filter: hue-rotate(120deg) brightness(1.5); } }\n@-webkit-keyframes lpetZap { 0%, 100% { -webkit-filter: none; } 30% { -webkit-filter: hue-rotate(120deg); } }\n\n/* ===== Меню Lampa Pet ===== */\n.lpet-menu { display: flex; display: -webkit-box; display: -webkit-flex; height: 100%; color: #fff; font-family: inherit; }\n.lpet-menu__tabs {\n  width: 17em;\n  flex-shrink: 0;\n  -webkit-flex-shrink: 0;\n  padding: 1em 1em 1em 1.5em;\n  box-sizing: border-box;\n}\n.lpet-menu__content { flex: 1; -webkit-box-flex: 1; -webkit-flex: 1; min-width: 0; position: relative; }\n.lpet-menu__body { padding: 1em 2em 4em 1em; }\n.lpet-menu__logo { display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; font-size: 1.5em; font-weight: bold; margin-bottom: 0.8em; }\n.lpet-menu__logo img { margin-right: 0.4em; }\n.lpet-tab {\n  display: flex;\n  display: -webkit-flex;\n  align-items: center;\n  -webkit-align-items: center;\n  padding: 0.7em 0.9em;\n  margin-bottom: 0.35em;\n  border-radius: 0.6em;\n  border: 2px solid transparent;\n  background: rgba(255, 255, 255, 0.04);\n  font-size: 1.1em;\n}\n.lpet-tab img { margin-right: 0.7em; image-rendering: pixelated; }\n.lpet-tab--active { background: rgba(255, 210, 61, 0.14); border-color: rgba(255, 210, 61, 0.45); }\n.lpet-tab.focus, .lpet-btn.focus, .lpet-tile.focus, .lpet-set.focus, .lpet-ach.focus, .lpet-list__item.focus {\n  background: #ffd23d !important;\n  color: #1d1a26 !important;\n  border-color: #fff !important;\n  box-shadow: 0 0 0 3px rgba(255, 210, 61, 0.35), 4px 4px 0 rgba(0, 0, 0, 0.4);\n}\n.lpet-section { margin: 1.4em 0 0.6em; }\n.lpet-section__title {\n  font-size: 1.3em;\n  font-weight: bold;\n  display: inline-block;\n  background: #ffd23d;\n  color: #1d1a26;\n  padding: 0.15em 0.7em;\n  border-radius: 0.4em;\n  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);\n  margin-bottom: 0.7em;\n}\n.lpet-hero { display: flex; display: -webkit-flex; align-items: flex-start; -webkit-align-items: flex-start; background: rgba(255, 255, 255, 0.05); border: 2px solid rgba(155, 107, 255, 0.5); border-radius: 1em; padding: 1em; box-shadow: 0 0 24px rgba(155, 107, 255, 0.2) inset; }\n.lpet-hero__pic { flex-shrink: 0; -webkit-flex-shrink: 0; background: radial-gradient(circle at 50% 70%, rgba(255, 210, 61, 0.18), transparent 70%); border-radius: 1em; margin-right: 1.4em; }\n.lpet-portrait canvas, .lpet-thumb canvas, .lpet-tile__pic canvas, .lpet-modal__pic canvas { image-rendering: pixelated; display: block; }\n.lpet-hero__info { flex: 1; -webkit-flex: 1; min-width: 0; }\n.lpet-hero__name { font-size: 2em; font-weight: bold; margin-bottom: 0.15em; }\n.lpet-hero__sub { opacity: 0.75; margin-bottom: 0.8em; font-size: 1.05em; }\n.lpet-sex { color: #6aa8ff; }\n.lpet-sex--m { color: #4aa8ff; }\n.lpet-sex--f { color: #ff6fae; }\n.lpet-menu__ver { margin: -0.6em 0 0.6em; opacity: 0.55; font-size: 0.85em; }\n.lpet-rarity { font-size: 0.45em; vertical-align: middle; border: 2px solid; border-radius: 0.4em; padding: 0.1em 0.5em; text-transform: uppercase; letter-spacing: 0.05em; }\n.lpet-kv { display: grid; grid-template-columns: auto 1fr; grid-gap: 0.25em 1em; margin-bottom: 0.8em; font-size: 1.02em; }\n.lpet-kv__k { opacity: 0.6; }\n.lpet-kv__v { font-weight: 500; }\n.lpet-dim { opacity: 0.55; font-weight: normal; }\n.lpet-bars { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 0.6em 1.6em; }\n.lpet-bars--3 { grid-template-columns: 1fr 1fr 1fr; }\n.lpet-bar { margin-bottom: 0.3em; }\n.lpet-bar__head { display: flex; display: -webkit-flex; justify-content: space-between; -webkit-justify-content: space-between; font-size: 0.95em; margin-bottom: 0.25em; }\n.lpet-bar__track { height: 0.75em; background: rgba(0, 0, 0, 0.45); border: 2px solid rgba(255, 255, 255, 0.25); border-radius: 0.2em; overflow: hidden; }\n.lpet-bar__fill { height: 100%; background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.25) 50%, transparent 50%); background-size: 8px 8px; }\n.lpet-row { display: flex; display: -webkit-flex; flex-wrap: wrap; -webkit-flex-wrap: wrap; margin: 0 -0.3em; }\n.lpet-btn {\n  display: flex;\n  display: -webkit-flex;\n  align-items: center;\n  -webkit-align-items: center;\n  margin: 0.3em;\n  padding: 0.65em 1.1em;\n  border-radius: 0.6em;\n  background: rgba(255, 255, 255, 0.08);\n  border: 2px solid rgba(255, 255, 255, 0.15);\n  font-size: 1.05em;\n}\n.lpet-btn img { margin-right: 0.5em; image-rendering: pixelated; }\n.lpet-btn--accent { background: rgba(255, 159, 67, 0.22); border-color: rgba(255, 159, 67, 0.6); }\n.lpet-btn--active { background: rgba(155, 107, 255, 0.35); border-color: #9b6bff; }\n.lpet-note { opacity: 0.8; margin: 0.4em 0; line-height: 1.45; font-size: 1em; }\n.lpet-note--grid { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-gap: 0.2em 1em; }\n.lpet-list__item { padding: 0.45em 0.7em; border-radius: 0.4em; border: 2px solid transparent; margin-bottom: 0.15em; background: rgba(255, 255, 255, 0.03); }\n.lpet-grid { display: flex; display: -webkit-flex; flex-wrap: wrap; -webkit-flex-wrap: wrap; margin: 0.6em -0.35em; }\n.lpet-tile {\n  position: relative;\n  width: 10.5em;\n  margin: 0.35em;\n  padding: 0.5em;\n  box-sizing: border-box;\n  border-radius: 0.7em;\n  border: 3px solid;\n  background: rgba(255, 255, 255, 0.05);\n  text-align: center;\n}\n.lpet-tile--small { width: 9em; }\n.lpet-tile--pet { width: 12.5em; }\n.lpet-tile--on { background: rgba(95, 211, 138, 0.16); }\n.lpet-tile--locked { opacity: 0.55; }\n.lpet-tile__pic { min-height: 5.5em; display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; justify-content: center; -webkit-justify-content: center; }\n.lpet-tile__pic img { image-rendering: pixelated; }\n.lpet-tile__name { font-weight: bold; font-size: 0.95em; margin-top: 0.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.lpet-tile__rar { font-size: 0.78em; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.lpet-tile__badge { position: absolute; right: 0.4em; top: 0.3em; background: #5fd38a; color: #1d1a26; font-weight: bold; border-radius: 50%; width: 1.4em; height: 1.4em; line-height: 1.4em; }\n.lpet-wardrobe { display: flex; display: -webkit-flex; align-items: flex-start; -webkit-align-items: flex-start; }\n.lpet-wardrobe__preview { flex-shrink: 0; -webkit-flex-shrink: 0; margin-right: 1.5em; text-align: center; background: rgba(255, 255, 255, 0.05); border: 2px solid rgba(155, 107, 255, 0.45); border-radius: 1em; padding: 0.5em; width: 18em; box-sizing: border-box; }\n.lpet-wardrobe__preview canvas { margin: 0 auto; }\n.lpet-wardrobe__name { font-size: 0.95em; min-height: 2.6em; opacity: 0.9; }\n.lpet-wardrobe__right { flex: 1; -webkit-flex: 1; }\n.lpet-chip { display: inline-flex; display: -webkit-inline-flex; align-items: center; -webkit-align-items: center; background: rgba(255, 255, 255, 0.07); border-radius: 0.5em; padding: 0.3em 0.7em; margin: 0.25em; }\n.lpet-chip img { margin-right: 0.4em; image-rendering: pixelated; }\n.lpet-row--wrap { flex-wrap: wrap; }\n.lpet-ach { display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; padding: 0.7em 1em; margin-bottom: 0.5em; border-radius: 0.7em; background: rgba(255, 255, 255, 0.05); border: 2px solid rgba(255, 255, 255, 0.1); }\n.lpet-ach--done { border-color: rgba(95, 211, 138, 0.55); background: rgba(95, 211, 138, 0.08); }\n.lpet-ach__icon { margin-right: 1em; }\n.lpet-ach__icon img { image-rendering: pixelated; }\n.lpet-ach__mid { flex: 1; -webkit-flex: 1; min-width: 0; }\n.lpet-ach__name { font-weight: bold; font-size: 1.1em; }\n.lpet-ach__desc { opacity: 0.7; font-size: 0.92em; margin-bottom: 0.2em; }\n.lpet-ach__reward { width: 11em; text-align: right; font-size: 0.9em; opacity: 0.85; margin-left: 1em; }\n.lpet-settings { max-width: 52em; }\n.lpet-set { display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; justify-content: space-between; -webkit-justify-content: space-between; padding: 0.75em 1em; margin-bottom: 0.35em; border-radius: 0.6em; background: rgba(255, 255, 255, 0.05); border: 2px solid transparent; }\n.lpet-set__name { font-size: 1.1em; }\n.lpet-set__descr { font-size: 0.85em; opacity: 0.6; margin-top: 0.15em; }\n.lpet-set__v { font-weight: bold; margin-left: 1em; white-space: nowrap; max-width: 18em; overflow: hidden; text-overflow: ellipsis; }\n.lpet-empty { padding: 2em; opacity: 0.7; }\n.lpet-modal { text-align: center; }\n.lpet-modal__pic { display: inline-block; margin-bottom: 1em; }\n.lpet-modal .lpet-kv { text-align: left; }\n.lpet-code { font-family: monospace; font-size: 1.1em; word-break: break-all; background: rgba(0, 0, 0, 0.35); border: 2px dashed #ffd23d; padding: 0.8em; border-radius: 0.5em; margin-bottom: 0.8em; user-select: text; -webkit-user-select: text; }\n.lpet-code--short { font-size: 3em; letter-spacing: 0.25em; font-weight: bold; }\n.lpet-export { width: 100%; height: 12em; background: rgba(0, 0, 0, 0.4); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); font-family: monospace; font-size: 0.8em; }\n.lpet-menu-icon img, .lpet-head-icon img { image-rendering: pixelated; }\n.lpet-head-icon { display: flex; display: -webkit-flex; align-items: center; -webkit-align-items: center; justify-content: center; -webkit-justify-content: center; }\n\n@media screen and (max-width: 767px) {\n  .lpet-menu { display: block; }\n  .lpet-menu__tabs { width: auto; display: flex; display: -webkit-flex; flex-wrap: wrap; -webkit-flex-wrap: wrap; padding: 0.5em; }\n  .lpet-menu__logo { width: 100%; }\n  .lpet-tab { margin-right: 0.3em; }\n  .lpet-hero, .lpet-wardrobe { display: block; }\n  .lpet-hero__pic { margin: 0 0 1em; }\n  .lpet-bars, .lpet-bars--3, .lpet-note--grid { grid-template-columns: 1fr; }\n  .lpet-wardrobe__preview { width: auto; margin: 0 0 1em; }\n  .lpet-hero__pic canvas, .lpet-wardrobe__preview canvas { max-width: 100%; height: auto; }\n}\n\n/* «В зубах»: визуальная копия элемента; сам элемент Lampa остаётся на месте полупрозрачным */\n.lpet-ghost, .lpet-stolen { visibility: hidden !important; }\n.lpet-carry {\n  position: absolute;\n  left: 0;\n  top: 0;\n  pointer-events: none;\n  transform-origin: 50% 50%;\n  -webkit-transform-origin: 50% 50%;\n  overflow: visible;\n  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45));\n}\n.lpet-carry > * { width: 100% !important; height: 100% !important; box-sizing: border-box; pointer-events: none; }\n.lpet-carry svg { width: 100%; height: 100%; }\n.lpet-carry--return { transition: transform 0.42s ease-in-out, -webkit-transform 0.42s ease-in-out; }\n.lpet-carry--drop { transition: transform 0.65s ease-in, opacity 0.65s ease-in, -webkit-transform 0.65s ease-in; opacity: 0; }\n\n/* ===== Домик питомца, лазер, буквы, клочки ===== */\n.lpet-layer--over { z-index: 21; } /* над экраном «Расширения» (20), под модалками (50) */\n.lpet-house { position: absolute; right: 1.2em; bottom: 0.3em; width: 54px; height: 54px; image-rendering: pixelated; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.45)); }\n.lpet-house svg { display: block; }\n.lpet-house__badge { position: absolute; right: -0.5em; top: -0.4em; min-width: 1.3em; padding: 0 0.3em; height: 1.3em; line-height: 1.3em; border-radius: 0.7em; background: #ff5a4f; color: #fff; font: bold 0.85em/1.3em sans-serif; text-align: center; box-shadow: 0 2px 0 #000; }\n.lpet-letter { position: absolute; font: bold 1.6em/1 sans-serif; color: #ffd23d; text-shadow: 0 2px 0 #000; transform: translate(0, 0); -webkit-transform: translate(0, 0); pointer-events: none; }\n.lpet-letter--eat { color: #ff6f6f; }\n.lpet-laser { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #fff 0 25%, #ff2a2a 45%, rgba(255, 0, 0, 0.35) 70%, transparent 72%); box-shadow: 0 0 18px 8px rgba(255, 30, 30, 0.7); transition: transform 0.18s ease-out, -webkit-transform 0.18s ease-out; }\n.lpet-shred { position: absolute; width: 7px; height: 9px; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4); animation: lpetShred 1.5s ease-in forwards; -webkit-animation: lpetShred 1.5s ease-in forwards; }\n@keyframes lpetShred { 0% { transform: translate(0, 0) rotate(0deg); opacity: 1; } 100% { transform: translate(18px, 90px) rotate(260deg); opacity: 0; } }\n@-webkit-keyframes lpetShred { 0% { -webkit-transform: translate(0, 0) rotate(0deg); opacity: 1; } 100% { -webkit-transform: translate(18px, 90px) rotate(260deg); opacity: 0; } }\n\n/* ===== Питомец в меню плагина ===== */\n.lpet-buddy { position: relative; margin: 0.4em 0 1em; display: flex; display: -webkit-flex; justify-content: center; -webkit-justify-content: center; }\n.lpet-buddy canvas { image-rendering: pixelated; display: block; }\n.lpet-say { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, 0); -webkit-transform: translate(-50%, 0); max-width: 14em; white-space: normal; text-align: center; font: bold 0.95em/1.25 sans-serif; color: #fff; background: rgba(29, 26, 38, 0.95); border: 2px solid #ffd23d; border-radius: 0.5em; padding: 0.3em 0.6em; z-index: 5; pointer-events: none; animation: lpetLabel 3.2s ease-out forwards; -webkit-animation: lpetLabel 3.2s ease-out forwards; }\n.lpet-say--angry { border-color: #ff5a4f; }\n.lpet-hero__pic { position: relative; }\n.lpet-shake { animation: lpetShake 0.3s linear; -webkit-animation: lpetShake 0.3s linear; }\n@keyframes lpetShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2px) rotate(-1deg); } 75% { transform: translateX(2px) rotate(1deg); } }\n@-webkit-keyframes lpetShake { 0%, 100% { -webkit-transform: translateX(0); } 25% { -webkit-transform: translateX(-2px); } 75% { -webkit-transform: translateX(2px); } }\n.lpet-head-icon { position: relative; }\n.lpet-head-badge { position: absolute; right: -0.2em; top: -0.2em; min-width: 1.2em; height: 1.2em; padding: 0 0.25em; border-radius: 0.6em; background: #ff5a4f; color: #fff; font: bold 0.7em/1.2em sans-serif; text-align: center; box-shadow: 0 1px 0 #000; pointer-events: none; }\n\n/* Домик в меню */\n.lpet-hut { position: relative; margin: 0.4em 0 0.8em; }\n.lpet-hut__roof { width: 70%; height: 3.2em; margin: 0 auto; background: #c0473f; clip-path: polygon(50% 0, 100% 100%, 0 100%); -webkit-clip-path: polygon(50% 0, 100% 100%, 0 100%); }\n.lpet-hut__wall { display: flex; gap: 1em; align-items: flex-end; padding: 1em; border-radius: 0 0 0.8em 0.8em; background: repeating-linear-gradient(0deg, rgba(255,214,150,0.10) 0 1.4em, rgba(255,214,150,0.05) 1.4em 2.8em); border: 2px solid rgba(255, 214, 150, 0.25); border-top: 0; min-height: 9em; }\n.lpet-hut__host { flex: 0 0 auto; }\n.lpet-shelf { flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 0.7em; align-items: flex-end; border-bottom: 0.4em solid #8a5a33; padding-bottom: 0.3em; min-height: 6em; }\n.lpet-shelf__empty { opacity: 0.7; padding: 1em 0; }\n.lpet-shelf__item { width: 8.5em; padding: 0.4em; border-radius: 0.5em; border: 2px solid transparent; background: rgba(0, 0, 0, 0.25); text-align: center; transition: transform 0.25s, opacity 0.25s; animation: lpet-shelf-in 0.5s ease-out both; }\n.lpet-shelf__item.focus { border-color: #fff; background: rgba(255, 255, 255, 0.12); transform: translateY(-0.2em) rotate(-2deg); }\n.lpet-shelf__item--out { transform: translateY(-1.5em) scale(0.3) !important; opacity: 0; }\n.lpet-shelf__pic { height: 5em; display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; }\n.lpet-shelf__pic > * { max-width: 100%; max-height: 100%; transform: scale(0.85); visibility: visible !important; }\n.lpet-shelf__img { max-height: 5em; border-radius: 0.3em; }\n.lpet-shelf__name { font-size: 0.8em; margin-top: 0.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.lpet-shelf__act { font-size: 0.7em; opacity: 0.6; }\n@keyframes lpet-shelf-in { from { transform: translateY(-1em) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }\n\n/* Взаимодействия: временная подсветка объекта Lampa (без сдвига разметки) */\n.lpet-hl--flash { animation: lpetHlFlash 0.3s ease-out; -webkit-animation: lpetHlFlash 0.3s ease-out; }\n.lpet-hl--glow { animation: lpetHlGlow 1s ease-in-out; -webkit-animation: lpetHlGlow 1s ease-in-out; }\n.lpet-hl--pink { animation: lpetHlPink 1.4s ease-in-out; -webkit-animation: lpetHlPink 1.4s ease-in-out; }\n.lpet-hl--wet { animation: lpetHlWet 1.6s ease-in-out; -webkit-animation: lpetHlWet 1.6s ease-in-out; }\n@keyframes lpetHlFlash { 0% { filter: brightness(1.8); } 100% { filter: none; } }\n@-webkit-keyframes lpetHlFlash { 0% { -webkit-filter: brightness(1.8); } 100% { -webkit-filter: none; } }\n@keyframes lpetHlGlow { 0%, 100% { box-shadow: none; } 50% { box-shadow: 0 0 1.2em 0.2em rgba(255, 230, 120, 0.85); } }\n@-webkit-keyframes lpetHlGlow { 0%, 100% { box-shadow: none; } 50% { box-shadow: 0 0 1.2em 0.2em rgba(255, 230, 120, 0.85); } }\n@keyframes lpetHlPink { 0%, 100% { box-shadow: none; filter: none; } 50% { box-shadow: 0 0 1.2em 0.2em rgba(255, 110, 175, 0.85); filter: saturate(1.4); } }\n@-webkit-keyframes lpetHlPink { 0%, 100% { box-shadow: none; } 50% { box-shadow: 0 0 1.2em 0.2em rgba(255, 110, 175, 0.85); } }\n@keyframes lpetHlWet { 0%, 100% { filter: none; } 40% { filter: saturate(1.6) brightness(1.25) hue-rotate(-12deg); } }\n@-webkit-keyframes lpetHlWet { 0%, 100% { -webkit-filter: none; } 40% { -webkit-filter: saturate(1.6) brightness(1.25); } }\n\n.lpet-actor--held .lpet-actor__canvas { cursor: grabbing; }\n.lpet-actor--pointer .lpet-actor__canvas { cursor: grab; touch-action: none; }\n\n/* Секретное меню */\n.lpet-secgrid { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0.3em 0 0.8em; max-width: 100%; }\n.lpet-secgrid .lpet-btn { margin: 0; white-space: normal; flex: 0 1 auto; max-width: 100%; }\n.lpet-btn--sec { font-size: 0.85em; padding: 0.4em 0.7em; }\n\n/* Тест-панель поверх главного экрана */\n.lpet-tp { position: fixed; right: 0.8em; top: 4.5em; width: 20em; max-width: 46vw; max-height: 78vh; z-index: 60; display: flex; flex-direction: column; background: rgba(22, 20, 30, 0.93); color: #fff; border: 2px solid #ffd23d; border-radius: 0.8em; box-shadow: 0 0.4em 2em rgba(0, 0, 0, 0.6); font-size: 0.9em; overflow: hidden; }\n.lpet-tp--min { max-height: none; width: auto; }\n.lpet-tp--min .lpet-tp__tabs, .lpet-tp--min .lpet-tp__body, .lpet-tp--min .lpet-tp__now { display: none; }\n.lpet-tp__head { display: flex; align-items: center; gap: 0.3em; padding: 0.4em 0.5em; background: #ffd23d; color: #1d1a26; font-weight: 700; }\n.lpet-tp__title { flex: 1 1 auto; cursor: pointer; white-space: nowrap; }\n.lpet-tp__tabs { display: flex; flex-wrap: wrap; gap: 0.3em; padding: 0.4em; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }\n.lpet-tp__body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0.4em; touch-action: pan-y; }\n.lpet-tp__sub { font-weight: 700; color: #ffd23d; margin: 0.4em 0 0.3em; }\n.lpet-tp__list { display: flex; flex-wrap: wrap; gap: 0.3em; }\n.lpet-tp__btn { padding: 0.35em 0.6em; border-radius: 0.5em; background: rgba(255, 255, 255, 0.1); cursor: pointer; user-select: none; -webkit-user-select: none; line-height: 1.2; }\n.lpet-tp__btn:active { background: #ffd23d; color: #1d1a26; }\n.lpet-tp__btn--on { background: #ffd23d; color: #1d1a26; }\n.lpet-tp__btn--off { opacity: 0.4; }\n.lpet-tp__icon { background: rgba(0, 0, 0, 0.15); color: #1d1a26; font-weight: 700; padding: 0.1em 0.55em; }\n.lpet-tp__now { padding: 0.4em 0.6em; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 0.85em; opacity: 0.85; }\n\n/* Образы фильмов: паутина, трос */\n.lpet-line { position: absolute; height: 2px; background: #ffffff; transform-origin: 0 50%; -webkit-transform-origin: 0 50%; pointer-events: none; box-shadow: 0 0 2px rgba(0, 0, 0, 0.7); }\n.lpet-line--web { height: 2px; background: repeating-linear-gradient(90deg, #ffffff 0, #ffffff 7px, #cfd6e4 7px, #cfd6e4 9px); }\n.lpet-line--rope { height: 3px; background: #c98a52; }\n.lpet-label--small { font-size: 0.75em; padding: 0.15em 0.45em; }\n\n/* Принесённое питомцем */\n.lpet-carry--fetched { border-radius: 0.4em; overflow: hidden; box-shadow: 0 0.2em 0.8em rgba(0, 0, 0, 0.5); }\n.lpet-gift { pointer-events: auto; cursor: pointer; transform-origin: 50% 50%; transition: opacity 0.4s ease-out, transform 0.35s ease-out; -webkit-transition: opacity 0.4s ease-out, -webkit-transform 0.35s ease-out; animation: lpetGiftGlow 1.2s ease-in-out infinite alternate; -webkit-animation: lpetGiftGlow 1.2s ease-in-out infinite alternate; overflow: visible; }\n.lpet-gift__hint { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 0.3em; padding: 0.15em 0.6em; border-radius: 1em; background: #ffd23d; color: #1d1a26; font: 700 1.1em sans-serif; white-space: nowrap; }\n.lpet-gift--used { opacity: 0; }\n.lpet-gift--fade { opacity: 0; }\n@keyframes lpetGiftGlow { from { box-shadow: 0 0 0.2em 0.1em rgba(255, 210, 61, 0.5); } to { box-shadow: 0 0 1.2em 0.4em rgba(255, 210, 61, 0.95); } }\n@-webkit-keyframes lpetGiftGlow { from { box-shadow: 0 0 0.2em 0.1em rgba(255, 210, 61, 0.5); } to { box-shadow: 0 0 1.2em 0.4em rgba(255, 210, 61, 0.95); } }\n.lpet-gift { z-index: 6; }\n";
 
   // Общие утилиты. Без полифилов: только API, доступные в Chrome 38 / Safari 9.
 
@@ -6149,21 +6149,21 @@
   var cache$1 = null;
   var cacheAt = 0;
   var TTL = 700;
-  function vw$2() {
+  function vw$3() {
     return window.innerWidth || document.documentElement.clientWidth;
   }
-  function vh$1() {
+  function vh$2() {
     return window.innerHeight || document.documentElement.clientHeight;
   }
   function viewport() {
     return {
-      w: vw$2(),
-      h: vh$1()
+      w: vw$3(),
+      h: vh$2()
     };
   }
   function visible$1(r, minW, minH) {
     if (!r || r.width < (minW || 20) || r.height < (minH || 10)) return false;
-    if (r.bottom < 4 || r.top > vh$1() - 20 || r.right < 10 || r.left > vw$2() - 10) return false;
+    if (r.bottom < 4 || r.top > vh$2() - 20 || r.right < 10 || r.left > vw$3() - 10) return false;
     return true;
   }
 
@@ -6243,7 +6243,7 @@
       el = icons[i];
       if (el.classList.contains('hide')) continue;
       r = el.getBoundingClientRect();
-      if (r.width >= 10 && r.height >= 10 && r.top < 80 && r.left < vw$2() - 10) res.icons.push({
+      if (r.width >= 10 && r.height >= 10 && r.top < 80 && r.left < vw$3() - 10) res.icons.push({
         el: el,
         rect: r,
         own: el.classList.contains('lpet-head-icon')
@@ -6266,7 +6266,7 @@
     return r;
   }
   function floorY() {
-    return vh$1() - Math.max(6, Math.round(vh$1() * 0.012));
+    return vh$2() - Math.max(6, Math.round(vh$2() * 0.012));
   }
 
   // Фокусированный элемент Lampa (класс .focus ставит контроллер навигации)
@@ -6662,6 +6662,106 @@
     carried.push(rec);
     carryTo(rec, rec.x, rec.y, 0, 1);
     return rec;
+  }
+
+  // Копия готового узла (кнопка с другого экрана): оригинал не трогаем
+  function grabNode(node, w, h, style, opts) {
+    opts = opts || {};
+    if (!root$1 || !node) return null;
+    stripCopy(node);
+    node.style.margin = '0';
+    node.style.position = 'static';
+    node.style.transform = 'none';
+    node.style.opacity = '1';
+    node.style.visibility = 'visible';
+    var wrap = document.createElement('div');
+    wrap.className = 'lpet-carry lpet-carry--fetched';
+    wrap.style.width = Math.ceil(w) + 'px';
+    wrap.style.height = Math.ceil(h) + 'px';
+    style = style || {};
+    wrap.style.color = style.color || '#fff';
+    if (style.font) wrap.style.font = style.font;
+    if (style.fontSize) wrap.style.fontSize = style.fontSize;
+    if (style.fontWeight) wrap.style.fontWeight = style.fontWeight;
+    if (style.lineHeight) wrap.style.lineHeight = style.lineHeight;
+    if (style.background && style.background !== 'rgba(0, 0, 0, 0)') wrap.style.background = style.background;
+    wrap.style.whiteSpace = 'nowrap';
+    wrap.appendChild(node);
+    root$1.appendChild(wrap);
+    var maxW = opts.maxW || 60 * scale;
+    var rec = {
+      orig: null,
+      wrap: wrap,
+      w: w,
+      h: h,
+      k: Math.min(1, maxW / w),
+      x: -500,
+      y: -500,
+      done: false
+    };
+    rec.timer = setTimeout(function () {
+      release(rec);
+    }, opts.maxMs || 30000);
+    carried.push(rec);
+    carryTo(rec, rec.x, rec.y, 0);
+    return rec;
+  }
+
+  // Положить принесённое «подарком»: лежит, покачивается, нажатие пальцем/мышью — o.onTap()
+  function gift(rec, x, y, k, o) {
+    if (!rec || rec.done) return null;
+    o = o || {};
+    rec.done = true;
+    clearTimeout(rec.timer);
+    var i = carried.indexOf(rec);
+    if (i !== -1) carried.splice(i, 1);
+    var w = rec.wrap;
+    w.className += ' lpet-gift';
+    var tr = 'translate(' + Math.round(x - rec.w / 2) + 'px,' + Math.round(y - rec.h / 2) + 'px) scale(' + k + ')';
+    w.style.transform = tr;
+    w.style.webkitTransform = tr;
+    var hint = null;
+    if (o.hint) {
+      hint = document.createElement('div');
+      hint.className = 'lpet-gift__hint';
+      hint.textContent = o.hint;
+      w.appendChild(hint);
+    }
+    var gone = false;
+    function _remove(cls) {
+      if (gone) return;
+      gone = true;
+      clearTimeout(timer);
+      w.className += ' ' + cls;
+      setTimeout(function () {
+        if (w.parentNode) w.parentNode.removeChild(w);
+      }, 450);
+    }
+    function tap(e) {
+      e.stopPropagation();
+      if (e.cancelable) e.preventDefault();
+      if (gone) return;
+      if (o.onTap) o.onTap();
+      _remove('lpet-gift--used');
+    }
+    function stopOnly(e) {
+      e.stopPropagation();
+    }
+    w.addEventListener('click', tap, false);
+    w.addEventListener('touchend', tap, false);
+    w.addEventListener('touchstart', stopOnly, {
+      passive: true
+    });
+    w.addEventListener('mousedown', stopOnly, false);
+    var timer = setTimeout(function () {
+      if (o.onTimeout) o.onTimeout();
+      _remove('lpet-gift--fade');
+    }, o.ms || 30000);
+    return {
+      remove: function remove() {
+        _remove('lpet-gift--fade');
+      }
+    };
   }
   function carryTo(rec, x, y, rot, k) {
     if (!rec || rec.done) return;
@@ -8285,6 +8385,27 @@
     fmn_toystory: ["Історія іграшок", "История игрушек", "Toy Story"],
     tp_films_here: ["Зараз упізнано:", "Сейчас узнано:", "Recognised now:"],
     tp_films_none: ["нічого (відкрий картку фільму зі списку)", "ничего (открой карточку фильма из списка)", "nothing (open a film from the list)"],
+    fe_go_menu: ["Зачекай, збігаю в меню!", "Подожди, сбегаю в меню!", "Wait, running to the menu!"],
+    fe_go_head: ["Зараз щось принесу згори!", "Сейчас что-то принесу сверху!", "I'll fetch something from up top!"],
+    fe_go_settings: ["Збігаю в налаштування…", "Сбегаю в настройки…", "Running to the settings…"],
+    fe_go_film: ["Пам'ятаю одну кнопку з фільму!", "Помню одну кнопку с фильма!", "I remember a button from a film!"],
+    fe_go_card: ["Принесу фільм з іншого розділу!", "Принесу фильм из другого раздела!", "I'll bring a film from another section!"],
+    fe_back: ["Приніс тобі {n}!", "Принёс тебе {n}!", "Brought you {n}!"],
+    fe_something: ["дещо", "кое-что", "something"],
+    fe_hint: ["👆 Натисни", "👆 Нажми", "👆 Tap"],
+    fe_used: ["Відкриваю!", "Открываю!", "Opening!"],
+    fe_toy: ["Це тобі на згадку 🙂", "Это тебе на память 🙂", "A little keepsake 🙂"],
+    fe_head_opensearch: ["пошук", "поиск", "search"],
+    fe_head_opensettings: ["налаштування", "настройки", "settings"],
+    fe_head_noticeicon: ["сповіщення", "уведомления", "notifications"],
+    fe_head_openprofile: ["профіль", "профиль", "profile"],
+    fe_head_openbroadcast: ["трансляцію", "трансляцию", "broadcast"],
+    tp_fe_any: ["Принести щось", "Принести что-нибудь", "Fetch anything"],
+    tp_fe_menu: ["Принести з меню", "Принести из меню", "Fetch from menu"],
+    tp_fe_head: ["Принести кнопку згори", "Принести кнопку сверху", "Fetch a header button"],
+    tp_fe_settings: ["Принести з налаштувань", "Принести из настроек", "Fetch from settings"],
+    tp_fe_film: ["Принести кнопку фільму", "Принести кнопку фильма", "Fetch a film button"],
+    tp_fe_card: ["Принести фільм з розділу", "Принести фильм из раздела", "Fetch a film from a section"],
     pet_house_return: ["повернути на місце", "вернуть на место", "put it back"],
     pet_m_menu_hi: ['Це моя кімната!', 'Это моя комната!', 'This is my room!'],
     pet_m_wardrobe: ['Що вдягнемо?', 'Что наденем?', 'What shall I wear?'],
@@ -8855,7 +8976,7 @@
 
   // ---------- Помощники ----------
 
-  function vw$1() {
+  function vw$2() {
     return viewport().w;
   }
 
@@ -8989,7 +9110,7 @@
       }];
     }
     if (!a.anchor && a.surface !== 'air') return [];
-    var tx = x != null ? x : clamp(a.x + rand(-80, 80), 40, vw$1() - 40);
+    var tx = x != null ? x : clamp(a.x + rand(-80, 80), 40, vw$2() - 40);
     return [{
       anim: 'crouch',
       dur: 160
@@ -9086,7 +9207,7 @@
     if (a.anchor && a.anchor.el === el) return s;
     // с пола подходим ближе, с другого постера прыгаем сразу
     if (!a.anchor) s.push({
-      walk: clamp(t.x + (a.x < t.x ? -60 : 60) * (a.ps / 4), 30, vw$1() - 30)
+      walk: clamp(t.x + (a.x < t.x ? -60 : 60) * (a.ps / 4), 30, vw$2() - 30)
     });
     s.push({
       anim: 'crouch',
@@ -9150,8 +9271,8 @@
         // перейти на соседний баннер (1–2 прыжка) и осмотреться
         var w = a.anchor && rectOf(a.anchor.el);
         var step = w ? w.width * (chance(0.7) ? 1 : 2) : 200;
-        var dir = a.x < vw$1() * 0.2 ? 1 : a.x > vw$1() * 0.8 ? -1 : chance(0.5) ? 1 : -1;
-        var hs = travel(a, clamp(a.x + dir * step, 30, vw$1() - 30));
+        var dir = a.x < vw$2() * 0.2 ? 1 : a.x > vw$2() * 0.8 ? -1 : chance(0.5) ? 1 : -1;
+        var hs = travel(a, clamp(a.x + dir * step, 30, vw$2() - 30));
         hs.push({
           anim: pick(['idle', 'sniff', 'sit']),
           dur: randInt(900, 2600)
@@ -9179,7 +9300,7 @@
       return c.settings.allowRoam ? c.e.playful > 55 && c.energy > 40 ? 4 + c.e.playful * 0.06 : 0 : 0;
     },
     build: function build(a) {
-      var w = vw$1();
+      var w = vw$2();
       if (homeOn() && perches().length > 2) {
         // носится по баннерам: быстрые прыжки туда-сюда, иногда сальто
         var z = descend(a);
@@ -9261,7 +9382,7 @@
       var f = c.focus;
       if (!f) return null;
       var tx = f.rect.left + f.rect.width / 2;
-      var s = goFloor(a, clamp(tx + (a.x < tx ? -40 : 40), 30, vw$1() - 30));
+      var s = goFloor(a, clamp(tx + (a.x < tx ? -40 : 40), 30, vw$2() - 30));
       s.push({
         face: function face(b) {
           return tx > b.x ? 1 : -1;
@@ -9320,7 +9441,7 @@
       t.x = r.left + t.relX;
       var s = descend(a);
       s.push({
-        walk: clamp(t.x + (left ? -50 : 50), 30, vw$1() - 30)
+        walk: clamp(t.x + (left ? -50 : 50), 30, vw$2() - 30)
       });
       s.push({
         jump: t
@@ -9356,7 +9477,7 @@
         dur: 150
       }, {
         jump: function jump(b) {
-          return floorTarget(clamp(b.x + (left ? -50 : 50), 30, vw$1() - 30), b);
+          return floorTarget(clamp(b.x + (left ? -50 : 50), 30, vw$2() - 30), b);
         }
       }]);
       return s;
@@ -9387,7 +9508,7 @@
     };
     var s = descend(a);
     s.push({
-      walk: clamp(t.x + (left ? -70 : 70), 30, vw$1() - 30),
+      walk: clamp(t.x + (left ? -70 : 70), 30, vw$2() - 30),
       anim: scared ? 'run' : 'walk'
     });
     s.push({
@@ -9424,7 +9545,7 @@
     });
     s.push({
       jump: function jump(b) {
-        return floorTarget(clamp(b.x + (left ? -60 : 60), 30, vw$1() - 30), b);
+        return floorTarget(clamp(b.x + (left ? -60 : 60), 30, vw$2() - 30), b);
       }
     });
     if (!scared) s.push({
@@ -9448,12 +9569,12 @@
       return c.settings.allowRoam && !homeOn() ? 1.5 + c.traits.mischief * 2 : 0;
     },
     build: function build(a) {
-      var left = a.x < vw$1() / 2;
-      var edge = left ? 0 : vw$1();
-      var s = goFloor(a, left ? 20 : vw$1() - 20, true);
+      var left = a.x < vw$2() / 2;
+      var edge = left ? 0 : vw$2();
+      var s = goFloor(a, left ? 20 : vw$2() - 20, true);
       s.push({
         call: function call(b) {
-          b.x = left ? -8 * b.ps : vw$1() + 8 * b.ps;
+          b.x = left ? -8 * b.ps : vw$2() + 8 * b.ps;
           b.facing = left ? 1 : -1;
           b.clip = {
             side: left ? 'left' : 'right',
@@ -9466,7 +9587,7 @@
         anim: 'idle'
       });
       s.push({
-        walk: left ? 4 * a.ps : vw$1() - 4 * a.ps,
+        walk: left ? 4 * a.ps : vw$2() - 4 * a.ps,
         speed: 40
       });
       s.push({
@@ -9479,7 +9600,7 @@
         }
       });
       s.push({
-        walk: left ? 80 : vw$1() - 80
+        walk: left ? 80 : vw$2() - 80
       });
       return s;
     }
@@ -9550,7 +9671,7 @@
       };
       var s = descend(a);
       s.push({
-        walk: clamp(t.x - 60, 30, vw$1() - 30)
+        walk: clamp(t.x - 60, 30, vw$2() - 30)
       });
       s.push({
         anim: 'crouch',
@@ -9579,7 +9700,7 @@
         dur: 150
       }, {
         jump: function jump(b) {
-          return floorTarget(clamp(b.x + 40, 30, vw$1() - 30), b);
+          return floorTarget(clamp(b.x + 40, 30, vw$2() - 30), b);
         }
       }]);
       return s;
@@ -9608,7 +9729,7 @@
       t.y = r.top + t.dy;
       var s = descend(a);
       s.push({
-        walk: clamp(t.x + (left ? -50 : 50), 30, vw$1() - 30)
+        walk: clamp(t.x + (left ? -50 : 50), 30, vw$2() - 30)
       });
       s.push({
         jump: t,
@@ -9639,7 +9760,7 @@
         dur: 150
       }, {
         jump: function jump(b) {
-          return floorTarget(clamp(b.x + (left ? -50 : 50), 30, vw$1() - 30), b);
+          return floorTarget(clamp(b.x + (left ? -50 : 50), 30, vw$2() - 30), b);
         }
       }]);
       return s;
@@ -9653,7 +9774,7 @@
       return (c.e.love > 30 || c.traits.affection > 0.6) && c.sinceTouchMin > 25 ? 3 + c.traits.affection * 4 : 0;
     },
     build: function build(a) {
-      var s = goFloor(a, vw$1() * rand(0.35, 0.65));
+      var s = goFloor(a, vw$2() * rand(0.35, 0.65));
       s.push({
         face: 'center'
       });
@@ -9675,7 +9796,7 @@
       return c.hunger > 60 ? (c.hunger - 50) * 0.3 : 0;
     },
     build: function build(a) {
-      var s = goFloor(a, vw$1() * rand(0.3, 0.7));
+      var s = goFloor(a, vw$2() * rand(0.3, 0.7));
       s.push(soundStep('ask'));
       s.push(sayStep('bowl', 2600));
       s.push({
@@ -9694,7 +9815,7 @@
       return c.e.resentment > 30 ? c.e.resentment * 0.25 : 0;
     },
     build: function build(a) {
-      var s = goFloor(a, rand(60, vw$1() - 60));
+      var s = goFloor(a, rand(60, vw$2() - 60));
       s.push(sayStep('anger', 1800));
       s.push({
         anim: 'back',
@@ -9748,7 +9869,7 @@
     build: function build(a, c) {
       var tg = targetCardCenter(c);
       if (!tg) return null;
-      var s = goFloor(a, clamp(tg.x + (a.x < tg.x ? -220 : 220) * (a.ps / 4), 40, vw$1() - 40));
+      var s = goFloor(a, clamp(tg.x + (a.x < tg.x ? -220 : 220) * (a.ps / 4), 40, vw$2() - 40));
       s.push({
         face: function face(b) {
           return tg.x > b.x ? 1 : -1;
@@ -9804,7 +9925,7 @@
       return 3 * c.genreStrength;
     },
     build: function build(a) {
-      var w = vw$1();
+      var w = vw$2();
       var x1 = clamp(a.x + (a.x < w / 2 ? 1 : -1) * rand(150, 300), 40, w - 40);
       var s = descend(a);
       s.push({
@@ -9885,7 +10006,7 @@
       return 4 * c.genreStrength;
     },
     build: function build(a) {
-      var s = goFloor(a, clamp(a.x + rand(-200, 200), 40, vw$1() - 40), true);
+      var s = goFloor(a, clamp(a.x + rand(-200, 200), 40, vw$2() - 40), true);
       s.push({
         call: function call(b) {
           burst('star', b.headX(), above(b) + 10, 3, {
@@ -9925,7 +10046,7 @@
         });
         s.push({
           jump: function jump(b) {
-            return floorTarget(clamp(b.x + rand(-60, 60), 30, vw$1() - 30), b);
+            return floorTarget(clamp(b.x + rand(-60, 60), 30, vw$2() - 30), b);
           },
           h: 70
         });
@@ -9977,7 +10098,7 @@
     build: function build(a) {
       return [sayStep('exclaim', 1000), soundStep('yelp'), {
         jump: function jump(b) {
-          return floorTarget(clamp(b.x - 40 * b.facing, 30, vw$1() - 30), b);
+          return floorTarget(clamp(b.x - 40 * b.facing, 30, vw$2() - 30), b);
         },
         h: 90
       }, {
@@ -9993,7 +10114,7 @@
       return 5 * c.genreStrength;
     },
     build: function build(a) {
-      var x2 = clamp(vw$1() - a.x + rand(-100, 100), 60, vw$1() - 60);
+      var x2 = clamp(vw$2() - a.x + rand(-100, 100), 60, vw$2() - 60);
       var s = descend(a);
       s.push({
         call: function call(b) {
@@ -10070,7 +10191,7 @@
     },
     build: function build(a) {
       var s = descend(a);
-      var x1 = clamp(a.x + rand(-300, 300), 60, vw$1() - 60);
+      var x1 = clamp(a.x + rand(-300, 300), 60, vw$2() - 60);
       var hy = floorY() - rand(120, 260) * (a.ps / 4);
       var flame = function flame(b, t) {
         if (!b._f || t - b._f > 120 || t < b._f) {
@@ -10122,7 +10243,7 @@
     build: function build(a, c) {
       var tg = targetCardCenter(c);
       if (!tg) return null;
-      var s = goFloor(a, clamp(tg.x + (a.x < tg.x ? -200 : 200) * (a.ps / 4), 40, vw$1() - 40));
+      var s = goFloor(a, clamp(tg.x + (a.x < tg.x ? -200 : 200) * (a.ps / 4), 40, vw$2() - 40));
       s.push({
         face: function face(b) {
           return tg.x > b.x ? 1 : -1;
@@ -10224,7 +10345,7 @@
 
   function toyPlay(a, toyId, kind) {
     if (homeOn() && perches().length > 1) return toyPlayHome(a, toyId, kind);
-    var w = vw$1();
+    var w = vw$2();
     var fy = floorY();
     var s = descend(a);
     var toyEl = null;
@@ -10356,7 +10477,7 @@
 
   var SOCIAL = {
     chase: function chase(a, p) {
-      var w = vw$1();
+      var w = vw$2();
       var sa = descend(a);
       var sp = descend(p);
       for (var i = 0; i < 3; i++) {
@@ -10385,7 +10506,7 @@
       };
     },
     sleep_together: function sleep_together(a, p) {
-      var x = rand(120, vw$1() - 120);
+      var x = rand(120, vw$2() - 120);
       var sa = goFloor(a, x - 16 * a.ps);
       var sp = goFloor(p, x + 16 * p.ps);
       sa.push({
@@ -10411,7 +10532,7 @@
       };
     },
     sniff: function sniff(a, p) {
-      var sa = goFloor(a, clamp(p.x - 22 * a.ps, 30, vw$1() - 30));
+      var sa = goFloor(a, clamp(p.x - 22 * a.ps, 30, vw$2() - 30));
       sa.push({
         face: 1
       });
@@ -10440,7 +10561,7 @@
       };
     },
     play_wrestle: function play_wrestle(a, p) {
-      var x = clamp((a.x + p.x) / 2, 80, vw$1() - 80);
+      var x = clamp((a.x + p.x) / 2, 80, vw$2() - 80);
       var sa = goFloor(a, x - 14 * a.ps);
       var sp = goFloor(p, x + 14 * p.ps);
       sa.push({
@@ -10480,7 +10601,7 @@
       };
     },
     conflict: function conflict(a, p) {
-      var sa = goFloor(a, clamp(p.x - 30 * a.ps, 30, vw$1() - 30));
+      var sa = goFloor(a, clamp(p.x - 30 * a.ps, 30, vw$2() - 30));
       sa.push({
         face: 1
       });
@@ -10503,7 +10624,7 @@
         anim: 'scared',
         dur: 500
       }, {
-        walk: clamp(p.x + 150, 30, vw$1() - 30),
+        walk: clamp(p.x + 150, 30, vw$2() - 30),
         anim: 'run'
       }, {
         anim: 'back',
@@ -10520,7 +10641,7 @@
       };
     },
     groom: function groom(a, p) {
-      var sa = goFloor(a, clamp(p.x - 18 * a.ps, 30, vw$1() - 30));
+      var sa = goFloor(a, clamp(p.x - 18 * a.ps, 30, vw$2() - 30));
       sa.push({
         face: 1
       });
@@ -10672,8 +10793,8 @@
               return p.el !== cur && Math.abs(p.rect.top - b.y) < 40;
             });
             var dir = b.facing || 1;
-            if (b.x < vw$1() * 0.15) dir = 1;
-            if (b.x > vw$1() * 0.85) dir = -1;
+            if (b.x < vw$2() * 0.15) dir = 1;
+            if (b.x > vw$2() * 0.85) dir = -1;
             var ahead = row.filter(function (p) {
               return (pcx(p) - b.x) * dir > 0;
             }).sort(function (u, v) {
@@ -10723,7 +10844,7 @@
     },
     build: function build(a) {
       var s = [];
-      var w = vw$1();
+      var w = vw$2();
       var goRight = a.x < w / 2;
       var stops = randInt(2, 4);
       for (var i = 0; i < stops; i++) {
@@ -10883,7 +11004,7 @@
 
   function carryPhase(a, run) {
     // унести подальше по баннерам и похвастаться
-    var w = vw$1();
+    var w = vw$2();
     var x = a.x < w / 2 ? rand(w * 0.55, w * 0.9) : rand(w * 0.1, w * 0.45);
     var s = travel(a, x, run);
     s.push({
@@ -11376,7 +11497,7 @@
       s.push({
         call: function call(b) {
           var f = focused$1();
-          b._giftX = f ? f.rect.left + f.rect.width / 2 : vw$1() / 2;
+          b._giftX = f ? f.rect.left + f.rect.width / 2 : vw$2() / 2;
         }
       });
       s.push({
@@ -12104,7 +12225,7 @@
   }
 
   // Шаги сценария для движения
-  function build$2(a, id) {
+  function build$3(a, id) {
     var m = BY_ID[id];
     if (!m) return null;
     var steps = [{
@@ -12934,7 +13055,7 @@
     }
   };
   function mv(a, id) {
-    return has(id) ? build$2(a, id) || [] : [];
+    return has(id) ? build$3(a, id) || [] : [];
   }
 
   // Сценарий самого действия (после подхода)
@@ -13023,7 +13144,7 @@
   }
 
   // Случайное взаимодействие с тем, что сейчас на экране
-  function build$1(a, c, forceT, forceA) {
+  function build$2(a, c, forceT, forceA) {
     var grumpy = isGrumpy(a.pet);
     var av = available();
     if (forceT) av = av.filter(function (x) {
@@ -13079,10 +13200,10 @@
   function ht(b) {
     return Math.max(20, b.y - b.headY());
   }
-  function vw() {
+  function vw$1() {
     return window.innerWidth || 1280;
   }
-  function vh() {
+  function vh$1() {
     return window.innerHeight || 720;
   }
   function S(b) {
@@ -13149,7 +13270,7 @@
       life: 1300
     });
   }
-  function say$1(key, ms) {
+  function say$2(key, ms) {
     return {
       call: function call(b) {
         label(t(key), b.headX(), b.headY() - 34 * S(b), ms || 2600);
@@ -13172,7 +13293,7 @@
       dur: 100
     }, {
       jump: function jump(b) {
-        return floorTarget(clamp(b.x, 30, vw() - 30), b);
+        return floorTarget(clamp(b.x, 30, vw$1() - 30), b);
       }
     }];
   }
@@ -13195,7 +13316,7 @@
   // цель снарядов: объект или точка впереди
   function aim(b, el) {
     return rectC(el) || {
-      x: clamp(b.x + b.facing * 220 * S(b), 20, vw() - 20),
+      x: clamp(b.x + b.facing * 220 * S(b), 20, vw$1() - 20),
       y: b.headY() - 10
     };
   }
@@ -13262,10 +13383,10 @@
     kw: ['человек-паук', 'людина-павук', 'spider-man', 'spiderman', 'паутина', 'паук', 'павук'],
     run: function run(a, el) {
       var web = null;
-      return [say$1('fm_spider'), air(), P(N('spider'), 500, function (b, ms, k) {
+      return [say$2('fm_spider'), air(), P(N('spider'), 500, function (b, ms, k) {
         if (!web) {
           b._wx = b.x;
-          b._wy = Math.max(8, b.y - vh() * 0.5);
+          b._wy = Math.max(8, b.y - vh$1() * 0.5);
           web = mkLine(b.headX(), b.headY(), b.headX(), b.headY(), 'lpet-line--web');
           pop('flash', b._wx, b._wy, {
             life: 700
@@ -13278,7 +13399,7 @@
         b.y = b._y0 + (top - b._y0) * e;
         b.ox = Math.sin(ms / 70) * 1.5;
         setLine(web, b._wx, b._wy, b.headX(), b.headY());
-      }), say$1('fm_spider2', 2400), P(N('spider', 2), 2400, function (b, ms) {
+      }), say$2('fm_spider2', 2400), P(N('spider', 2), 2400, function (b, ms) {
         b.y = b._wy + ht(b) * 0.6;
         b.rot = 180 + Math.sin(ms / 300) * 10;
         b.x = b._wx + Math.sin(ms / 300) * 6 * S(b);
@@ -13290,7 +13411,7 @@
     kw: ['миссия невыполнима', 'місія нездійсненна', 'mission: impossible', 'mission impossible'],
     run: function run(a) {
       var rope = null;
-      return [say$1('fm_mission'), air(), P(N('mission', 1), 400, function (b, ms, k) {
+      return [say$2('fm_mission'), air(), P(N('mission', 1), 400, function (b, ms, k) {
         b.alpha = 1 - k;
       }), P(N('mission'), 2600, function (b, ms, k) {
         var low = b._y0 - ht(b) * 1.2;
@@ -13318,10 +13439,10 @@
     run: function run(a) {
       return [P(N('batman'), 1600, function (b, ms) {
         b.sy = 0.96;
-      }), say$1('fm_batman'), air(), P(N('batman', 1), 600, function (b, ms, k) {
+      }), say$2('fm_batman'), air(), P(N('batman', 1), 600, function (b, ms, k) {
         b.y = b._y0 - Math.sin(k * PI / 2) * 50 * S(b);
       }), P(N('batman', 1), 1800, function (b, ms, k) {
-        b.x = clamp(b._x0 + b.facing * k * 160 * S(b), 20, vw() - 20);
+        b.x = clamp(b._x0 + b.facing * k * 160 * S(b), 20, vw$1() - 20);
         b.y = b._y0 - 50 * S(b) + k * 30 * S(b);
         b.rot = Math.sin(ms / 200) * 6;
       })].concat(down());
@@ -13332,10 +13453,10 @@
     run: function run(a) {
       return [P(N('superman'), 900, function (b, ms, k) {
         b.sy = 1 + Math.sin(k * PI) * 0.1;
-      }), say$1('fm_superman'), air(), P(N('superman', 1), 900, function (b, ms, k) {
-        b.y = b._y0 - Math.sin(k * PI / 2) * Math.min(vh() * 0.35, b._y0 - ht(b) - 10);
+      }), say$2('fm_superman'), air(), P(N('superman', 1), 900, function (b, ms, k) {
+        b.y = b._y0 - Math.sin(k * PI / 2) * Math.min(vh$1() * 0.35, b._y0 - ht(b) - 10);
       }), P(N('superman', 1), 1500, function (b, ms, k) {
-        b.x = clamp(b._x0 + Math.sin(k * PI * 2) * 60 * S(b), 20, vw() - 20);
+        b.x = clamp(b._x0 + Math.sin(k * PI * 2) * 60 * S(b), 20, vw$1() - 20);
         b.oy = Math.sin(ms / 250) * 4;
         every(b, ms, 250, function () {
           pop('sparkle', b.x - b.facing * 14 * S(b), b.y - 6 * S(b), {
@@ -13343,14 +13464,14 @@
           });
         });
       }), P(N('superman', 1), 700, function (b, ms, k) {
-        b.y = b._y0 - (1 - k) * Math.min(vh() * 0.35, b._y0 - ht(b) - 10);
+        b.y = b._y0 - (1 - k) * Math.min(vh$1() * 0.35, b._y0 - ht(b) - 10);
       })].concat(down());
     }
   }, {
     id: 'potter',
     kw: ['гарри поттер', 'гаррі поттер', 'harry potter', 'фантастические твари', 'фантастичні звірі', 'fantastic beasts', 'хогвартс', 'hogwarts'],
     run: function run(a, el) {
-      return [say$1('fm_potter'), P(N('potter'), 1400, function (b, ms) {
+      return [say$2('fm_potter'), P(N('potter'), 1400, function (b, ms) {
         every(b, ms, 300, function () {
           shoot('sparkle', b, el, 500);
         });
@@ -13364,7 +13485,7 @@
     id: 'starwars',
     kw: ['звёздные войны', 'звездные войны', 'зоряні війни', 'star wars', 'мандалорец', 'мандалорець', 'mandalorian', 'андор', 'andor', 'джедай', 'jedi', 'скайуокер', 'скайвокер', 'skywalker', 'асока', 'ahsoka'],
     run: function run(a, el) {
-      return [say$1('fm_starwars'), P(N('starwars'), 1600, function (b, ms) {
+      return [say$2('fm_starwars'), P(N('starwars'), 1600, function (b, ms) {
         b.rot = Math.sin(ms / 120) * 12;
         every(b, ms, 400, function () {
           pop('flash', b.headX() + b.facing * 14 * S(b), b.headY(), {
@@ -13379,7 +13500,7 @@
     id: 'thor',
     kw: ['мстители', 'месники', 'avengers', 'тор', 'thor', 'локи', 'локі', 'loki'],
     run: function run(a, el) {
-      return [say$1('fm_thor'), air(), P(N('thor'), 700, function (b, ms, k) {
+      return [say$2('fm_thor'), air(), P(N('thor'), 700, function (b, ms, k) {
         b.oy = -Math.sin(k * PI) * 30 * S(b);
       }), P(N('thor', 1), 900, function (b, ms) {
         b.ox = Math.sin(ms / 25) * 2;
@@ -13394,7 +13515,7 @@
     id: 'ironman',
     kw: ['железный человек', 'залізна людина', 'iron man', 'ironman'],
     run: function run(a, el) {
-      return [say$1('fm_ironman'), air(), P(N('ironman'), 1400, function (b, ms, k) {
+      return [say$2('fm_ironman'), air(), P(N('ironman'), 1400, function (b, ms, k) {
         b.y = b._y0 - Math.sin(Math.min(1, k * 2) * PI / 2) * 50 * S(b);
         b.oy = Math.sin(ms / 160) * 3;
         every(b, ms, 150, function () {
@@ -13413,7 +13534,7 @@
     id: 'hulk',
     kw: ['халк', 'hulk'],
     run: function run(a, el) {
-      return [say$1('fm_hulk'), P(N('hulk'), 1400, function (b, ms, k) {
+      return [say$2('fm_hulk'), P(N('hulk'), 1400, function (b, ms, k) {
         var s = 1 + Math.min(1, k * 1.5) * 0.4;
         b.sx = s;
         b.sy = s;
@@ -13439,7 +13560,7 @@
     id: 'captain',
     kw: ['капитан америка', 'капітан америка', 'captain america'],
     run: function run(a, el) {
-      return [say$1('fm_captain'), P(N('captain'), 700), {
+      return [say$2('fm_captain'), P(N('captain'), 700), {
         call: function call(b) {
           var p = aim(b, el);
           projectile('toy_frisbee', b.headX(), b.headY() + 6 * S(b), p.x, p.y, 600);
@@ -13457,7 +13578,7 @@
     id: 'frozen',
     kw: ['холодное сердце', 'крижане серце', 'frozen'],
     run: function run(a, el) {
-      return [say$1('fm_frozen'), P(N('frozen'), 1800, function (b, ms, k) {
+      return [say$2('fm_frozen'), P(N('frozen'), 1800, function (b, ms, k) {
         b.rot = k * 360;
         every(b, ms, 200, function () {
           popHead(pick(['sparkle', 'note']), b);
@@ -13475,13 +13596,13 @@
             life: 1400
           });
         });
-      }), say$1('fm_lionking'), P(N('lionking', 1), 900)].concat(CLEAN);
+      }), say$2('fm_lionking'), P(N('lionking', 1), 900)].concat(CLEAN);
     }
   }, {
     id: 'titanic',
     kw: ['титаник', 'титанік', 'titanic'],
     run: function run(a) {
-      return [say$1('fm_titanic'), P(N('titanic'), 2600, function (b, ms) {
+      return [say$2('fm_titanic'), P(N('titanic'), 2600, function (b, ms) {
         b.rot = Math.sin(ms / 500) * 5;
         b.ox = Math.sin(ms / 700) * 3;
         every(b, ms, 700, function () {
@@ -13498,7 +13619,7 @@
         every(b, ms, 400, function () {
           popHead('exclaim', b);
         });
-      }), say$1('fm_jurassic'), P(N('jurassic'), 1800, function (b, ms, k) {
+      }), say$2('fm_jurassic'), P(N('jurassic'), 1800, function (b, ms, k) {
         b.ox = Math.sin(k * PI * 2) * 20 * S(b);
         b.oy = -Math.abs(Math.sin(ms / 150)) * 3;
         every(b, ms, 300, function () {
@@ -13512,13 +13633,13 @@
     id: 'matrix',
     kw: ['матрица', 'матриця', 'matrix'],
     run: function run(a) {
-      return [say$1('fm_matrix'), P(N('matrix'), 2200, function (b, ms, k) {
+      return [say$2('fm_matrix'), P(N('matrix'), 2200, function (b, ms, k) {
         b.rot = -Math.sin(k * PI) * 70 * b.facing * b.facing;
         if (!b._fl) {
           b._fl = 1;
           for (var i = 0; i < 3; i++) (function (i) {
             setTimeout(function () {
-              projectile('pellet', vw() - 20, b.headY() - 8 - i * 12, 20, b.headY() - 8 - i * 12, 1600);
+              projectile('pellet', vw$1() - 20, b.headY() - 8 - i * 12, 20, b.headY() - 8 - i * 12, 1600);
             }, 200 + i * 250);
           })(i);
         }
@@ -13528,7 +13649,7 @@
     id: 'fast',
     kw: ['форсаж', 'fast & furious', 'fast and furious', 'the fast and the furious', 'fast x', 'хоббс и шоу', 'гоббс і шоу', 'hobbs & shaw'],
     run: function run(a) {
-      return [say$1('fm_fast'), P(N('fast'), 1600, function (b, ms, k) {
+      return [say$2('fm_fast'), P(N('fast'), 1600, function (b, ms, k) {
         b.ox = Math.sin(k * PI) * 120 * S(b);
         every(b, ms, 120, function () {
           pop('dust', b.x + b.ox * b.facing - b.facing * 12, b.y, {
@@ -13547,7 +13668,7 @@
       return [P(N('pirates', 1), 1800, function (b, ms, k) {
         b.rot = Math.sin(ms / 160) * 10;
         b.ox = Math.sin(k * PI * 2) * 12 * S(b);
-      }), say$1('fm_pirates'), P(N('pirates'), 1000, function (b, ms) {
+      }), say$2('fm_pirates'), P(N('pirates'), 1000, function (b, ms) {
         every(b, ms, 350, function () {
           pop('flash', b.headX() + b.facing * 14 * S(b), b.headY(), {
             life: 400
@@ -13564,7 +13685,7 @@
         every(b, ms, 400, function () {
           popHead('exclaim', b);
         });
-      }), say$1('fm_shrek'), P(N('shrek'), 2000, function (b, ms) {
+      }), say$2('fm_shrek'), P(N('shrek'), 2000, function (b, ms) {
         every(b, ms, 500, function () {
           pop('sweat', b.x + rand(-14, 14), b.y - 6, {
             life: 900
@@ -13576,7 +13697,7 @@
     id: 'joker',
     kw: ['джокер', 'joker'],
     run: function run(a) {
-      return [say$1('fm_joker'), P(N('joker'), 2200, function (b, ms) {
+      return [say$2('fm_joker'), P(N('joker'), 2200, function (b, ms) {
         b.oy = -Math.abs(Math.sin(ms / 140)) * 6;
         every(b, ms, 550, function () {
           label(t('fm_ha'), b.headX() + rand(-30, 30), b.headY() - rand(10, 30) * S(b), 700, 'lpet-label--small');
@@ -13594,7 +13715,7 @@
         every(b, ms, 250, function () {
           popHead('dust', b);
         });
-      }), say$1('fm_kong'), P(N('kong', 1), 1000, function (b, ms) {
+      }), say$2('fm_kong'), P(N('kong', 1), 1000, function (b, ms) {
         b.ox = Math.sin(ms / 30) * 2;
         every(b, ms, 300, function () {
           popHead('anger', b);
@@ -13605,7 +13726,7 @@
     id: 'minions',
     kw: ['миньоны', 'міньйони', 'minions', 'гадкий я', 'нікчемний я', 'despicable me'],
     run: function run(a) {
-      return [say$1('fm_minions'), P(N('minions'), 1800, function (b, ms) {
+      return [say$2('fm_minions'), P(N('minions'), 1800, function (b, ms) {
         b.oy = -Math.abs(Math.sin(ms / 120)) * 10 * S(b);
         every(b, ms, 450, function () {
           popHead('note', b);
@@ -13616,7 +13737,7 @@
     id: 'panda',
     kw: ['кунг-фу панда', 'kung fu panda'],
     run: function run(a, el) {
-      return [say$1('fm_panda'), P(N('panda'), 1500, function (b, ms) {
+      return [say$2('fm_panda'), P(N('panda'), 1500, function (b, ms) {
         b.rot = Math.sin(ms / 90) * 10;
         every(b, ms, 350, function () {
           pop('flash', b.headX() + b.facing * 12 * S(b), b.headY() + 6, {
@@ -13641,7 +13762,7 @@
             life: 1800
           });
         }
-      }, say$1('fm_ghost'), P('zap', 1600, function (b, ms) {
+      }, say$2('fm_ghost'), P('zap', 1600, function (b, ms) {
         b.ox = Math.sin(ms / 40) * 1.5;
         every(b, ms, 260, function () {
           shoot('beam', b, el, 260);
@@ -13658,7 +13779,7 @@
             life: 300
           });
         });
-      }), say$1('fm_terminator'), P(N('terminator', 1), 1600, function (b, ms, k) {
+      }), say$2('fm_terminator'), P(N('terminator', 1), 1600, function (b, ms, k) {
         b.sy = 1 - k * 0.8;
         b.alpha = 1 - k * 0.9;
       }), P(N('terminator', 1), 600, function (b, ms, k) {
@@ -13669,8 +13790,8 @@
     id: 'topgun',
     kw: ['топ ган', 'top gun', 'лучший стрелок'],
     run: function run(a) {
-      return [say$1('fm_topgun'), air(), P(N('topgun'), 1800, function (b, ms, k) {
-        b.x = clamp(b._x0 + Math.sin(k * PI * 2) * 70 * S(b), 20, vw() - 20);
+      return [say$2('fm_topgun'), air(), P(N('topgun'), 1800, function (b, ms, k) {
+        b.x = clamp(b._x0 + Math.sin(k * PI * 2) * 70 * S(b), 20, vw$1() - 20);
         b.y = b._y0 - (1 - Math.cos(k * PI * 2)) * 30 * S(b);
         b.rot = k * 360;
       })].concat(down());
@@ -13688,13 +13809,13 @@
         every(b, ms, 2000, function () {
           popHead('exclaim', b);
         });
-      }), say$1('fm_sherlock')].concat(CLEAN);
+      }), say$2('fm_sherlock')].concat(CLEAN);
     }
   }, {
     id: 'dune',
     kw: ['дюна', 'dune'],
     run: function run(a) {
-      return [say$1('fm_dune'), P(N('dune'), 1800, function (b, ms, k) {
+      return [say$2('fm_dune'), P(N('dune'), 1800, function (b, ms, k) {
         b.ox = Math.floor(k * 6) * 4 * S(b);
         every(b, ms, 300, function () {
           pop('dust', b.x + b.ox * b.facing, b.y, {
@@ -13713,7 +13834,7 @@
     id: 'stranger',
     kw: ['очень странные дела', 'дивні дива', 'stranger things'],
     run: function run(a) {
-      return [say$1('fm_stranger'), P(N('stranger'), 1800, function (b, ms) {
+      return [say$2('fm_stranger'), P(N('stranger'), 1800, function (b, ms) {
         b.alpha = Math.random() < 0.25 ? 0.25 : 1;
       }), P(N('stranger', 1), 1600, function (b, ms) {
         b.rot = 180;
@@ -13725,7 +13846,7 @@
     id: 'squid',
     kw: ['игра в кальмара', 'гра в кальмара', 'squid game'],
     run: function run(a) {
-      var s = [say$1('fm_squid')];
+      var s = [say$2('fm_squid')];
       for (var i = 0; i < 3; i++) {
         (function (i) {
           s.push(P(N('squid'), 700, function (b, ms, k) {
@@ -13736,14 +13857,14 @@
           }));
         })(i);
       }
-      s.push(say$1('fm_squid2', 1800));
+      s.push(say$2('fm_squid2', 1800));
       return s.concat(CLEAN);
     }
   }, {
     id: 'wednesday',
     kw: ['уэнсдэй', 'уэнздей', 'венсдей', 'венздей', 'wednesday'],
     run: function run(a) {
-      return [say$1('fm_wednesday'), P(N('wednesday'), 2400, function (b, ms) {
+      return [say$2('fm_wednesday'), P(N('wednesday'), 2400, function (b, ms) {
         b.rot = Math.floor(ms / 400) % 2 ? 8 : -8;
         b.ox = Math.floor(ms / 800) % 2 ? 3 : -3;
       })].concat(CLEAN);
@@ -13752,7 +13873,7 @@
     id: 'witcher',
     kw: ['ведьмак', 'відьмак', 'witcher'],
     run: function run(a, el) {
-      return [say$1('fm_witcher'), P(N('witcher'), 1200, function (b, ms, k) {
+      return [say$2('fm_witcher'), P(N('witcher'), 1200, function (b, ms, k) {
         b.rot = k * 360;
         every(b, ms, 300, function () {
           pop('flash', b.headX(), b.headY(), {
@@ -13765,7 +13886,7 @@
     id: 'thrones',
     kw: ['игра престолов', 'гра престолів', 'game of thrones', 'дом дракона', 'дім дракона', 'house of the dragon'],
     run: function run(a) {
-      return [say$1('fm_thrones'), P(N('thrones'), 2200, function (b, ms) {
+      return [say$2('fm_thrones'), P(N('thrones'), 2200, function (b, ms) {
         every(b, ms, 450, function () {
           pop('flame', b.x - b.facing * rand(20, 50), b.y - rand(0, 30), {
             life: 900
@@ -13777,8 +13898,8 @@
     id: 'avatar',
     kw: ['аватар', 'avatar'],
     run: function run(a) {
-      return [say$1('fm_avatar'), air(), P(N('avatar'), 1600, function (b, ms, k) {
-        b.x = clamp(b._x0 + b.facing * k * 120 * S(b), 20, vw() - 20);
+      return [say$2('fm_avatar'), air(), P(N('avatar'), 1600, function (b, ms, k) {
+        b.x = clamp(b._x0 + b.facing * k * 120 * S(b), 20, vw$1() - 20);
         b.y = b._y0 - Math.sin(k * PI) * 60 * S(b);
         every(b, ms, 200, function () {
           pop('sparkle', b.x, b.y, {
@@ -13791,7 +13912,7 @@
     id: 'pokemon',
     kw: ['покемон', 'pokemon', 'pokémon', 'пикачу', 'пікачу', 'pikachu'],
     run: function run(a, el) {
-      return [say$1('fm_pokemon'), P(N('pokemon'), 1500, function (b, ms) {
+      return [say$2('fm_pokemon'), P(N('pokemon'), 1500, function (b, ms) {
         every(b, ms, 200, function () {
           pop('flash', b.x + rand(-16, 16), b.headY() + rand(0, 16), {
             life: 300
@@ -13809,7 +13930,7 @@
     run: function run(a, el) {
       return [P(N('deadpool', 1), 1000, function (b, ms) {
         b.rot = Math.sin(ms / 60) * 14;
-      }), pokeEl(el, 'flash', 400), say$1('fm_deadpool'), P(N('deadpool'), 1400, function (b, ms) {
+      }), pokeEl(el, 'flash', 400), say$2('fm_deadpool'), P(N('deadpool'), 1400, function (b, ms) {
         every(b, ms, 350, function () {
           popHead('heart', b);
         });
@@ -13819,7 +13940,7 @@
     id: 'barbie',
     kw: ['барби', 'барбі', 'barbie'],
     run: function run(a, el) {
-      return [say$1('fm_barbie'), pokeEl(el, 'pink', 1600), P(N('barbie'), 1800, function (b, ms, k) {
+      return [say$2('fm_barbie'), pokeEl(el, 'pink', 1600), P(N('barbie'), 1800, function (b, ms, k) {
         b.rot = k * 360;
         every(b, ms, 300, function () {
           popHead('heart', b);
@@ -13832,7 +13953,7 @@
     run: function run(a) {
       return [P(N('toystory'), 1200, function (b, ms, k) {
         b.ox = Math.sin(k * PI) * 10 * S(b);
-      }), say$1('fm_toystory'), P(N('toystory', 1), 1600)].concat(CLEAN);
+      }), say$2('fm_toystory'), P(N('toystory', 1), 1600)].concat(CLEAN);
     }
   }];
   var BY = {};
@@ -13871,7 +13992,7 @@
   }
   function onScreen(el) {
     var r = el.getBoundingClientRect();
-    return r.width > 10 && r.left >= 0 && r.right <= vw() && r.top >= 0 && r.bottom <= vh() * 0.95;
+    return r.width > 10 && r.left >= 0 && r.right <= vw$1() && r.top >= 0 && r.bottom <= vh$1() * 0.95;
   }
 
   // Карточки известных фильмов, видимые сейчас: [{ id, el (постер), title }]
@@ -13934,7 +14055,7 @@
       id: null
     };
     // стоит на заголовке (середина экрана — есть место для паутины и полётов)
-    var el = ft && onScreen(ft) && ft.getBoundingClientRect().top > vh() * 0.2 ? ft : null;
+    var el = ft && onScreen(ft) && ft.getBoundingClientRect().top > vh$1() * 0.2 ? ft : null;
     return {
       key: key,
       id: id,
@@ -13991,7 +14112,7 @@
       face: 'center'
     }];
   }
-  function build(a, id, el, noPerch) {
+  function build$1(a, id, el, noPerch) {
     var f = BY[id];
     if (!f) return null;
     var s = [CLEAN];
@@ -14008,7 +14129,7 @@
   // звезда на красной дорожке (ряд популярного без узнанных фильмов)
   function buildStar(a, el) {
     var s = [CLEAN].concat(el ? perch(el) : []);
-    s.push(say$1('fm_star'));
+    s.push(say$2('fm_star'));
     s.push(P(N('star'), 2200, function (b, ms, k) {
       b.ox = Math.sin(k * PI) * 30 * S(b);
       every(b, ms, 260, function () {
@@ -14017,7 +14138,7 @@
         });
       });
     }));
-    s = s.concat(build$2(a, pick(['wave', 'curtsy', 'proud_pose', 'blow_kiss'])) || []);
+    s = s.concat(build$3(a, pick(['wave', 'curtsy', 'proud_pose', 'blow_kiss'])) || []);
     s.push(CLEAN, {
       anim: 'sit',
       dur: 600
@@ -14077,7 +14198,7 @@
     });
     var start = Math.floor(rand(0, Math.max(1, list.length - 5)));
     var path = list.slice(start, start + Math.min(7, Math.max(3, Math.floor(rand(3, 8)))));
-    var s = [CLEAN, say$1('fm_spree', 1800)];
+    var s = [CLEAN, say$2('fm_spree', 1800)];
     path.forEach(function (it, i) {
       var el = it.el;
       s.push({
@@ -14087,9 +14208,9 @@
       s.push({
         jump: function jump(b) {
           var r = el.getBoundingClientRect();
-          if (r.top < vh() * 0.14) return {
+          if (r.top < vh$1() * 0.14) return {
             x: r.left + r.width / 2,
-            y: Math.min(vh() - 4, r.bottom + 22 * b.ps)
+            y: Math.min(vh$1() - 4, r.bottom + 22 * b.ps)
           };
           return perchOn(el) || floorTarget(r.left + r.width / 2, b);
         }
@@ -14108,10 +14229,436 @@
         }
       }));
     });
-    s.push(CLEAN, say$1(pick(['fm_spree_end1', 'fm_spree_end2', 'fm_spree_end3']), 2200), {
+    s.push(CLEAN, say$2(pick(['fm_spree_end1', 'fm_spree_end2', 'fm_spree_end3']), 2200), {
       anim: 'sit',
       dur: 1200
     });
+    return s;
+  }
+
+  // «Принеси!»: питомец убегает за край экрана — в боковое меню, в шапку, в настройки, на
+  // страницу фильма, в другой раздел — и возвращается с копией кнопки или карточки в зубах.
+  // Кладёт её перед зрителем. Нажатие (палец/мышь) на принесённое делает то же, что оригинал:
+  //  - пункт бокового меню / кнопка шапки — клик по оригиналу (он всегда есть в DOM Lampa);
+  //  - раздел настроек — открыть настройки и нажать этот раздел;
+  //  - кнопка фильма / карточка из другого раздела — открыть страницу фильма (Activity.push full).
+  // Оригиналы не прячутся и не меняются: питомец носит только визуальную копию.
+
+  function vw() {
+    return window.innerWidth || 1280;
+  }
+  function vh() {
+    return window.innerHeight || 720;
+  }
+
+  // ---------- Память о кнопках с других экранов ----------
+  var mem = {
+    settings: {},
+    film: [],
+    cards: []
+  };
+  function snap(el, extra) {
+    var r = el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8) return null;
+    var cs = window.getComputedStyle ? window.getComputedStyle(el) : {};
+    var o = {
+      node: el.cloneNode(true),
+      w: r.width,
+      h: r.height,
+      style: {
+        color: cs.color || '#fff',
+        font: cs.font || '',
+        fontSize: cs.fontSize || '',
+        fontWeight: cs.fontWeight || '',
+        lineHeight: cs.lineHeight || '',
+        background: cs.backgroundColor || ''
+      },
+      label: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40)
+    };
+    for (var k in extra) o[k] = extra[k];
+    return o;
+  }
+  function activeCard() {
+    try {
+      var act = Lampa.Activity.active();
+      return act && act.component === 'full' && act.card && act.card.id ? act.card : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function cardLite(d, src) {
+    return {
+      id: d.id,
+      title: d.title,
+      name: d.name,
+      original_title: d.original_title,
+      original_name: d.original_name,
+      poster_path: d.poster_path,
+      backdrop_path: d.backdrop_path,
+      release_date: d.release_date,
+      first_air_date: d.first_air_date,
+      vote_average: d.vote_average,
+      source: d.source || src || 'tmdb'
+    };
+  }
+
+  // вызывается из мира раз в ~2 с: запоминает, что видно сейчас
+  function remember() {
+    // разделы настроек (панель настроек открыта)
+    var sf = document.querySelectorAll('.settings .settings-folder');
+    for (var i = 0; i < sf.length && i < 20; i++) {
+      var comp = sf[i].getAttribute('data-component');
+      if (comp && !mem.settings[comp]) {
+        var s = snap(sf[i], {
+          kind: 'settings',
+          comp: comp
+        });
+        if (s) mem.settings[comp] = s;
+      }
+    }
+    // кнопки на странице фильма
+    var card = activeCard();
+    if (card) {
+      var have = mem.film.filter(function (f) {
+        return f.card.id === card.id;
+      })[0];
+      if (!have) {
+        var btns = document.querySelectorAll('.activity--active .full-start__button');
+        var list = [];
+        for (var j = 0; j < btns.length && list.length < 6; j++) {
+          if (btns[j].classList.contains('hide')) continue;
+          var b = snap(btns[j], {
+            kind: 'film',
+            cls: (btns[j].className.match(/button--[a-z_-]+|view--[a-z_-]+/) || [''])[0]
+          });
+          if (b) list.push(b);
+        }
+        if (list.length) {
+          var src = '';
+          try {
+            src = Lampa.Activity.active().source;
+          } catch (e) {}
+          mem.film.unshift({
+            card: cardLite(card, src),
+            buttons: list
+          });
+          if (mem.film.length > 3) mem.film.pop();
+        }
+      }
+    }
+    // карточки фильмов из разделов (чтобы потом принести «из другого меню»)
+    var comp2 = '';
+    try {
+      comp2 = Lampa.Activity.active().component;
+    } catch (e) {}
+    var cards = document.querySelectorAll('.activity--active .card');
+    for (var c = 0; c < cards.length && c < 40; c++) {
+      var d = cards[c].card_data;
+      if (!d || !d.id || mem.cards.some(function (x) {
+        return x.card.id === d.id;
+      })) continue;
+      var view = cards[c];
+      var r = view.getBoundingClientRect();
+      if (r.width < 40 || r.top > vh() || r.bottom < 0) continue;
+      var sc = snap(view, {
+        kind: 'card',
+        card: cardLite(d, d.source),
+        from: comp2
+      });
+      if (!sc) continue;
+      sc.label = (d.title || d.name || '').slice(0, 40);
+      mem.cards.unshift(sc);
+      if (mem.cards.length > 40) mem.cards.pop();
+    }
+  }
+
+  // ---------- Что можно принести прямо сейчас ----------
+  var HEAD = ['open--search', 'open--settings', 'notice--icon', 'open--profile', 'open--broadcast'];
+  function liveSources() {
+    var out = [];
+    var menu = document.querySelectorAll('.wrap__left .menu .menu__item');
+    for (var i = 0; i < menu.length; i++) {
+      var act = menu[i].getAttribute('data-action');
+      if (!act || act === 'console' || act === 'edit') continue;
+      var tEl = menu[i].querySelector('.menu__text');
+      out.push({
+        kind: 'menu',
+        el: menu[i],
+        label: ((tEl || menu[i]).textContent || '').trim(),
+        side: -1
+      });
+    }
+    for (var h = 0; h < HEAD.length; h++) {
+      var he = document.querySelector('.head .' + HEAD[h]);
+      if (he && !he.classList.contains('hide')) out.push({
+        kind: 'head',
+        el: he,
+        label: t('fe_head_' + HEAD[h].replace(/[^a-z]/g, '')),
+        side: 1
+      });
+    }
+    return out;
+  }
+  function curFilmId() {
+    var c = activeCard();
+    return c ? c.id : null;
+  }
+  function sources(kind) {
+    var out = [];
+    if (!kind || kind === 'menu' || kind === 'head') out = out.concat(liveSources().filter(function (x) {
+      return !kind || x.kind === kind;
+    }));
+    if (!kind || kind === 'settings') for (var k in mem.settings) out.push({
+      kind: 'settings',
+      snap: mem.settings[k],
+      label: mem.settings[k].label,
+      side: 1
+    });
+    if (!kind || kind === 'film') {
+      mem.film.forEach(function (f) {
+        if (f.card.id === curFilmId()) return;
+        f.buttons.forEach(function (b) {
+          out.push({
+            kind: 'film',
+            snap: b,
+            card: f.card,
+            label: b.label || f.card.title || f.card.name,
+            side: 1
+          });
+        });
+      });
+    }
+    if (!kind || kind === 'card') {
+      // карточки, которых сейчас нет на экране, — «из другого раздела»
+      mem.cards.forEach(function (c) {
+        var onNow = false;
+        var cards = document.querySelectorAll('.activity--active .card');
+        for (var i = 0; i < cards.length && !onNow; i++) if (cards[i].card_data && cards[i].card_data.id === c.card.id) onNow = true;
+        if (!onNow) out.push({
+          kind: 'card',
+          snap: c,
+          card: c.card,
+          label: c.label,
+          side: 1
+        });
+      });
+    }
+    return out;
+  }
+  function counts$1() {
+    var m = {
+      menu: 0,
+      head: 0,
+      settings: 0,
+      film: 0,
+      card: 0
+    };
+    sources().forEach(function (s) {
+      m[s.kind]++;
+    });
+    return m;
+  }
+
+  // ---------- Действие принесённого ----------
+  function openFilm(card) {
+    try {
+      var tv = !!(card.name && !card.title);
+      Lampa.Activity.push({
+        url: '',
+        component: 'full',
+        id: card.id,
+        method: tv ? 'tv' : 'movie',
+        card: card,
+        source: card.source || 'tmdb'
+      });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function useSource(src) {
+    try {
+      if (src.kind === 'menu' || src.kind === 'head') {
+        if (!src.el || !document.body.contains(src.el)) return false;
+        src.el.click();
+        return true;
+      }
+      if (src.kind === 'settings') {
+        var go = function go() {
+          var f = document.querySelector('.settings .settings-folder[data-component="' + src.snap.comp + '"]');
+          if (f) f.click();
+        };
+        if (document.querySelector('.settings .settings-folder')) go();else {
+          var sb = document.querySelector('.head .open--settings');
+          if (!sb) return false;
+          sb.click();
+          setTimeout(go, 700);
+        }
+        return true;
+      }
+      if (src.kind === 'film' || src.kind === 'card') return openFilm(src.card);
+    } catch (e) {}
+    return false;
+  }
+
+  // ---------- Сценарий ----------
+  function say$1(text, ms) {
+    return {
+      call: function call(b) {
+        label(text, b.headX(), b.headY() - 34 * b.ps / 4, ms || 2600);
+      }
+    };
+  }
+  function makeRec(src) {
+    if (src.el) {
+      var r = src.el.getBoundingClientRect();
+      var cs = window.getComputedStyle ? window.getComputedStyle(src.el) : {};
+      // пункт меню спрятан за краем — берём размер по содержимому
+      var w = r.width > 8 ? r.width : 160;
+      var h = r.height > 8 ? r.height : 40;
+      return grabNode(src.el.cloneNode(true), w, h, {
+        color: cs.color,
+        font: cs.font,
+        fontSize: cs.fontSize,
+        fontWeight: cs.fontWeight,
+        lineHeight: cs.lineHeight,
+        background: 'rgba(30,28,40,0.92)'
+      });
+    }
+    var s = src.snap;
+    return grabNode(s.node.cloneNode(true), s.w, s.h, s.style);
+  }
+
+  // pick: принудительный источник (из тест-панели) или вид ('menu', 'head', 'settings', 'film', 'card')
+  function build(a, kind) {
+    var list = sources(kind);
+    if (!list.length) return null;
+    // разнообразие: сперва случайный вид, потом предмет
+    var kinds = {};
+    list.forEach(function (x) {
+      (kinds[x.kind] = kinds[x.kind] || []).push(x);
+    });
+    var kk = Object.keys(kinds);
+    var src = pick(kinds[pick(kk)]);
+    var side = src.side;
+    var rec = null;
+    var ps = a.ps / 4;
+    var goKey = 'fe_go_' + src.kind;
+    var s = [say$1(t(goKey), 2000), {
+      anim: 'crouch',
+      dur: 120
+    }, {
+      jump: function jump(b) {
+        return floorTarget(clamp(b.x, 40, vw() - 40), b);
+      }
+    }, {
+      call: function call(b) {
+        b.anchor = null;
+        b._x0 = b.x;
+        b.facing = side;
+      }
+    },
+    // убегает за край
+    {
+      anim: 'run',
+      dur: 900,
+      tick: function tick(b, ms) {
+        var k = Math.min(1, ms / 900);
+        var edge = side < 0 ? -40 * ps : vw() + 40 * ps;
+        b.x = b._x0 + (edge - b._x0) * k;
+        if (ms % 200 < 20) pop('dust', b.x - side * 10, b.y, {
+          life: 500
+        });
+        b.dirty = true;
+      }
+    }, {
+      call: function call(b) {
+        b.alpha = 0;
+      }
+    },
+    // «где-то там» роется
+    {
+      anim: 'run',
+      dur: 1400 + rand(0, 900),
+      tick: function tick(b, ms) {
+        b.alpha = 0;
+        if (ms % 450 < 20) pop(pick(['dust', 'question', 'sparkle']), side < 0 ? 18 : vw() - 18, b.y - rand(10, 60), {
+          life: 700
+        });
+      }
+    }, {
+      call: function call(b) {
+        rec = makeRec(src);
+        b.carry = rec;
+        b.alpha = 1;
+        b.facing = -side;
+        b._x1 = clamp(vw() / 2 + rand(-vw() * 0.15, vw() * 0.15), 60, vw() - 60);
+        b._x0 = side < 0 ? -40 * ps : vw() + 40 * ps;
+        b.x = b._x0;
+      }
+    },
+    // бежит обратно с находкой
+    {
+      anim: 'run',
+      dur: 1100,
+      tick: function tick(b, ms) {
+        var k = Math.min(1, ms / 1100);
+        b.x = b._x0 + (b._x1 - b._x0) * k;
+        b.dirty = true;
+      }
+    }, {
+      anim: 'sit',
+      dur: 300
+    },
+    // кладёт перед зрителем
+    {
+      call: function call(b) {
+        b.carry = null;
+        if (!rec) return;
+        var gk = rec.w < 220 ? 0.95 : Math.max(0.45, 200 / rec.w);
+        var half = rec.w * gk / 2;
+        var gx = b.x + b.facing * (30 * ps + half + 10);
+        if (gx - half < 8 || gx + half > vw() - 8) gx = b.x - b.facing * (30 * ps + half + 10);
+        gx = clamp(gx, half + 8, vw() - half - 8);
+        var gy = Math.max(rec.h * gk / 2 + 8, b.y - rec.h * gk / 2 - 2);
+        var usable = src.kind === 'menu' || src.kind === 'head' ? !!(src.el && document.body.contains(src.el)) : true;
+        gift(rec, gx, gy, gk, {
+          hint: usable ? t('fe_hint') : '',
+          ms: 30000,
+          onTap: function onTap() {
+            var ok = usable && useSource(src);
+            a.world;
+            label(t(ok ? 'fe_used' : 'fe_toy'), a.headX(), a.headY() - 34 * a.ps / 4, 2200);
+            burst(ok ? 'sparkle' : 'heart', a.headX(), a.headY(), 3);
+            return ok;
+          },
+          onTimeout: function onTimeout() {
+            pop('question', a.headX(), a.headY() - 6, {
+              life: 1000
+            });
+          }
+        });
+      }
+    }, say$1(t('fe_back').replace('{n}', src.label ? '«' + src.label + '»' : t('fe_something')), 3200), {
+      anim: 'happy',
+      dur: 900,
+      tick: function tick(b, ms) {
+        b.oy = -Math.abs(Math.sin(ms / 140)) * 6 * ps;
+        b.dirty = true;
+      }
+    }, {
+      call: function call(b) {
+        b.oy = 0;
+        b.alpha = 1;
+      }
+    }, {
+      anim: 'sit',
+      dur: 1800
+    }];
+    s.onDone = function () {
+      a.alpha = 1;
+    };
+    s._fetch = src.kind;
     return s;
   }
 
@@ -16169,14 +16716,14 @@
         }
       }
     });
-    s = s.concat(build$2(a, pick(['tantrum', 'stomp', 'puff_up'])) || []);
+    s = s.concat(build$3(a, pick(['tantrum', 'stomp', 'puff_up'])) || []);
     s.push({
       call: function call(b) {
         b.ox = 0;
         label(t(pick(g ? ['pet_rage_g1', 'pet_rage_g2', 'pet_rage_g3'] : ['pet_rage1', 'pet_rage2', 'pet_rage3'])), b.headX(), b.headY() - 30, 2400, 'lpet-label--big');
       }
     });
-    s = s.concat(build$2(a, g ? 'tantrum' : 'grumble') || []);
+    s = s.concat(build$3(a, g ? 'tantrum' : 'grumble') || []);
     s.push({
       call: function call(b) {
         world.sound(b.pet.species === 'cat' ? 'hiss' : 'bark', b);
@@ -16944,6 +17491,7 @@
     if (tm - (fired[key] || 0) < cd) return false;
     if (tm - lastFire < (o.gap != null ? o.gap : 7000)) return false;
     if (a.priority >= (o.prio || 2) + 1) return false;
+    if (a.script && a.script._fetch) return false;
     if (o.chance != null && !chance(o.chance)) return false;
     fired[key] = tm;
     lastFire = tm;
@@ -16970,7 +17518,7 @@
     }
     if (key) s.push(say(o.text || t2(key, a), o.ms || 2800));
     var mv = o.move ? typeof o.move === 'function' ? o.move(a) : o.move : null;
-    if (mv && has(mv)) s = s.concat(build$2(a, mv));else if (o.anim) s.push({
+    if (mv && has(mv)) s = s.concat(build$3(a, mv));else if (o.anim) s.push({
       anim: o.anim,
       dur: o.dur || 1600
     });else s.push({
@@ -17014,7 +17562,7 @@
       anim: 'peek',
       dur: 400
     }, say(t2(key, a), 2600)];
-    if (moveId && has(moveId)) s = s.concat(build$2(a, moveId));else s.push({
+    if (moveId && has(moveId)) s = s.concat(build$3(a, moveId));else s.push({
       anim: 'happy',
       dur: 1200
     });
@@ -17387,7 +17935,7 @@
     }
     filmSeen[id] = tm;
     filmLast = tm;
-    return startFilm(a, build(a, id, el, o.noPerch));
+    return startFilm(a, build$1(a, id, el, o.noPerch));
   }
 
   // Узнал фильм — изображает его. Страница фильма: почти всегда (через ~1.5 с, даже если дремал).
@@ -17398,11 +17946,25 @@
   var lastFilmCheck = 0;
   function filmFree(a) {
     // дремота и обычные дела (приоритет 0–1) можно прервать
-    return a.priority <= 1 || a._napping;
+    return a.priority <= 1 && !(a.script && a.script._fetch);
   }
   function watchFilms(tm) {
     var a = actors[0];
     if (!a) return;
+    try {
+      remember();
+    } catch (e) {}
+    // прерванный поход «за кнопкой» — питомец остался за краем экрана
+    if ((a.alpha < 0.05 || a.x < -10 || a.x > viewport().w + 10) && !(a.script && a.script._fetch)) {
+      a.alpha = 1;
+      a.x = clamp(a.x, 40, viewport().w - 40);
+      a.anchor = null;
+      a.run([{
+        jump: function jump(b) {
+          return floorTarget(b.x, b);
+        }
+      }], 3);
+    }
     var fp = fullPage();
     if (fp) {
       if (fp.key !== filmPageKey) {
@@ -17459,7 +18021,7 @@
     var seen = scan().filter(function (x) {
       return x.id === id;
     })[0];
-    return startFilm(a, build(a, id, seen ? seen.el : null));
+    return startFilm(a, build$1(a, id, seen ? seen.el : null));
   }
   function testStar() {
     var a = actors[0];
@@ -17474,7 +18036,30 @@
     var a = actors[0];
     return !!a && startFilm(a, buildSpree(a, touchList()));
   }
+  function runFetch(kind) {
+    var a = actors[0];
+    if (!a) return false;
+    var s = build(a, kind);
+    if (!s) return false;
+    a._napping = false;
+    a.run(s, 2);
+    return true;
+  }
+  function fetchCounts() {
+    return counts$1();
+  }
   function registerFilms() {
+    // «Принеси!» — убегает за кнопкой из другого меню и приносит её
+    registerBehavior('fetch', {
+      weight: function weight(c) {
+        if (c.sleepy > 80 || now() - (filmSeen._fetch || 0) < 50000 || !visible()) return 0;
+        return 9 + (c.traits.playful || 0) * 3 + (c.traits.affection || 0) * 3 + (c.traits.mischief || 0) * 2;
+      },
+      build: function build$1(a) {
+        filmSeen._fetch = now();
+        return build(a);
+      }
+    });
     // узнал известный фильм на экране — изображает его
     registerBehavior('films', {
       weight: function weight(c) {
@@ -17485,7 +18070,7 @@
         if (list.length) return 0;
         return popularRow() && now() - (filmSeen._star || 0) > 240000 ? 5 : 0;
       },
-      build: function build$1(a) {
+      build: function build(a) {
         var list = scan().filter(function (x) {
           return now() - (filmSeen[x.id] || 0) > 180000;
         });
@@ -17499,7 +18084,7 @@
         });
         var it = full.length ? full[0] : pick(list);
         filmSeen[it.id] = now();
-        var s = build(a, it.id, it.el);
+        var s = build$1(a, it.id, it.el);
         filmScript = s;
         var done = s.onDone;
         s.onDone = function () {
@@ -17539,7 +18124,7 @@
   function runMove(id, onDoneCb) {
     var a = actors[0];
     if (!a || !has(id)) return false;
-    var ms = build$2(a, id);
+    var ms = build$3(a, id);
     if (onDoneCb) ms.onDone = onDoneCb;
     a.run(ms, 2);
     return true;
@@ -17557,7 +18142,7 @@
         return 10 + (c.traits.curious || 0) * 4 + (c.traits.mischief || 0) * 3;
       },
       build: function build(a, c) {
-        return build$1(a, c);
+        return build$2(a, c);
       }
     });
     registerBehavior('move', {
@@ -17568,7 +18153,7 @@
       build: function build(a, c) {
         c.grumpy = isGrumpy(a.pet);
         var id = pickFor(c);
-        var s = build$2(a, id);
+        var s = build$3(a, id);
         if (!s) return null;
         s.push({
           anim: 'sit',
@@ -17670,7 +18255,7 @@
     var grumpy = isGrumpy(a.pet);
     s.push(say(t(grumpy ? 'pet_lad_top_g' : pick(['pet_lad_top1', 'pet_lad_top2', 'pet_lad_top3'])), 2400));
     var mv = grumpy ? pick(['proud_pose', 'judge_you', 'stomp']) : pick(['victory', 'proud_pose', 'cheer', 'wave', 'periscope']);
-    var steps = build$2(a, mv);
+    var steps = build$3(a, mv);
     if (steps) s = s.concat(steps);
     s.push({
       anim: 'sit',
@@ -17742,7 +18327,7 @@
   function runInteraction(targetId, actionId, onDoneCb) {
     var a = actors[0];
     if (!a) return false;
-    var s = build$1(a, context(a), targetId, actionId);
+    var s = build$2(a, context(a), targetId, actionId);
     if (!s) return false;
     if (onDoneCb) s.onDone = onDoneCb;
     a.run(s, 2);
@@ -17979,7 +18564,7 @@
         if (escaped) steps = [{
           anim: 'run',
           dur: 10
-        }].concat(build$2(b, 'shake_off') || []);else if (hard) {
+        }].concat(build$3(b, 'shake_off') || []);else if (hard) {
           steps = [{
             anim: 'fall',
             dur: 1100,
@@ -17992,7 +18577,7 @@
               }
             }
           }, say(t(pick(g ? ['pet_throw_g1', 'pet_throw_g2'] : ['pet_throw1', 'pet_throw2', 'pet_throw3'])), 2400)];
-          steps = steps.concat(build$2(b, g ? 'tantrum' : 'stomp') || []);
+          steps = steps.concat(build$3(b, g ? 'tantrum' : 'stomp') || []);
           if (throwLog.length >= 3) {
             throwLog = [];
             steps.push({
@@ -18004,7 +18589,7 @@
             steps = steps.concat(sulkScript(b));
           }
         } else {
-          steps = [say(t(g ? 'pet_drop_g' : pick(['pet_drop1', 'pet_drop2'])), 2000)].concat(build$2(b, g ? 'grumble' : 'shake_off') || []);
+          steps = [say(t(g ? 'pet_drop_g' : pick(['pet_drop1', 'pet_drop2'])), 2000)].concat(build$3(b, g ? 'grumble' : 'shake_off') || []);
         }
         // call-шаг после себя делает nextStep — первый шаг нового сценария пустой
         steps.unshift({
@@ -18173,6 +18758,7 @@
     applyVisibility: applyVisibility,
     behaviorIds: behaviorIds,
     feedScene: feedScene,
+    fetchCounts: fetchCounts,
     filmIds: filmIds,
     filmsHere: filmsHere,
     forceSocial: forceSocial,
@@ -18199,6 +18785,7 @@
     returnItems: returnItems,
     returnOne: returnOne,
     runBehavior: runBehavior,
+    runFetch: runFetch,
     runFilm: runFilm,
     runInteraction: runInteraction,
     runMove: runMove,
@@ -18808,6 +19395,18 @@
       return testLaser();
     }], ['tp_ev_spree', function () {
       return testSpree();
+    }], ['tp_fe_any', function () {
+      return runFetch();
+    }], ['tp_fe_menu', function () {
+      return runFetch('menu');
+    }], ['tp_fe_head', function () {
+      return runFetch('head');
+    }], ['tp_fe_settings', function () {
+      return runFetch('settings');
+    }], ['tp_fe_film', function () {
+      return runFetch('film');
+    }], ['tp_fe_card', function () {
+      return runFetch('card');
     }], ['tp_ev_star', function () {
       return testStar();
     }], ['tp_ev_critic', function () {
